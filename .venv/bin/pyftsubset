@@ -1,0 +1,6 @@
+#!/Users/aluno-47/Documents/eld_dataset/.venv/bin/python
+import sys
+from fontTools.subset import main
+if __name__ == '__main__':
+    sys.argv[0] = sys.argv[0].removesuffix('.exe')
+    sys.exit(main())
