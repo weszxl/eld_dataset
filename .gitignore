@@ -1,4 +1,13 @@
-/data/
+/# Dados brutos e intermediários (mantém apenas o contrato final em data/4_gold/)
+/data/*
+!/data/4_gold/
+/data/4_gold/*.html
+
+# MLflow (artefatos e banco de tracking local)
+mlruns/
+mlflow.db
+mlflow.db-*
+
 *.bdstore
 *.db
 *.sqlite3
