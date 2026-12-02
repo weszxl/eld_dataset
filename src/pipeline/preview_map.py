@@ -323,7 +323,7 @@ def build_preview_html(
         gdf_web = gdf_web.loc[gdf_web["viavel_ml"] | gdf_web["inviavel_relevo"]].copy()
 
     available_metrics = [(k, lbl) for k, lbl in METRIC_CATALOG if k in gdf_web.columns]
-    geojson_str = gdf_web.to_json(drop_id=True)
+    geojson_str = gdf_web.to_json(drop_id=True, ensure_ascii=False)
 
     html = HTML_TEMPLATE.replace("__GEOJSON_DATA__", geojson_str).replace(
         "__METRICS_JSON__", json.dumps(available_metrics, ensure_ascii=False)
