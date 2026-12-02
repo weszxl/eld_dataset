@@ -23,7 +23,7 @@ jobs:
       - name: Instalar dependências mínimas de validação
         run: |
           python -m pip install --upgrade pip
-          pip install geopandas shapely pyogrio pyproj pandas numpy ruff
+          pip install geopandas shapely pyogrio pyproj pandas numpy scikit-learn scipy matplotlib ruff
 
       - name: Verificar lint (ruff)
         run: ruff check src/pipeline/ src/ml/ tests/
