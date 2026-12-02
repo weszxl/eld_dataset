@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Explore os indicadores e as áreas candidatas a novas ciclovias em Porto Alegre."
+    />
+    <title>Ciclovias POA | Mapa de prioridades</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+      defer
+    ></script>
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar">
+        <header class="brand">
+          <div class="brand-mark" aria-hidden="true">+</div>
+          <div>
+            <p class="eyebrow">Porto Alegre · Mobilidade</p>
+            <h1>Ciclovias POA</h1>
+          </div>
+        </header>
+
+        <p class="intro">
+          Explore os hexágonos e encontre áreas com potencial para receber novas
+          ciclovias.
+        </p>
+
+        <section class="data-status" aria-live="polite">
+          <span class="status-dot"></span>
+          <span id="dataStatus">Carregando dados do projeto…</span>
+        </section>
+
+        <section class="filter-section" aria-labelledby="filtersTitle">
+          <div class="section-heading">
+            <h2 id="filtersTitle">Filtros do mapa</h2>
+            <button id="resetFilters" class="text-button" type="button">Limpar</button>
+          </div>
+
+          <label class="field-label" for="metricSelect">Colorir hexágonos por</label>
+          <select id="metricSelect" class="select-control"></select>
+
+          <label class="field-label" for="bairroSelect">Bairro</label>
+          <select id="bairroSelect" class="select-control">
+            <option value="__ALL__">Todos os bairros</option>
+          </select>
+
+          <div id="priorityFilter" class="hidden">
+            <label class="field-label" for="prioritySelect">Nível de prioridade (ML)</label>
+            <select id="prioritySelect" class="select-control">
+              <option value="__ALL__">Todos os níveis</option>
+            </select>
+          </div>
+
+          <div class="toggle-list">
+            <label class="toggle">
+              <input id="zeroCycleFilter" type="checkbox" />
+              <span class="toggle-ui" aria-hidden="true"></span>
+              <span>Somente zonas sem ciclovia</span>
+            </label>
+            <label class="toggle">
+              <input id="hideRuralFilter" type="checkbox" />
+              <span class="toggle-ui" aria-hidden="true"></span>
+              <span>Ocultar zonas rurais</span>
+            </label>
+            <label class="toggle">
+              <input id="hillFilter" type="checkbox" checked />
+              <span class="toggle-ui" aria-hidden="true"></span>
+              <span>Mostrar áreas inviáveis por relevo</span>
+            </label>
+            <label class="toggle">
+              <input id="noRoadFilter" type="checkbox" checked />
+              <span class="toggle-ui" aria-hidden="true"></span>
+              <span>Mostrar áreas sem malha viária</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="metrics-section" aria-labelledby="metricsTitle">
+          <div class="section-heading">
+            <h2 id="metricsTitle">Resumo da seleção</h2>
+          </div>
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <span id="kpiZones" class="kpi-value">—</span>
+              <span class="kpi-label">Hexágonos no mapa</span>
+            </article>
+            <article class="kpi-card">
+              <span id="kpiViable" class="kpi-value">—</span>
+              <span class="kpi-label">Viáveis para o ML</span>
+            </article>
+            <article class="kpi-card">
+              <span id="kpiPopulation" class="kpi-value">—</span>
+              <span class="kpi-label">População estimada</span>
+            </article>
+            <article class="kpi-card">
+              <span id="kpiAccidents" class="kpi-value">—</span>
+              <span class="kpi-label">Acidentes com ciclistas</span>
+            </article>
+          </div>
+        </section>
+
+        <section class="ranking-section" aria-labelledby="rankingTitle">
+          <div class="section-heading">
+            <h2 id="rankingTitle">Áreas em destaque</h2>
+            <span id="rankingCaption" class="section-note"></span>
+          </div>
+          <ol id="rankingList" class="ranking-list"></ol>
+        </section>
+
+        <section class="detail-section" aria-labelledby="detailTitle">
+          <div class="section-heading">
+            <h2 id="detailTitle">Detalhes do hexágono</h2>
+          </div>
+          <div id="zoneDetails" class="empty-detail">
+            Selecione um hexágono no mapa ou na lista para ver seus indicadores.
+          </div>
+        </section>
+
+        <footer class="sidebar-footer">
+          <span class="legend-swatch legend-priority"></span>
+          <span id="legendDescription">Menor valor</span>
+          <div class="legend-gradient" aria-hidden="true"></div>
+          <span id="legendMaximum">Maior valor</span>
+          <p>As áreas cinzas não são elegíveis para o modelo.</p>
+        </footer>
+      </aside>
+
+      <section class="map-panel" aria-label="Mapa de Porto Alegre">
+        <div id="map"></div>
+        <div id="loadError" class="load-error hidden" role="alert">
+          <h2>Não foi possível carregar os dados do mapa</h2>
+          <p id="loadErrorMessage"></p>
+          <p>Confira se o servidor foi iniciado na pasta correta. Veja as instruções em <code>web/README.md</code>.</p>
+        </div>
+        <div class="map-attribution">
+          Hexágonos de 250 m · Dados do projeto
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

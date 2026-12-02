@@ -1,45 +1,137 @@
-# Dataset e EDA — Mobilidade Sustentável em Porto Alegre
+# Priorização de Ciclovias — Porto Alegre (RS)
 
-## Sobre
+Pipeline de Engenharia de Dados geoespacial, modelagem de Machine Learning (com rastreamento de assertividade no MLflow) e plataforma web interativa para priorização de novas ciclovias alimentadoras em Porto Alegre, integrando **6 pilares urbanos** em uma malha hexagonal terrestre (`R = 250 m`).
 
-Scripts de coleta, limpeza e Análise Exploratória de Dados (EDA) para a criação de um dataset próprio sobre a infraestrutura viária e cicloviária de Porto Alegre.
+---
 
-## Objetivo Atual
+## Visão Geral do Projeto
 
-O foco desta etapa é validar a qualidade das fontes, documentar o histórico de limpeza dos dados e gerar o dataset que servirá de base.
+* **Unidade espacial:** `3.166` hexágonos terrestres de **250 m de raio** em `EPSG:31982` (`476,68 km²`, `94/94` bairros, `0,0 km²` sobre a água do Guaíba), sendo **`2.249` zonas viáveis para ML (`viavel_ml`)**.
+* **Dataset Gold consolidado:** `data/4_gold/dataset_zonas_poa.gpkg` (`42` colunas) integrando Segurança Viária (EPTC/OSM), Acesso e Inclusão Social (IBGE 2022/CNES/INEP/CRAS), Transporte Público (EPTC), Relevo e Áreas Verdes, Polos Geradores/Comércio e Ciclovias Existentes.
+* **Modelagem (Dupla 2):** KDE/DBSCAN + Clusterização sobre todos os pilares → Random Forest explicativo (`y = cluster_id`) + validação de assertividade no **MLflow**.
+* **Plataforma Web (Dupla 3):** mapa interativo, filtros e ranking a partir do GeoJSON final em `EPSG:4326`.
 
-## Escolha das Bibliotecas
+---
 
-* **OSMnx e Shapely:** Extraem a malha viária, a infraestrutura cicloviária atual e os pontos de interesse diretamente do OpenStreetMap, permitindo calcular distâncias espaciais entre bairros e serviços.
-* **GeoPandas e Pandas:** Realizam o cruzamento geográfico (como unir ruas aos setores censitários do IBGE e dados abertos da prefeitura), o tratamento de valores nulos e a estruturação da tabela do dataset.
-* **Matplotlib, Seaborn e Folium:** Geram gráficos estatísticos e mapas interativos para a Análise Exploratória de Dados (EDA), permitindo inspecionar visualmente a distribuição das variáveis na cidade.
-* **uv, Ruff e `.gitignore`:** O `uv` gerencia o ambiente Python e os pacotes, enquanto o `Ruff` garante a padronização e qualidade do código nos scripts de extração e limpeza. Os arquivos pesados de dados brutos são ignorados no controle de versão.
+## Documentação Técnica (`docs/`)
 
-## Rodar o Ambiente
+Antes de desenvolver ou abrir uma PR, consulte os contratos oficiais do projeto:
 
-1. **Criaçao do env na pasta raiz:**
+* [`docs/arquitetura_e_fluxo.md`](docs/arquitetura_e_fluxo.md) — arquitetura do monorepo, linhagem dos 4 datasets, divisão das 6 tarefas, regras travadas e contrato Web.
+* [`docs/schema_dataset.md`](docs/schema_dataset.md) — dicionário oficial das `42` colunas do Dataset Gold + `7` colunas do Grupo C, fontes e regras de agregação.
+* [`docs/estrategia_ml_mlflow.md`](docs/estrategia_ml_mlflow.md) — pré-processamento, fluxo de ML (sem *data leakage*) e plano dos 3 experimentos no MLflow.
+* [`docs/gem_instrucoes.md`](docs/gem_instrucoes.md) — configuração do Gemini Gem compartilhado do grupo.
+
+---
+
+## Estrutura do Projeto
+
+```text
+eld_dataset/
+├── docs/                          # Contratos oficiais, arquitetura e estratégia ML/MLflow
+├── data/
+│   ├── 1_raw/                     # (Ignorado no Git) Fontes brutas originais
+│   ├── 2_processing/              # (Ignorado no Git) Malha base (malha_hex_250m_poa.gpkg)
+│   ├── 3_done/                    # (Ignorado no Git) Camadas limpas por pilar
+│   └── 4_gold/                    # (Versionado no Git) Dataset Gold consolidado e GeoJSON final
+│       ├── dataset_zonas_poa.gpkg
+│       ├── dataset_zonas_poa.csv
+│       └── tabela_mestra_zonas_poa.geojson
+├── notebooks/
+│   ├── eda/                       # Notebooks exploratórios e limpeza por pilar
+│   └── ml_experiments/            # EDA do Gold e protótipos de ML
+├── src/
+│   ├── pipeline/                  # DUPLA 1: malha hexagonal, agregação dos pilares e preview web
+│   │   ├── build_grid.py
+│   │   ├── aggregate_pillars.py
+│   │   └── preview_map.py
+│   └── ml/                        # DUPLA 2: clusterização, treino/assertividade MLflow e exportação
+├── web/                           # DUPLA 3: aplicação web (pasta isolada)
+│   └── public/data/               # Recebe o GeoJSON final (mapa_prioridade_poa.geojson)
+├── tests/                         # Testes automatizados de contrato e integridade espacial
+│   ├── test_grid.py
+│   └── test_dataset.py
+├── requirements.txt
+└── README.md
+```
+
+> **Nota sobre o Git:** `/data/*` é ignorado (bases brutas/intermediárias somam `> 640 MB`), com exceção de `data/4_gold/` (`~6,9 MB`, excluindo `*.html`) e `web/public/data/`, permitindo que todas as duplas recebam o dataset oficial direto no `git pull`.
+
+---
+
+## Como Configurar o Ambiente
+
+1. **Criar o ambiente virtual na raiz do projeto:**
    ```bash
-   uv venv
+   # macOS / Linux
+   python3 -m venv .venv
+
+   # Windows
+   python -m venv .venv
    ```
 
 2. **Ativar o ambiente:**
    ```bash
-   # Linux ou macOS
+   # macOS / Linux
    source .venv/bin/activate
 
-   # Windows
+   # Windows (PowerShell)
+   .venv\Scripts\Activate.ps1
+
+   # Windows (CMD)
    .venv\Scripts\activate
    ```
 
-3. **Instalar as bibliotecas:**
+3. **Instalar as dependências:**
    ```bash
-   uv pip install -r requirements.txt
+   pip install -r requirements.txt
    ```
+   > Se adicionar alguma nova biblioteca (ex.: `mlflow`, `shap`), registre-a no `requirements.txt`.
 
-4. **Verificar a formatação do código:**
-   ```bash
-   ruff check .
-   ```
+---
+
+## Como Rodar
+
+### Aplicação Web com filtros e mapa
+```bash
+# Servir a pasta web (na raiz do projeto)
+python3 -m http.server 8000 --directory web
+```
+Abra <http://localhost:8000>. A aplicação usa o GeoJSON Gold copiado para
+`web/public/data/` e passa automaticamente a carregar o GeoJSON final do ML
+quando `mapa_prioridade_poa.geojson` estiver nessa pasta. Instruções detalhadas
+estão em [`web/README.md`](web/README.md).
+
+### Visualizar o mapa web interativo agora mesmo (basta ter feito `git pull`)
+```bash
+python -m src.pipeline.preview_map
+```
+Gera `data/4_gold/preview_dataset.html` e abre no navegador com seletor de métricas dos 6 pilares, filtro por bairro, zonas sem ciclovia (`0 km`), morros inviáveis (`> 8%`) e painel de detalhes por hexágono.
+
+### Reexecutar o pipeline de dados completo *(requer bases em `data/1_raw/` e `data/3_done/`)*
+```bash
+# 1. Gerar malha hexagonal terrestre de Porto Alegre (R = 250 m, EPSG:31982)
+python -m src.pipeline.build_grid
+
+# 2. Agregar todos os pilares e gerar data/4_gold/
+python -m src.pipeline.aggregate_pillars
+```
+
+### Rodar testes automatizados e verificação de código
+```bash
+# Testes de contrato e integridade espacial (malha + dataset Gold)
+python -m unittest discover -s tests -v
+
+# Linter
+ruff check src/pipeline/ src/ml/ tests/
+```
+
+### Acompanhar experimentos de ML no MLflow *(Dupla 2)*
+```bash
+mlflow ui --backend-store-uri sqlite:///mlflow.db
+```
+
+---
 
 ## Equipe (Grupo 5)
 
