@@ -3,6 +3,7 @@ import os
 import shutil
 import tempfile
 import zipfile
+
 import geopandas as gpd
 
 """ --------- Código utilizado para transformar os shapefiles em CSV e GeoJson -----------
@@ -13,11 +14,13 @@ Bairros, BikePOA, Ciclovias implentadas, Corredores de faixas exclusivas, Eixos 
 
 PASTA_ENTRADA = "eptc_zips"
 PASTA_SAIDA = "dados_eptc"
-ENC = None  
+ENC = None
 
-# projeção local de Porto Alegre 
-CRS_POA = ("+proj=tmerc +lat_0=0 +lon_0=-51 +k=0.999995 "
-           "+x_0=300000 +y_0=5000000 +ellps=WGS84 +units=m +no_defs")
+# projeção local de Porto Alegre
+CRS_POA = (
+    "+proj=tmerc +lat_0=0 +lon_0=-51 +k=0.999995 "
+    "+x_0=300000 +y_0=5000000 +ellps=WGS84 +units=m +no_defs"
+)
 
 os.makedirs(PASTA_SAIDA, exist_ok=True)
 

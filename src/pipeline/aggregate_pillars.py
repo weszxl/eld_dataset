@@ -116,7 +116,9 @@ def _count_points_within(
     return grid["id_zona"].map(counts).fillna(0).astype(int).rename(col_name)
 
 
-def _nearest_distance_m(centroids: gpd.GeoSeries, target_points: gpd.GeoDataFrame) -> np.ndarray:
+def _nearest_distance_m(
+    centroids: gpd.GeoSeries, target_points: gpd.GeoDataFrame
+) -> np.ndarray:
     if len(target_points) == 0:
         return np.full(len(centroids), np.nan)
     target_union = target_points.geometry.union_all()
@@ -145,7 +147,9 @@ def _count_within_radius(
 
 def aggregate_pilar1_acidentes(grid: gpd.GeoDataFrame) -> pd.DataFrame:
     """Agrega sinistros com ciclistas e gravidade (limpo_03 atualizado)."""
-    acid = gpd.read_file(DONE / "limpo_03_geolocalizacao_acidentes.geojson").to_crs(CRS_METRIC)
+    acid = gpd.read_file(DONE / "limpo_03_geolocalizacao_acidentes.geojson").to_crs(
+        CRS_METRIC
+    )
     joined = gpd.sjoin(
         acid[["feridos", "fatais", "indice_gravidade", "geometry"]],
         grid[["id_zona", "geometry"]],
@@ -192,7 +196,9 @@ def aggregate_pilar1_cruzamentos(grid: gpd.GeoDataFrame) -> pd.DataFrame:
     nodes_gdf = gpd.GeoDataFrame({"geometry": inter_pts}, crs=CRS_METRIC)
 
     out = pd.DataFrame({"id_zona": grid["id_zona"]})
-    out["qtd_cruzamentos"] = _count_points_within(grid, nodes_gdf, "qtd_cruzamentos").values
+    out["qtd_cruzamentos"] = _count_points_within(
+        grid, nodes_gdf, "qtd_cruzamentos"
+    ).values
     out["densidade_cruzamentos_km2"] = (
         out["qtd_cruzamentos"] / grid["area_km2"].values
     ).round(2)
@@ -254,39 +260,42 @@ def aggregate_pilar1_vias_e_declividade(grid: gpd.GeoDataFrame) -> pd.DataFrame:
     ext_m = inter.groupby("id_zona")["len_m"].sum()
 
     # Velocidade média ponderada pelo comprimento
-    v_valid = inter.loc[inter["velocidade_max_kmh"].notna() & (inter["velocidade_max_kmh"] > 0)]
-    vel_w = (
-        (v_valid["velocidade_max_kmh"] * v_valid["len_m"]).groupby(v_valid["id_zona"]).sum()
-        / v_valid.groupby("id_zona")["len_m"].sum()
-    )
+    v_valid = inter.loc[
+        inter["velocidade_max_kmh"].notna() & (inter["velocidade_max_kmh"] > 0)
+    ]
+    vel_w = (v_valid["velocidade_max_kmh"] * v_valid["len_m"]).groupby(
+        v_valid["id_zona"]
+    ).sum() / v_valid.groupby("id_zona")["len_m"].sum()
 
     # Fluxo motorizado médio ponderado pelo comprimento (apenas vias motorizadas)
     f_valid = inter.loc[inter["peso_fluxo"] > 0]
-    fluxo_w = (
-        (f_valid["peso_fluxo"] * f_valid["len_m"]).groupby(f_valid["id_zona"]).sum()
-        / f_valid.groupby("id_zona")["len_m"].sum()
-    )
+    fluxo_w = (f_valid["peso_fluxo"] * f_valid["len_m"]).groupby(
+        f_valid["id_zona"]
+    ).sum() / f_valid.groupby("id_zona")["len_m"].sum()
 
     # Declividade média ponderada pelo comprimento
     s_valid = inter.loc[inter["inclinacao_pct"].notna()]
-    slope_w = (
-        (s_valid["inclinacao_pct"] * s_valid["len_m"]).groupby(s_valid["id_zona"]).sum()
-        / s_valid.groupby("id_zona")["len_m"].sum()
-    )
+    slope_w = (s_valid["inclinacao_pct"] * s_valid["len_m"]).groupby(
+        s_valid["id_zona"]
+    ).sum() / s_valid.groupby("id_zona")["len_m"].sum()
 
     out = pd.DataFrame({"id_zona": grid["id_zona"]})
     out["extensao_viaria_metros"] = out["id_zona"].map(ext_m).fillna(0.0).round(1)
     out["velocidade_media_vias_kmh"] = out["id_zona"].map(vel_w).round(1)
     out["score_fluxo_motorizado"] = out["id_zona"].map(fluxo_w).round(2)
     out["declividade_media_pct"] = out["id_zona"].map(slope_w).round(2)
-    out["inviavel_relevo"] = (out["declividade_media_pct"] > SLOPE_LIMIT_PCT).fillna(False)
+    out["inviavel_relevo"] = (out["declividade_media_pct"] > SLOPE_LIMIT_PCT).fillna(
+        False
+    )
     out["viavel_ml"] = (out["extensao_viaria_metros"] > 0) & (~out["inviavel_relevo"])
     return out
 
 
 def aggregate_ciclovias(grid: gpd.GeoDataFrame) -> pd.DataFrame:
     """Calcula extensão de ciclovias existentes (km) e distância até a rede (km)."""
-    ciclo = gpd.read_file(DONE / "limpo_05_ciclovias_existentes.geojson").to_crs(CRS_METRIC)
+    ciclo = gpd.read_file(DONE / "limpo_05_ciclovias_existentes.geojson").to_crs(
+        CRS_METRIC
+    )
     inter = gpd.overlay(
         ciclo[["geometry"]],
         grid[["id_zona", "geometry"]],
@@ -309,14 +318,18 @@ def aggregate_pilar2_ibge(grid: gpd.GeoDataFrame) -> pd.DataFrame:
     setores["area_setor_m2"] = setores.geometry.area
 
     inter = gpd.overlay(
-        setores[["v0001", "V06006", "pct_idosos", "is_fcu", "area_setor_m2", "geometry"]],
+        setores[
+            ["v0001", "V06006", "pct_idosos", "is_fcu", "area_setor_m2", "geometry"]
+        ],
         grid[["id_zona", "geometry"]],
         how="intersection",
         keep_geom_type=False,
     )
     inter["area_int_m2"] = inter.geometry.area
     inter = inter.loc[inter["area_int_m2"] > 0].copy()
-    inter["frac_setor"] = (inter["area_int_m2"] / inter["area_setor_m2"]).clip(upper=1.0)
+    inter["frac_setor"] = (inter["area_int_m2"] / inter["area_setor_m2"]).clip(
+        upper=1.0
+    )
     inter["pop_aloc"] = inter["v0001"] * inter["frac_setor"]
 
     pop_sum = inter.groupby("id_zona")["pop_aloc"].sum()
@@ -332,16 +345,24 @@ def aggregate_pilar2_ibge(grid: gpd.GeoDataFrame) -> pd.DataFrame:
     renda = _weighted_mean("V06006")
     idosos = _weighted_mean("pct_idosos")
 
-    fcu_area = inter.loc[inter["is_fcu"].astype(bool)].groupby("id_zona")["area_int_m2"].sum()
+    fcu_area = (
+        inter.loc[inter["is_fcu"].astype(bool)].groupby("id_zona")["area_int_m2"].sum()
+    )
     hex_area_m2 = grid.set_index("id_zona").geometry.area
 
     out = pd.DataFrame({"id_zona": grid["id_zona"]})
     out["populacao_total"] = out["id_zona"].map(pop_sum).fillna(0.0).round(1)
-    out["densidade_hab_km2"] = (out["populacao_total"] / grid["area_km2"].values).round(1)
+    out["densidade_hab_km2"] = (out["populacao_total"] / grid["area_km2"].values).round(
+        1
+    )
     out["renda_mediana_resp"] = out["id_zona"].map(renda).round(2)
     out["pct_idosos"] = out["id_zona"].map(idosos).round(2)
     out["pct_area_fcu"] = (
-        (out["id_zona"].map(fcu_area).fillna(0.0) / out["id_zona"].map(hex_area_m2) * 100.0)
+        (
+            out["id_zona"].map(fcu_area).fillna(0.0)
+            / out["id_zona"].map(hex_area_m2)
+            * 100.0
+        )
         .clip(0.0, 100.0)
         .round(2)
     )
@@ -377,8 +398,12 @@ def aggregate_polos_e_acesso(grid: gpd.GeoDataFrame) -> pd.DataFrame:
     out = pd.DataFrame({"id_zona": grid["id_zona"]})
     out["qtd_escolas"] = _count_points_within(grid, escolas, "qtd_escolas").values
     out["qtd_saude_sus"] = _count_points_within(grid, cnes, "qtd_saude_sus").values
-    out["qtd_assistencia"] = _count_points_within(grid, assist, "qtd_assistencia").values
-    out["qtd_lazer_comercio"] = _count_points_within(grid, pois_gdf, "qtd_lazer_comercio").values
+    out["qtd_assistencia"] = _count_points_within(
+        grid, assist, "qtd_assistencia"
+    ).values
+    out["qtd_lazer_comercio"] = _count_points_within(
+        grid, pois_gdf, "qtd_lazer_comercio"
+    ).values
     out["qtd_polos_geradores"] = (
         out["qtd_escolas"]
         + out["qtd_saude_sus"]
@@ -448,7 +473,9 @@ def aggregate_pilar4_areas_verdes(grid: gpd.GeoDataFrame) -> pd.DataFrame:
     inter_area_m2 = grid.geometry.intersection(verdes_union).area
     pct_verde = (inter_area_m2 / grid.geometry.area * 100.0).clip(0.0, 100.0).round(2)
 
-    return pd.DataFrame({"id_zona": grid["id_zona"], "pct_area_verde": pct_verde.values})
+    return pd.DataFrame(
+        {"id_zona": grid["id_zona"], "pct_area_verde": pct_verde.values}
+    )
 
 
 def build_gold_dataset() -> gpd.GeoDataFrame:
@@ -480,7 +507,16 @@ def build_gold_dataset() -> gpd.GeoDataFrame:
     df_verde = aggregate_pilar4_areas_verdes(grid)
 
     merged = grid
-    for part in [df_vias, df_ciclo, df_acid, df_cruz, df_tp, df_ibge, df_polos, df_verde]:
+    for part in [
+        df_vias,
+        df_ciclo,
+        df_acid,
+        df_cruz,
+        df_tp,
+        df_ibge,
+        df_polos,
+        df_verde,
+    ]:
         merged = merged.merge(part, on="id_zona", how="left", validate="one_to_one")
 
     # Ordena colunas conforme Grupo A + Grupo B do schema oficial

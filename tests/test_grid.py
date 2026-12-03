@@ -16,7 +16,9 @@ class TestMalhaHexagonalPOA(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         if not GPKG_PATH.exists():
-            raise unittest.SkipTest(f"Malha não encontrada em {GPKG_PATH}. Rode build_grid.py.")
+            raise unittest.SkipTest(
+                f"Malha não encontrada em {GPKG_PATH}. Rode build_grid.py."
+            )
         cls.grid = gpd.read_file(GPKG_PATH, layer="malha_hex_250m_poa")
 
     def test_colunas_e_crs(self) -> None:
@@ -41,7 +43,10 @@ class TestMalhaHexagonalPOA(unittest.TestCase):
         self.assertEqual(int(self.grid.is_empty.sum()), 0)
         self.assertTrue(self.grid.geom_type.isin(["Polygon", "MultiPolygon"]).all())
         # Sem sobreposição entre hexágonos (tolerância numérica 1e-4 km²)
-        diff = abs(self.grid.geometry.area.sum() - self.grid.geometry.union_all().area) / 1e6
+        diff = (
+            abs(self.grid.geometry.area.sum() - self.grid.geometry.union_all().area)
+            / 1e6
+        )
         self.assertLess(diff, 1e-4)
 
     def test_faixas_de_area_e_cobertura(self) -> None:

@@ -107,6 +107,26 @@ python -m src.pipeline.build_grid
 python -m src.pipeline.aggregate_pillars
 ```
 
+### Instalação MLFlow
+
+```bash
+pip install mlflow
+```
+
+### Executar o experimento
+
+```bash
+python -m src.ml.clustering --mlflow
+```
+### Iniciar a interface do MLFlow
+
+```bash
+mlflow ui --backend-store-uri sqlite:///mlflow.db
+```
+
+### Acessar o MLFLow no navegador
+http://127.0.0.1:5000
+
 ### Rodar testes automatizados e verificação de código
 ```bash
 # Testes de contrato e integridade espacial (malha + dataset Gold)
