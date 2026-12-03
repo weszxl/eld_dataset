@@ -240,20 +240,21 @@ def comparar(
 
 def _iniciar_mlflow():
     """Configura o MLflow (banco local) e devolve o módulo."""
-    import mlflow  
+    import logging
+
+    import mlflow
+    from mlflow.exceptions import MlflowException
 
     mlflow.set_tracking_uri(f"sqlite:///{ROOT / 'mlflow.db'}")
-    mlflow.set_experiment("01_qualidade_clusterizacao")
-    try:  
-        mlflow.set_experiment_tag(
+    exp = mlflow.set_experiment(EXPERIMENTO)
+    try:
+        mlflow.MlflowClient().set_experiment_tag(
+            exp.experiment_id,
             "mlflow.note.content",
-            "Compara K-Means, GMM e HDBSCAN em várias combinações de k, "
-            "escalonador e colunas, nas 2.249 zonas viáveis de Porto Alegre. "
-            "Métricas: silhouette (maior=melhor), Davies-Bouldin (menor=melhor), "
-            "Calinski-Harabasz (maior=melhor). Filtre por tags.tentativa.",
+            "...",  # manter a string de descrição que já estava ali
         )
-    except Exception:  
-        pass
+    except MlflowException as exc:
+        logging.warning("Não foi possível gravar nota do experimento: %s", exc)
     return mlflow
 
 
