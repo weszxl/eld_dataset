@@ -31,6 +31,7 @@ ENTRADA = ROOT / "data" / "4_gold" / "dataset_zonas_poa.csv"
 SAIDA = ROOT / "data" / "4_gold" / "zonas_clusterizadas.csv"
 REPORTS = ROOT / "reports" / "clusterizacao"
 SEED = 42
+EXPERIMENTO = "01_clusterizacao_pilares"
 
 # --------------------------------------------------------------------------
 # 1) Quais colunas entram na clusterização (os 6 pilares)
@@ -245,16 +246,17 @@ def _iniciar_mlflow():
     import mlflow
     from mlflow.exceptions import MlflowException
 
+    logger = logging.getLogger(__name__)
     mlflow.set_tracking_uri(f"sqlite:///{ROOT / 'mlflow.db'}")
     exp = mlflow.set_experiment(EXPERIMENTO)
     try:
         mlflow.MlflowClient().set_experiment_tag(
             exp.experiment_id,
             "mlflow.note.content",
-            "...",  # manter a string de descrição que já estava ali
+            "Experimento 1 — Qualidade da clusterização (Silhouette, Davies-Bouldin e Calinski-Harabasz).",
         )
     except MlflowException as exc:
-        logging.warning("Não foi possível gravar nota do experimento: %s", exc)
+        logger.warning("Não foi possível gravar nota do experimento: %s", exc)
     return mlflow
 
 
