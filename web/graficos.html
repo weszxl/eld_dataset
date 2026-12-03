@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Explore gráficos interativos sobre mobilidade, acidentes e indicadores por zona em Porto Alegre."
+    />
+    <title>Gráficos | Ciclovias POA</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./charts.css" />
+    <script src="./charts.js" defer></script>
+  </head>
+  <body class="charts-page">
+    <main class="dashboard-shell">
+      <header class="dashboard-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">+</div>
+          <div>
+            <p class="eyebrow">Porto Alegre · Mobilidade</p>
+            <h1>Ciclovias POA</h1>
+          </div>
+        </div>
+        <nav class="page-nav" aria-label="Navegação principal">
+          <a class="page-nav-link" href="./index.html">Mapa</a>
+          <a class="page-nav-link is-active" href="./graficos.html" aria-current="page">Gráficos</a>
+        </nav>
+      </header>
+
+      <section class="dashboard-intro">
+        <div>
+          <p class="eyebrow">Painel de análise</p>
+          <h2>Os dados contam histórias.</h2>
+          <p>
+            Compare indicadores entre bairros, explore sua distribuição e investigue relações
+            entre população, acidentes e mobilidade.
+          </p>
+        </div>
+        <div id="chartDataStatus" class="data-status" aria-live="polite">
+          <span class="status-dot"></span>
+          <span>Carregando dados do projeto…</span>
+        </div>
+      </section>
+
+      <section class="chart-controls" aria-labelledby="chartControlsTitle">
+        <div class="controls-heading">
+          <div>
+            <p class="eyebrow">Explore os dados</p>
+            <h2 id="chartControlsTitle">Personalize a análise</h2>
+          </div>
+          <button id="resetChartFilters" class="text-button" type="button">Limpar filtros</button>
+        </div>
+        <div class="controls-grid">
+          <label class="chart-field" for="chartMetric">
+            <span>Indicador principal</span>
+            <select id="chartMetric" class="select-control"></select>
+          </label>
+          <label class="chart-field" for="chartNeighborhood">
+            <span>Bairro</span>
+            <select id="chartNeighborhood" class="select-control">
+              <option value="__ALL__">Todos os bairros</option>
+            </select>
+          </label>
+          <label class="chart-field" for="chartXAxis">
+            <span>Comparar com</span>
+            <select id="chartXAxis" class="select-control"></select>
+          </label>
+          <label class="chart-toggle">
+            <input id="chartViableOnly" type="checkbox" />
+            <span class="toggle-ui" aria-hidden="true"></span>
+            <span>Apenas zonas elegíveis ao modelo</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="dashboard-kpis" aria-label="Resumo dos dados filtrados">
+        <article class="dashboard-kpi">
+          <span class="kpi-icon" aria-hidden="true">⌗</span>
+          <span id="chartKpiZones" class="kpi-value">—</span>
+          <span class="kpi-label">Zonas na análise</span>
+        </article>
+        <article class="dashboard-kpi">
+          <span class="kpi-icon kpi-icon-green" aria-hidden="true">↗</span>
+          <span id="chartKpiAccidents" class="kpi-value">—</span>
+          <span class="kpi-label">Acidentes registrados</span>
+        </article>
+        <article class="dashboard-kpi">
+          <span class="kpi-icon kpi-icon-gold" aria-hidden="true">◎</span>
+          <span id="chartKpiPopulation" class="kpi-value">—</span>
+          <span class="kpi-label">População estimada</span>
+        </article>
+        <article class="dashboard-kpi">
+          <span class="kpi-icon kpi-icon-blue" aria-hidden="true">⌂</span>
+          <span id="chartKpiNeighborhoods" class="kpi-value">—</span>
+          <span class="kpi-label">Bairros representados</span>
+        </article>
+      </section>
+
+      <section class="charts-grid" aria-label="Visualizações dos indicadores">
+        <article class="chart-card chart-card-wide">
+          <div class="chart-card-heading">
+            <div>
+              <p class="chart-overline">Comparação</p>
+              <h2 id="comparisonTitle">Média do indicador por bairro</h2>
+            </div>
+            <span id="comparisonCaption" class="chart-caption"></span>
+          </div>
+          <div id="comparisonChart" class="chart-container"></div>
+          <p class="chart-hint">Selecione uma barra para filtrar o painel por aquele bairro.</p>
+        </article>
+
+        <article class="chart-card">
+          <div class="chart-card-heading">
+            <div>
+              <p class="chart-overline">Distribuição</p>
+              <h2>Como os valores se espalham</h2>
+            </div>
+          </div>
+          <div id="distributionChart" class="chart-container"></div>
+          <p id="distributionCaption" class="chart-hint"></p>
+        </article>
+
+        <article class="chart-card">
+          <div class="chart-card-heading">
+            <div>
+              <p class="chart-overline">Relação entre indicadores</p>
+              <h2 id="scatterTitle">Indicador × acidentes</h2>
+            </div>
+          </div>
+          <div id="scatterChart" class="chart-container"></div>
+          <div class="chart-legend">
+            <span><i class="legend-dot legend-dot-viable"></i>Zona elegível</span>
+            <span><i class="legend-dot legend-dot-other"></i>Demais zonas</span>
+          </div>
+          <p id="scatterCaption" class="chart-hint"></p>
+        </article>
+      </section>
+
+      <div id="chartLoadError" class="load-error hidden" role="alert">
+        <h2>Não foi possível carregar os dados</h2>
+        <p id="chartLoadErrorMessage"></p>
+        <p>Confira se o servidor foi iniciado na pasta correta. Veja as instruções em <code>web/README.md</code>.</p>
+      </div>
+
+      <footer class="dashboard-footer">
+        <span>Fonte: Dataset Gold de zonas de Porto Alegre.</span>
+        <span id="chartFooterNote">Os valores são resumidos a partir das zonas presentes na seleção.</span>
+      </footer>
+    </main>
+  </body>
+</html>

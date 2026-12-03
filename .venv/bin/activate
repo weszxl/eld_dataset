@@ -41,12 +41,12 @@ case "$(uname)" in
     CYGWIN*|MSYS*|MINGW*)
         # transform D:\path\to\venv to /d/path/to/venv on MSYS and MINGW
         # and to /cygdrive/d/path/to/venv on Cygwin
-        VIRTUAL_ENV=$(cygpath /Users/aluno-47/Documents/eld_dataset/.venv)
+        VIRTUAL_ENV=$(cygpath /Users/aluno-62/Documents/eld_dataset/.venv)
         export VIRTUAL_ENV
         ;;
     *)
         # use the path as-is
-        export VIRTUAL_ENV=/Users/aluno-47/Documents/eld_dataset/.venv
+        export VIRTUAL_ENV=/Users/aluno-62/Documents/eld_dataset/.venv
         ;;
 esac
 

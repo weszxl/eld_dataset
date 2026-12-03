@@ -60,6 +60,46 @@ select {
   gap: 12px;
 }
 
+.page-nav {
+  display: flex;
+  margin-top: 16px;
+  padding: 3px;
+  background: #f3f7f4;
+  border: 1px solid #e8efea;
+  border-radius: 9px;
+  gap: 4px;
+}
+
+.page-nav-link {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 13px;
+  color: #64746c;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+}
+
+.page-nav-link:hover {
+  color: var(--green-dark);
+  background: #e8f2ec;
+}
+
+.page-nav-link.is-active {
+  color: #fff;
+  background: var(--green);
+  box-shadow: 0 2px 6px rgb(21 118 91 / 18%);
+}
+
+.page-nav-link:focus-visible {
+  outline: 2px solid #52a88a;
+  outline-offset: 2px;
+}
+
 .brand-mark {
   display: grid;
   width: 43px;

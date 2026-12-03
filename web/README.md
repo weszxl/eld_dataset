@@ -33,6 +33,9 @@ também precisam de conexão com a internet.
   disponível.
 - Indicadores resumidos e lista das 20 zonas viáveis com maiores valores da
   métrica selecionada.
+- Painel de gráficos em `graficos.html`, com comparação por bairro, distribuição
+  dos indicadores e relação entre métricas; os filtros atualizam todas as
+  visualizações e a página também pode ser aberta pelo menu do mapa.
 
 Antes do resultado final de ML, a lista é um destaque pela métrica escolhida
 (por padrão, gravidade de acidentes), não uma previsão do modelo. A interface
@@ -61,4 +64,5 @@ automaticamente esse arquivo.
 - `index.html` — estrutura da página.
 - `styles.css` — aparência e comportamento responsivo.
 - `app.js` — carregamento dos dados, filtros, mapa e detalhes.
+- `graficos.html`, `charts.css` e `charts.js` — painel interativo com gráficos e filtros.
 - `public/data/` — GeoJSONs consumidos pelo site.
