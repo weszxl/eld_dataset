@@ -25,6 +25,7 @@
         <nav class="page-nav" aria-label="Navegação principal">
           <a class="page-nav-link" href="./index.html">Mapa</a>
           <a class="page-nav-link is-active" href="./graficos.html" aria-current="page">Gráficos</a>
+          <a class="page-nav-link" href="./regioes.html">Regiões</a>
         </nav>
       </header>
 
@@ -33,8 +34,8 @@
           <p class="eyebrow">Painel de análise</p>
           <h2>Os dados contam histórias.</h2>
           <p>
-            Compare indicadores entre bairros, explore sua distribuição e investigue relações
-            entre população, acidentes e mobilidade.
+            Explore a experiência dos gráficos com uma amostra fictícia enquanto os resultados
+            da etapa de ML não estão disponíveis.
           </p>
         </div>
         <div id="chartDataStatus" class="data-status" aria-live="polite">
@@ -42,6 +43,11 @@
           <span>Carregando dados do projeto…</span>
         </div>
       </section>
+
+      <div class="demo-notice" role="note">
+        <strong>Dados de demonstração</strong>
+        <span>Os valores e bairros exibidos são fictícios e não representam medições de Porto Alegre.</span>
+      </div>
 
       <section class="chart-controls" aria-labelledby="chartControlsTitle">
         <div class="controls-heading">
@@ -72,6 +78,18 @@
             <span>Apenas zonas elegíveis ao modelo</span>
           </label>
         </div>
+      </section>
+
+      <section class="region-analysis-link" aria-label="Análise por regiões">
+        <div>
+          <p class="chart-overline">Agrupamento e ranking</p>
+          <h2>Compare regiões formadas por vários indicadores</h2>
+          <p>
+            Veja uma prévia ilustrativa do ranking e da visualização por regiões, que serão
+            preenchidos pelos resultados da etapa de ML.
+          </p>
+        </div>
+        <a class="region-analysis-button" href="./regioes.html">Abrir análise de regiões <span aria-hidden="true">→</span></a>
       </section>
 
       <section class="dashboard-kpis" aria-label="Resumo dos dados filtrados">
@@ -137,15 +155,9 @@
         </article>
       </section>
 
-      <div id="chartLoadError" class="load-error hidden" role="alert">
-        <h2>Não foi possível carregar os dados</h2>
-        <p id="chartLoadErrorMessage"></p>
-        <p>Confira se o servidor foi iniciado na pasta correta. Veja as instruções em <code>web/README.md</code>.</p>
-      </div>
-
       <footer class="dashboard-footer">
-        <span>Fonte: Dataset Gold de zonas de Porto Alegre.</span>
-        <span id="chartFooterNote">Os valores são resumidos a partir das zonas presentes na seleção.</span>
+        <span>Fonte: amostra fictícia para demonstração.</span>
+        <span id="chartFooterNote">Resultados reais serão conectados quando a etapa de ML estiver pronta.</span>
       </footer>
     </main>
   </body>

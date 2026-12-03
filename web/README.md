@@ -33,17 +33,20 @@ também precisam de conexão com a internet.
   disponível.
 - Indicadores resumidos e lista das 20 zonas viáveis com maiores valores da
   métrica selecionada.
-- Painel de gráficos em `graficos.html`, com comparação por bairro, distribuição
-  dos indicadores e relação entre métricas; os filtros atualizam todas as
-  visualizações e a página também pode ser aberta pelo menu do mapa.
+- Painel de gráficos em `graficos.html`, com filtros e visualizações interativas
+  alimentadas por uma amostra fictícia. Os resultados reais serão conectados
+  quando a etapa de ML estiver pronta.
+- Painel de regiões em `regioes.html`, com uma prévia estática e fictícia do
+  ranking e da legenda. A página não calcula agrupamentos nem scores; essas
+  informações deverão vir dos resultados da etapa de ML. O mapa mostra somente
+  os contornos das zonas, sem atribuir regiões.
 
-Antes do resultado final de ML, a lista é um destaque pela métrica escolhida
-(por padrão, gravidade de acidentes), não uma previsão do modelo. A interface
-exibe um aviso quando está usando o Dataset Gold sem score final.
+As telas de gráficos e regiões identificam explicitamente os dados de
+demonstração, que não representam medições nem resultados do modelo.
 
 ## Dados utilizados
 
-O aplicativo tenta carregar os arquivos nesta ordem:
+O mapa principal tenta carregar os arquivos nesta ordem:
 
 1. `public/data/mapa_prioridade_poa.geojson` — saída final da etapa de ML.
 2. `public/data/tabela_mestra_zonas_poa.geojson` — Dataset Gold, disponível
@@ -55,14 +58,17 @@ Para atualizar o Dataset Gold copiado para o site, execute na raiz:
 cp data/4_gold/tabela_mestra_zonas_poa.geojson web/public/data/tabela_mestra_zonas_poa.geojson
 ```
 
-Quando a Dupla de ML gerar o GeoJSON final, copie-o para
-`web/public/data/mapa_prioridade_poa.geojson`. O aplicativo passará a preferir
-automaticamente esse arquivo.
+Quando a etapa de ML gerar o GeoJSON final, copie-o para
+`web/public/data/mapa_prioridade_poa.geojson`. O mapa principal passará a
+preferir automaticamente esse arquivo. As páginas de gráficos e regiões usam
+dados de demonstração independentes até que sejam conectadas às saídas finais
+da ML.
 
 ## Estrutura
 
 - `index.html` — estrutura da página.
 - `styles.css` — aparência e comportamento responsivo.
 - `app.js` — carregamento dos dados, filtros, mapa e detalhes.
-- `graficos.html`, `charts.css` e `charts.js` — painel interativo com gráficos e filtros.
+- `graficos.html`, `charts.css` e `charts.js` — painel interativo com dados fictícios.
+- `regioes.html`, `regions.css` e `regions.js` — prévia fictícia do ranking e do mapa de regiões.
 - `public/data/` — GeoJSONs consumidos pelo site.

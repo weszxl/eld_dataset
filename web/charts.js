@@ -1,8 +1,3 @@
-const DATA_SOURCES = [
-  "./public/data/mapa_prioridade_poa.geojson",
-  "./public/data/tabela_mestra_zonas_poa.geojson",
-];
-
 const METRICS = [
   ["score_prioridade", "Prioridade calculada pelo ML", "pontos"],
   ["indice_gravidade_total", "Gravidade de acidentes", "pontos"],
@@ -34,6 +29,20 @@ const X_AXIS_CANDIDATES = [
   "renda_mediana_resp",
   "qtd_paradas_terminais_tp",
 ];
+const MOCK_NEIGHBORHOODS = [
+  "Centro Histórico",
+  "Cidade Baixa",
+  "Bom Fim",
+  "Menino Deus",
+  "Azenha",
+  "Petrópolis",
+  "Partenon",
+  "Santana",
+  "Floresta",
+  "Navegantes",
+  "Sarandi",
+  "Restinga",
+];
 const SVG_NS = "http://www.w3.org/2000/svg";
 const formatNumber = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
 const formatInteger = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
@@ -56,8 +65,6 @@ const elements = {
   scatterTitle: document.getElementById("scatterTitle"),
   scatter: document.getElementById("scatterChart"),
   scatterCaption: document.getElementById("scatterCaption"),
-  error: document.getElementById("chartLoadError"),
-  errorMessage: document.getElementById("chartLoadErrorMessage"),
 };
 
 let allFeatures = [];
@@ -71,6 +78,41 @@ function isNumber(value) {
 
 function numberOrZero(value) {
   return isNumber(value) ? value : 0;
+}
+
+function createMockFeatures() {
+  return MOCK_NEIGHBORHOODS.flatMap((neighborhood, neighborhoodIndex) =>
+    Array.from({ length: 12 }, (_, zoneIndex) => {
+      const base = neighborhoodIndex * 12 + zoneIndex + 1;
+      const accidents = (neighborhoodIndex * 7 + zoneIndex * 3) % 26;
+      const population = 450 + (neighborhoodIndex * 613 + zoneIndex * 149) % 6400;
+      const properties = {
+        id_zona: `DEMO_${String(base).padStart(3, "0")}`,
+        bairro_referencia: neighborhood,
+        viavel_ml: (neighborhoodIndex + zoneIndex) % 5 !== 0,
+        score_prioridade: (neighborhoodIndex * 13 + zoneIndex * 7) % 101,
+        indice_gravidade_total: accidents * (1.1 + ((neighborhoodIndex + zoneIndex) % 4) * 0.3),
+        qtd_acidentes_ciclistas: accidents,
+        velocidade_media_vias_kmh: 22 + (neighborhoodIndex * 3 + zoneIndex * 5) % 42,
+        densidade_cruzamentos_km2: 8 + (neighborhoodIndex * 5 + zoneIndex * 2) % 38,
+        score_fluxo_motorizado: 10 + (neighborhoodIndex * 11 + zoneIndex * 4) % 85,
+        indice_vulnerabilidade_social: ((neighborhoodIndex * 17 + zoneIndex * 9) % 100) / 100,
+        populacao_total: population,
+        densidade_hab_km2: 1200 + (neighborhoodIndex * 743 + zoneIndex * 311) % 12500,
+        renda_mediana_resp: 1200 + (neighborhoodIndex * 487 + zoneIndex * 263) % 6200,
+        pct_area_fcu: (neighborhoodIndex * 7 + zoneIndex * 3) % 76,
+        pct_idosos: 4 + (neighborhoodIndex * 2 + zoneIndex) % 29,
+        qtd_paradas_terminais_tp: (neighborhoodIndex * 3 + zoneIndex * 2) % 34,
+        qtd_polos_geradores: (neighborhoodIndex + zoneIndex * 3) % 22,
+        comercios_por_km2_bairro: 15 + (neighborhoodIndex * 19 + zoneIndex * 7) % 180,
+        km_ciclovias_existentes: ((neighborhoodIndex * 2 + zoneIndex * 3) % 46) / 10,
+        distancia_ciclovia_km: ((neighborhoodIndex * 11 + zoneIndex * 7) % 95) / 10,
+        declividade_media_pct: (neighborhoodIndex * 3 + zoneIndex * 2) % 24,
+        pct_area_verde: (neighborhoodIndex * 13 + zoneIndex * 5) % 78,
+      };
+      return { type: "Feature", properties, geometry: null };
+    }),
+  );
 }
 
 function metricDetails(key) {
@@ -411,61 +453,35 @@ function populateXAxis() {
   elements.xAxis.disabled = !activeXAxis;
 }
 
-async function loadGeoJSON() {
-  for (const source of DATA_SOURCES) {
-    const response = await fetch(source);
-    if (response.status === 404) continue;
-    if (!response.ok) throw new Error(`O servidor respondeu ${response.status} ao abrir ${source}.`);
-    const payload = await response.json();
-    if (payload.type !== "FeatureCollection" || !Array.isArray(payload.features) || !payload.features.length) {
-      throw new Error(`O arquivo ${source} não contém uma FeatureCollection GeoJSON válida com zonas.`);
-    }
-    return { payload, source };
-  }
-  throw new Error(`Nenhum GeoJSON foi encontrado. Arquivos verificados: ${DATA_SOURCES.join(", ")}.`);
-}
-
-function showLoadError(error) {
-  elements.status.querySelector("span:last-child").textContent = "Falha ao carregar os dados";
-  elements.errorMessage.textContent = error.message;
-  elements.error.classList.remove("hidden");
-}
-
 function startDashboard() {
-  loadGeoJSON()
-    .then(({ payload, source }) => {
-      allFeatures = payload.features;
-      populateControls(allFeatures);
-      const isFinalModel = source.includes("mapa_prioridade_poa.geojson");
-      elements.status.querySelector("span:last-child").textContent = isFinalModel
-        ? "Modelo de prioridade carregado"
-        : "Dataset Gold carregado · sem score final do ML";
-      elements.status.classList.add("is-ready");
+  allFeatures = createMockFeatures();
+  populateControls(allFeatures);
+  elements.status.querySelector("span:last-child").textContent =
+    "Demonstração com dados fictícios · aguardando dados da ML";
+  elements.status.classList.add("is-ready", "is-demo");
 
-      elements.metric.addEventListener("change", () => {
-        activeMetric = elements.metric.value;
-        populateXAxis();
-        renderDashboard();
-      });
-      elements.neighborhood.addEventListener("change", renderDashboard);
-      elements.xAxis.addEventListener("change", () => {
-        activeXAxis = elements.xAxis.value;
-        renderDashboard();
-      });
-      elements.viableOnly.addEventListener("change", renderDashboard);
-      elements.reset.addEventListener("click", () => {
-        elements.metric.value = availableMetrics.some(([key]) => key === "indice_gravidade_total")
-          ? "indice_gravidade_total"
-          : availableMetrics[0][0];
-        activeMetric = elements.metric.value;
-        elements.neighborhood.value = "__ALL__";
-        elements.viableOnly.checked = false;
-        populateXAxis();
-        renderDashboard();
-      });
-      renderDashboard();
-    })
-    .catch((error) => showLoadError(error instanceof Error ? error : new Error(String(error))));
+  elements.metric.addEventListener("change", () => {
+    activeMetric = elements.metric.value;
+    populateXAxis();
+    renderDashboard();
+  });
+  elements.neighborhood.addEventListener("change", renderDashboard);
+  elements.xAxis.addEventListener("change", () => {
+    activeXAxis = elements.xAxis.value;
+    renderDashboard();
+  });
+  elements.viableOnly.addEventListener("change", renderDashboard);
+  elements.reset.addEventListener("click", () => {
+    elements.metric.value = availableMetrics.some(([key]) => key === "indice_gravidade_total")
+      ? "indice_gravidade_total"
+      : availableMetrics[0][0];
+    activeMetric = elements.metric.value;
+    elements.neighborhood.value = "__ALL__";
+    elements.viableOnly.checked = false;
+    populateXAxis();
+    renderDashboard();
+  });
+  renderDashboard();
 }
 
 startDashboard();
