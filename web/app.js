@@ -433,11 +433,29 @@ async function startApp() {
     allFeatures = payload.features;
     populateFilters(allFeatures);
 
-    map = L.map("map", { preferCanvas: true, zoomControl: true });
+    const cityBounds = L.geoJSON({
+      type: "FeatureCollection",
+      features: allFeatures,
+    }).getBounds();
+    const navigationBounds = cityBounds.pad(0.08);
+
+    map = L.map("map", {
+      preferCanvas: true,
+      zoomControl: true,
+      maxBounds: navigationBounds,
+      maxBoundsViscosity: 1,
+    });
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: "&copy; OpenStreetMap contributors",
     }).addTo(map);
+    map.fitBounds(cityBounds, { padding: [28, 28] });
+    map.setMinZoom(map.getBoundsZoom(cityBounds, false, L.point(28, 28)));
+    map.on("resize", () => {
+      const minimumZoom = map.getBoundsZoom(cityBounds, false, L.point(28, 28));
+      map.setMinZoom(minimumZoom);
+      if (map.getZoom() < minimumZoom) map.setZoom(minimumZoom);
+    });
 
     const isFinalModel = source.includes("mapa_prioridade_poa.geojson");
     elements.dataStatus.textContent = isFinalModel

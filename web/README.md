@@ -22,6 +22,8 @@ também precisam de conexão com a internet.
 ## O que já funciona
 
 - Mapa navegável com os hexágonos e seleção de zona para ver indicadores.
+- Navegação limitada à área de Porto Alegre, com zoom mínimo para manter a
+  cidade em tamanho legível.
 - Coloração por métricas disponíveis no GeoJSON; o seletor só mostra as
   métricas que existem no arquivo carregado.
 - Filtros por bairro, zonas sem ciclovia, zonas rurais e áreas inviáveis.
