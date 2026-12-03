@@ -1,0 +1,2250 @@
+id_zona,kde_acidentes,is_hotspot_acidentes,cluster_id,perfil_zona
+POA_0108,0.655,False,1,Moderada
+POA_0123,0.88,False,1,Moderada
+POA_0140,0.985,False,1,Moderada
+POA_0141,0.724,False,1,Moderada
+POA_0160,1.095,False,1,Moderada
+POA_0181,1.527,False,1,Moderada
+POA_0199,2.58,False,3,Baixa / Atendida
+POA_0202,0.411,False,3,Baixa / Atendida
+POA_0203,0.024,False,3,Baixa / Atendida
+POA_0208,1.554,False,3,Baixa / Atendida
+POA_0209,1.634,False,1,Moderada
+POA_0223,1.329,False,3,Baixa / Atendida
+POA_0224,1.682,False,3,Baixa / Atendida
+POA_0225,3.423,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0226,1.413,False,3,Baixa / Atendida
+POA_0227,0.176,False,3,Baixa / Atendida
+POA_0228,0.005,False,3,Baixa / Atendida
+POA_0232,1.084,False,3,Baixa / Atendida
+POA_0233,2.958,False,1,Moderada
+POA_0246,1.733,False,3,Baixa / Atendida
+POA_0247,1.677,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0248,3.242,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0249,2.94,False,3,Baixa / Atendida
+POA_0250,0.685,False,3,Baixa / Atendida
+POA_0251,0.05,False,3,Baixa / Atendida
+POA_0256,3.242,False,3,Baixa / Atendida
+POA_0271,1.924,False,3,Baixa / Atendida
+POA_0272,2.795,False,0,Alto Risco Viário
+POA_0273,2.431,False,3,Baixa / Atendida
+POA_0274,3.876,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0275,1.638,False,3,Baixa / Atendida
+POA_0276,0.245,False,3,Baixa / Atendida
+POA_0277,0.009,False,3,Baixa / Atendida
+POA_0282,5.467,True,3,Baixa / Atendida
+POA_0295,0.88,False,3,Baixa / Atendida
+POA_0296,3.961,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0297,3.057,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0298,3.447,False,0,Alto Risco Viário
+POA_0299,2.777,False,0,Alto Risco Viário
+POA_0300,0.678,False,3,Baixa / Atendida
+POA_0301,0.057,False,3,Baixa / Atendida
+POA_0304,1.57,False,3,Baixa / Atendida
+POA_0305,2.577,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0306,5.7,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0307,5.025,False,3,Baixa / Atendida
+POA_0319,2.375,False,3,Baixa / Atendida
+POA_0320,3.648,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0321,5.544,True,0,Alto Risco Viário
+POA_0322,2.916,False,0,Alto Risco Viário
+POA_0323,3.347,False,0,Alto Risco Viário
+POA_0324,1.322,False,3,Baixa / Atendida
+POA_0325,0.216,False,3,Baixa / Atendida
+POA_0326,0.021,False,3,Baixa / Atendida
+POA_0328,1.414,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0329,3.508,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0330,4.85,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0331,8.068,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0332,2.745,False,3,Baixa / Atendida
+POA_0333,0.353,False,3,Baixa / Atendida
+POA_0334,0.111,False,1,Moderada
+POA_0343,7.153,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0344,4.76,False,0,Alto Risco Viário
+POA_0345,2.779,False,0,Alto Risco Viário
+POA_0346,2.045,False,3,Baixa / Atendida
+POA_0347,0.52,False,3,Baixa / Atendida
+POA_0348,0.075,False,3,Baixa / Atendida
+POA_0350,0.981,False,3,Baixa / Atendida
+POA_0351,3.807,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0352,5.409,True,0,Alto Risco Viário
+POA_0353,8.207,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0354,6.894,False,3,Baixa / Atendida
+POA_0355,1.568,False,3,Baixa / Atendida
+POA_0356,0.524,False,3,Baixa / Atendida
+POA_0368,6.08,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0369,8.293,True,0,Alto Risco Viário
+POA_0370,2.859,False,0,Alto Risco Viário
+POA_0371,2.145,False,3,Baixa / Atendida
+POA_0372,0.917,False,3,Baixa / Atendida
+POA_0373,0.275,False,3,Baixa / Atendida
+POA_0374,0.08,False,3,Baixa / Atendida
+POA_0375,0.664,False,3,Baixa / Atendida
+POA_0376,3.107,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0377,6.624,True,0,Alto Risco Viário
+POA_0378,7.307,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0379,10.036,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0380,4.89,False,3,Baixa / Atendida
+POA_0381,1.821,False,3,Baixa / Atendida
+POA_0382,0.646,False,3,Baixa / Atendida
+POA_0392,5.447,False,3,Baixa / Atendida
+POA_0393,9.845,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0394,5.701,False,0,Alto Risco Viário
+POA_0395,1.642,False,3,Baixa / Atendida
+POA_0396,1.161,False,3,Baixa / Atendida
+POA_0397,0.584,False,3,Baixa / Atendida
+POA_0398,0.18,False,3,Baixa / Atendida
+POA_0400,2.25,False,3,Baixa / Atendida
+POA_0401,6.671,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0402,8.196,True,0,Alto Risco Viário
+POA_0403,9.618,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0404,9.295,False,3,Baixa / Atendida
+POA_0405,4.956,False,3,Baixa / Atendida
+POA_0406,2.237,False,3,Baixa / Atendida
+POA_0415,8.139,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0416,9.879,True,0,Alto Risco Viário
+POA_0417,2.49,False,0,Alto Risco Viário
+POA_0418,0.948,False,3,Baixa / Atendida
+POA_0419,0.712,False,3,Baixa / Atendida
+POA_0420,0.487,False,3,Baixa / Atendida
+POA_0421,0.272,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0422,1.519,False,3,Baixa / Atendida
+POA_0423,5.444,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0424,10.066,True,0,Alto Risco Viário
+POA_0425,8.811,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0426,10.796,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0427,9.564,False,3,Baixa / Atendida
+POA_0428,5.634,False,3,Baixa / Atendida
+POA_0429,1.955,False,3,Baixa / Atendida
+POA_0438,5.804,True,3,Baixa / Atendida
+POA_0439,11.946,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0440,6.16,False,0,Alto Risco Viário
+POA_0441,0.89,False,3,Baixa / Atendida
+POA_0442,0.545,False,3,Baixa / Atendida
+POA_0443,0.709,False,3,Baixa / Atendida
+POA_0444,0.437,False,3,Baixa / Atendida
+POA_0445,1.003,False,3,Baixa / Atendida
+POA_0446,3.873,True,3,Baixa / Atendida
+POA_0447,10.281,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0448,11.171,True,0,Alto Risco Viário
+POA_0449,9.337,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0450,11.893,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0451,10.529,False,3,Baixa / Atendida
+POA_0452,5.032,True,3,Baixa / Atendida
+POA_0453,1.674,False,3,Baixa / Atendida
+POA_0459,9.822,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0460,11.357,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0461,2.543,False,3,Baixa / Atendida
+POA_0462,0.381,False,3,Baixa / Atendida
+POA_0463,0.542,False,3,Baixa / Atendida
+POA_0464,0.696,False,3,Baixa / Atendida
+POA_0465,1.002,False,3,Baixa / Atendida
+POA_0466,2.79,False,3,Baixa / Atendida
+POA_0467,8.037,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0468,14.607,True,0,Alto Risco Viário
+POA_0469,10.008,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0470,10.165,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0471,13.679,True,0,Alto Risco Viário
+POA_0472,9.358,True,0,Alto Risco Viário
+POA_0473,3.381,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0481,5.808,False,3,Baixa / Atendida
+POA_0482,13.732,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0483,7.036,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0484,0.9,False,3,Baixa / Atendida
+POA_0489,5.686,False,3,Baixa / Atendida
+POA_0490,14.145,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0491,14.736,True,0,Alto Risco Viário
+POA_0492,8.586,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0493,12.058,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0494,12.781,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0495,6.51,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0496,2.397,False,3,Baixa / Atendida
+POA_0505,10.758,False,0,Alto Risco Viário
+POA_0506,12.444,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0507,3.237,False,3,Baixa / Atendida
+POA_0512,5.134,False,3,Baixa / Atendida
+POA_0513,10.273,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0514,18.252,True,0,Alto Risco Viário
+POA_0515,11.183,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0516,8.642,True,0,Alto Risco Viário
+POA_0517,12.704,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0518,9.166,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0519,3.949,False,3,Baixa / Atendida
+POA_0525,6.426,False,0,Alto Risco Viário
+POA_0526,14.009,True,0,Alto Risco Viário
+POA_0527,7.71,True,0,Alto Risco Viário
+POA_0531,2.944,False,0,Alto Risco Viário
+POA_0532,5.433,False,3,Baixa / Atendida
+POA_0533,7.829,True,3,Baixa / Atendida
+POA_0534,15.786,False,0,Alto Risco Viário
+POA_0535,16.098,True,0,Alto Risco Viário
+POA_0536,8.119,False,0,Alto Risco Viário
+POA_0537,9.65,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0538,10.157,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0539,5.848,True,0,Alto Risco Viário
+POA_0540,2.537,False,0,Alto Risco Viário
+POA_0548,4.961,True,3,Baixa / Atendida
+POA_0549,11.103,False,0,Alto Risco Viário
+POA_0550,11.882,False,0,Alto Risco Viário
+POA_0551,4.501,False,3,Baixa / Atendida
+POA_0553,1.209,False,3,Baixa / Atendida
+POA_0554,2.768,False,0,Alto Risco Viário
+POA_0555,5.125,True,0,Alto Risco Viário
+POA_0556,7.548,True,0,Alto Risco Viário
+POA_0557,11.254,True,0,Alto Risco Viário
+POA_0558,17.27,True,0,Alto Risco Viário
+POA_0559,10.994,True,0,Alto Risco Viário
+POA_0560,7.301,False,3,Baixa / Atendida
+POA_0561,9.249,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0562,6.863,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0563,3.575,False,0,Alto Risco Viário
+POA_0571,7.899,True,0,Alto Risco Viário
+POA_0572,12.863,True,0,Alto Risco Viário
+POA_0573,8.128,True,0,Alto Risco Viário
+POA_0576,2.81,False,3,Baixa / Atendida
+POA_0577,4.791,False,0,Alto Risco Viário
+POA_0578,6.911,True,0,Alto Risco Viário
+POA_0579,9.352,False,0,Alto Risco Viário
+POA_0580,13.888,True,0,Alto Risco Viário
+POA_0581,13.386,True,0,Alto Risco Viário
+POA_0582,7.731,False,0,Alto Risco Viário
+POA_0583,7.375,False,3,Baixa / Atendida
+POA_0584,7.185,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0585,4.734,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0586,1.969,False,3,Baixa / Atendida
+POA_0593,6.209,True,3,Baixa / Atendida
+POA_0594,11.423,True,0,Alto Risco Viário
+POA_0595,10.89,True,0,Alto Risco Viário
+POA_0596,6.285,True,0,Alto Risco Viário
+POA_0597,3.539,False,0,Alto Risco Viário
+POA_0598,3.392,False,0,Alto Risco Viário
+POA_0599,5.563,True,0,Alto Risco Viário
+POA_0600,5.981,False,0,Alto Risco Viário
+POA_0601,8.769,True,0,Alto Risco Viário
+POA_0602,11.413,False,0,Alto Risco Viário
+POA_0603,12.535,True,0,Alto Risco Viário
+POA_0604,9.127,True,0,Alto Risco Viário
+POA_0605,6.675,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0606,6.641,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0607,5.619,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0608,2.919,False,0,Alto Risco Viário
+POA_0614,9.178,True,0,Alto Risco Viário
+POA_0615,12.022,True,0,Alto Risco Viário
+POA_0616,8.952,True,0,Alto Risco Viário
+POA_0617,5.418,True,0,Alto Risco Viário
+POA_0618,4.53,False,0,Alto Risco Viário
+POA_0619,6.669,False,0,Alto Risco Viário
+POA_0620,7.427,False,0,Alto Risco Viário
+POA_0621,7.443,False,0,Alto Risco Viário
+POA_0622,11.645,False,0,Alto Risco Viário
+POA_0623,11.408,False,0,Alto Risco Viário
+POA_0624,9.13,True,0,Alto Risco Viário
+POA_0625,7.293,True,0,Alto Risco Viário
+POA_0626,6.03,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0627,5.783,False,3,Baixa / Atendida
+POA_0628,4.695,False,0,Alto Risco Viário
+POA_0629,1.496,False,3,Baixa / Atendida
+POA_0638,6.259,True,0,Alto Risco Viário
+POA_0639,11.568,True,0,Alto Risco Viário
+POA_0640,10.637,True,0,Alto Risco Viário
+POA_0641,7.794,True,0,Alto Risco Viário
+POA_0642,5.331,False,0,Alto Risco Viário
+POA_0643,7.303,False,0,Alto Risco Viário
+POA_0644,10.815,True,0,Alto Risco Viário
+POA_0645,7.863,False,0,Alto Risco Viário
+POA_0646,11.103,False,0,Alto Risco Viário
+POA_0647,13.107,True,0,Alto Risco Viário
+POA_0648,8.947,False,0,Alto Risco Viário
+POA_0649,7.451,False,0,Alto Risco Viário
+POA_0650,6.592,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0651,5.328,True,0,Alto Risco Viário
+POA_0652,6.061,True,0,Alto Risco Viário
+POA_0653,3.087,False,0,Alto Risco Viário
+POA_0654,1.951,False,3,Baixa / Atendida
+POA_0660,4.161,False,3,Baixa / Atendida
+POA_0661,9.143,False,0,Alto Risco Viário
+POA_0662,11.267,True,0,Alto Risco Viário
+POA_0663,9.386,True,0,Alto Risco Viário
+POA_0664,6.454,False,0,Alto Risco Viário
+POA_0665,7.019,True,0,Alto Risco Viário
+POA_0666,12.317,False,0,Alto Risco Viário
+POA_0667,12.031,False,0,Alto Risco Viário
+POA_0668,9.574,False,0,Alto Risco Viário
+POA_0669,14.636,True,0,Alto Risco Viário
+POA_0670,10.955,True,0,Alto Risco Viário
+POA_0671,7.149,False,0,Alto Risco Viário
+POA_0672,7.685,True,0,Alto Risco Viário
+POA_0673,5.727,False,0,Alto Risco Viário
+POA_0674,5.78,False,0,Alto Risco Viário
+POA_0675,5.831,True,0,Alto Risco Viário
+POA_0676,4.183,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0682,6.057,False,0,Alto Risco Viário
+POA_0683,10.418,True,0,Alto Risco Viário
+POA_0684,9.61,True,0,Alto Risco Viário
+POA_0685,7.988,True,0,Alto Risco Viário
+POA_0686,6.157,False,0,Alto Risco Viário
+POA_0687,10.838,True,0,Alto Risco Viário
+POA_0688,15.611,True,0,Alto Risco Viário
+POA_0689,10.75,True,0,Alto Risco Viário
+POA_0690,12.74,True,0,Alto Risco Viário
+POA_0691,13.673,True,0,Alto Risco Viário
+POA_0692,7.997,True,0,Alto Risco Viário
+POA_0693,7.817,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0694,7.549,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0695,5.407,False,0,Alto Risco Viário
+POA_0696,7.039,True,0,Alto Risco Viário
+POA_0702,4.495,False,0,Alto Risco Viário
+POA_0703,8.627,False,0,Alto Risco Viário
+POA_0704,9.258,False,0,Alto Risco Viário
+POA_0705,8.252,False,0,Alto Risco Viário
+POA_0706,6.538,False,0,Alto Risco Viário
+POA_0707,7.989,False,0,Alto Risco Viário
+POA_0708,14.429,True,0,Alto Risco Viário
+POA_0709,13.716,True,0,Alto Risco Viário
+POA_0710,10.367,True,0,Alto Risco Viário
+POA_0711,13.243,True,0,Alto Risco Viário
+POA_0712,9.774,True,0,Alto Risco Viário
+POA_0713,7.136,True,0,Alto Risco Viário
+POA_0714,9.328,True,0,Alto Risco Viário
+POA_0715,6.74,False,0,Alto Risco Viário
+POA_0716,6.232,False,3,Baixa / Atendida
+POA_0717,6.136,True,0,Alto Risco Viário
+POA_0724,7.562,True,0,Alto Risco Viário
+POA_0725,8.996,True,0,Alto Risco Viário
+POA_0726,7.975,False,0,Alto Risco Viário
+POA_0727,7.405,True,0,Alto Risco Viário
+POA_0728,6.384,True,0,Alto Risco Viário
+POA_0729,10.478,True,0,Alto Risco Viário
+POA_0730,13.662,False,0,Alto Risco Viário
+POA_0731,10.125,False,0,Alto Risco Viário
+POA_0732,10.263,True,0,Alto Risco Viário
+POA_0733,10.279,True,0,Alto Risco Viário
+POA_0734,6.823,True,0,Alto Risco Viário
+POA_0735,8.721,True,0,Alto Risco Viário
+POA_0736,9.125,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0737,6.201,True,0,Alto Risco Viário
+POA_0738,6.531,True,0,Alto Risco Viário
+POA_0739,4.194,False,3,Baixa / Atendida
+POA_0745,6.869,True,0,Alto Risco Viário
+POA_0746,9.482,True,0,Alto Risco Viário
+POA_0747,8.597,False,0,Alto Risco Viário
+POA_0748,7.967,False,0,Alto Risco Viário
+POA_0749,7.007,True,0,Alto Risco Viário
+POA_0750,7.374,False,0,Alto Risco Viário
+POA_0751,10.533,False,0,Alto Risco Viário
+POA_0752,9.949,False,0,Alto Risco Viário
+POA_0753,8.046,True,0,Alto Risco Viário
+POA_0754,8.651,True,0,Alto Risco Viário
+POA_0755,6.853,True,0,Alto Risco Viário
+POA_0756,6.386,False,0,Alto Risco Viário
+POA_0757,9.981,True,0,Alto Risco Viário
+POA_0758,7.635,True,0,Alto Risco Viário
+POA_0759,5.789,False,0,Alto Risco Viário
+POA_0760,4.499,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0767,6.995,False,3,Baixa / Atendida
+POA_0768,10.613,True,0,Alto Risco Viário
+POA_0769,9.806,False,0,Alto Risco Viário
+POA_0770,9.42,False,0,Alto Risco Viário
+POA_0771,8.413,True,0,Alto Risco Viário
+POA_0772,7.017,True,0,Alto Risco Viário
+POA_0773,7.598,True,0,Alto Risco Viário
+POA_0774,8.379,False,0,Alto Risco Viário
+POA_0775,7.041,False,0,Alto Risco Viário
+POA_0776,6.778,False,0,Alto Risco Viário
+POA_0777,6.308,True,0,Alto Risco Viário
+POA_0778,4.797,False,0,Alto Risco Viário
+POA_0779,7.69,True,0,Alto Risco Viário
+POA_0780,8.813,True,0,Alto Risco Viário
+POA_0781,5.904,True,0,Alto Risco Viário
+POA_0782,4.635,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0783,1.79,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0790,11.387,True,0,Alto Risco Viário
+POA_0791,11.628,False,0,Alto Risco Viário
+POA_0792,11.024,True,0,Alto Risco Viário
+POA_0793,10.245,True,0,Alto Risco Viário
+POA_0794,8.292,True,0,Alto Risco Viário
+POA_0795,6.806,True,0,Alto Risco Viário
+POA_0796,6.865,False,0,Alto Risco Viário
+POA_0797,6.433,False,0,Alto Risco Viário
+POA_0798,5.602,False,0,Alto Risco Viário
+POA_0799,5.432,False,0,Alto Risco Viário
+POA_0800,4.213,False,0,Alto Risco Viário
+POA_0801,4.677,True,0,Alto Risco Viário
+POA_0802,8.065,True,0,Alto Risco Viário
+POA_0803,6.313,False,0,Alto Risco Viário
+POA_0804,4.511,False,0,Alto Risco Viário
+POA_0805,2.73,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0806,0.777,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0812,12.251,True,0,Alto Risco Viário
+POA_0813,14.45,True,0,Alto Risco Viário
+POA_0814,12.128,True,0,Alto Risco Viário
+POA_0815,11.867,True,0,Alto Risco Viário
+POA_0816,9.76,True,0,Alto Risco Viário
+POA_0817,7.727,True,0,Alto Risco Viário
+POA_0818,6.492,False,0,Alto Risco Viário
+POA_0819,6.496,True,0,Alto Risco Viário
+POA_0820,4.976,False,0,Alto Risco Viário
+POA_0821,4.858,False,0,Alto Risco Viário
+POA_0822,3.831,False,0,Alto Risco Viário
+POA_0823,3.167,False,3,Baixa / Atendida
+POA_0824,5.575,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0825,6.4,True,0,Alto Risco Viário
+POA_0826,4.239,False,0,Alto Risco Viário
+POA_0827,3.359,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0828,1.388,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0831,15.743,False,0,Alto Risco Viário
+POA_0832,17.644,True,0,Alto Risco Viário
+POA_0833,14.985,False,0,Alto Risco Viário
+POA_0834,12.364,True,0,Alto Risco Viário
+POA_0835,10.767,True,0,Alto Risco Viário
+POA_0836,8.761,False,0,Alto Risco Viário
+POA_0837,7.299,True,0,Alto Risco Viário
+POA_0838,7.283,False,0,Alto Risco Viário
+POA_0839,5.56,False,0,Alto Risco Viário
+POA_0840,4.216,False,0,Alto Risco Viário
+POA_0841,3.828,False,0,Alto Risco Viário
+POA_0842,2.61,False,0,Alto Risco Viário
+POA_0843,3.409,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0844,5.755,True,0,Alto Risco Viário
+POA_0845,3.987,False,0,Alto Risco Viário
+POA_0846,3.288,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0847,2.261,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0848,0.826,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0851,22.026,True,0,Alto Risco Viário
+POA_0852,21.855,True,0,Alto Risco Viário
+POA_0853,19.953,True,0,Alto Risco Viário
+POA_0854,14.506,True,0,Alto Risco Viário
+POA_0855,10.638,False,0,Alto Risco Viário
+POA_0856,9.482,False,0,Alto Risco Viário
+POA_0857,8.506,True,0,Alto Risco Viário
+POA_0858,8.169,False,3,Baixa / Atendida
+POA_0859,7.531,True,0,Alto Risco Viário
+POA_0860,4.135,False,0,Alto Risco Viário
+POA_0861,3.897,False,0,Alto Risco Viário
+POA_0862,2.554,False,0,Alto Risco Viário
+POA_0863,2.363,False,0,Alto Risco Viário
+POA_0864,4.264,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0865,4.361,False,0,Alto Risco Viário
+POA_0866,2.577,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0867,2.565,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0868,1.567,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0872,27.428,True,0,Alto Risco Viário
+POA_0873,28.648,True,0,Alto Risco Viário
+POA_0874,25.271,True,0,Alto Risco Viário
+POA_0875,20.565,True,0,Alto Risco Viário
+POA_0876,11.793,False,0,Alto Risco Viário
+POA_0877,9.276,True,0,Alto Risco Viário
+POA_0878,9.835,False,0,Alto Risco Viário
+POA_0879,9.047,False,0,Alto Risco Viário
+POA_0880,9.386,True,0,Alto Risco Viário
+POA_0881,5.631,False,0,Alto Risco Viário
+POA_0882,3.77,False,0,Alto Risco Viário
+POA_0883,3.131,False,0,Alto Risco Viário
+POA_0884,1.926,False,0,Alto Risco Viário
+POA_0885,2.81,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0886,4.521,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0887,2.563,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0888,2.001,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0889,1.85,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0890,1.048,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0893,27.42,True,0,Alto Risco Viário
+POA_0894,36.958,True,0,Alto Risco Viário
+POA_0895,31.533,True,0,Alto Risco Viário
+POA_0896,27.431,True,0,Alto Risco Viário
+POA_0897,18.223,True,0,Alto Risco Viário
+POA_0898,8.924,False,0,Alto Risco Viário
+POA_0899,10.653,False,0,Alto Risco Viário
+POA_0900,10.656,True,0,Alto Risco Viário
+POA_0901,9.942,True,0,Alto Risco Viário
+POA_0902,7.884,True,0,Alto Risco Viário
+POA_0903,4.198,False,0,Alto Risco Viário
+POA_0904,3.759,False,0,Alto Risco Viário
+POA_0905,2.186,False,0,Alto Risco Viário
+POA_0906,2.024,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0907,3.702,False,3,Baixa / Atendida
+POA_0908,3.518,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0909,1.541,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0910,1.434,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0911,1.313,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0916,22.269,True,0,Alto Risco Viário
+POA_0917,40.759,True,0,Alto Risco Viário
+POA_0918,40.149,True,0,Alto Risco Viário
+POA_0919,32.384,True,0,Alto Risco Viário
+POA_0920,28.242,True,0,Alto Risco Viário
+POA_0921,12.755,True,0,Alto Risco Viário
+POA_0922,9.874,False,0,Alto Risco Viário
+POA_0923,12.495,True,0,Alto Risco Viário
+POA_0924,10.33,False,0,Alto Risco Viário
+POA_0925,9.011,True,0,Alto Risco Viário
+POA_0926,5.226,False,0,Alto Risco Viário
+POA_0927,4.318,False,0,Alto Risco Viário
+POA_0928,3.066,False,0,Alto Risco Viário
+POA_0929,1.884,False,0,Alto Risco Viário
+POA_0930,2.724,False,0,Alto Risco Viário
+POA_0931,4.251,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0932,2.156,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0933,0.947,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0934,1.014,False,3,Baixa / Atendida
+POA_0939,16.196,True,0,Alto Risco Viário
+POA_0940,35.224,True,0,Alto Risco Viário
+POA_0941,48.628,True,0,Alto Risco Viário
+POA_0942,37.557,True,0,Alto Risco Viário
+POA_0943,35.457,True,0,Alto Risco Viário
+POA_0944,23.058,True,0,Alto Risco Viário
+POA_0945,9.799,False,0,Alto Risco Viário
+POA_0946,12.535,True,0,Alto Risco Viário
+POA_0947,11.639,True,0,Alto Risco Viário
+POA_0948,8.793,True,0,Alto Risco Viário
+POA_0949,6.057,False,0,Alto Risco Viário
+POA_0950,4.658,False,0,Alto Risco Viário
+POA_0951,4.122,False,0,Alto Risco Viário
+POA_0952,2.399,False,0,Alto Risco Viário
+POA_0953,2.477,False,0,Alto Risco Viário
+POA_0954,4.078,False,0,Alto Risco Viário
+POA_0955,3.555,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0956,1.149,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0957,0.577,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0963,12.189,False,3,Baixa / Atendida
+POA_0964,25.061,True,0,Alto Risco Viário
+POA_0965,47.6,True,0,Alto Risco Viário
+POA_0966,46.271,True,0,Alto Risco Viário
+POA_0967,37.742,True,0,Alto Risco Viário
+POA_0968,35.176,True,0,Alto Risco Viário
+POA_0969,14.962,False,0,Alto Risco Viário
+POA_0970,10.926,True,0,Alto Risco Viário
+POA_0971,12.054,False,0,Alto Risco Viário
+POA_0972,8.808,False,0,Alto Risco Viário
+POA_0973,6.295,True,0,Alto Risco Viário
+POA_0974,4.408,False,0,Alto Risco Viário
+POA_0975,5.056,False,0,Alto Risco Viário
+POA_0976,3.295,False,0,Alto Risco Viário
+POA_0977,2.989,False,0,Alto Risco Viário
+POA_0978,3.776,False,0,Alto Risco Viário
+POA_0979,4.661,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0980,2.138,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0981,0.607,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_0982,0.416,False,3,Baixa / Atendida
+POA_0986,15.364,True,0,Alto Risco Viário
+POA_0987,35.343,True,0,Alto Risco Viário
+POA_0988,52.38,True,0,Alto Risco Viário
+POA_0989,41.125,False,0,Alto Risco Viário
+POA_0990,41.216,True,0,Alto Risco Viário
+POA_0991,26.379,False,0,Alto Risco Viário
+POA_0992,11.024,True,0,Alto Risco Viário
+POA_0993,10.916,True,0,Alto Risco Viário
+POA_0994,8.912,True,0,Alto Risco Viário
+POA_0995,6.255,False,0,Alto Risco Viário
+POA_0996,4.309,False,0,Alto Risco Viário
+POA_0997,4.88,False,0,Alto Risco Viário
+POA_0998,4.572,False,0,Alto Risco Viário
+POA_0999,3.544,False,3,Baixa / Atendida
+POA_1000,4.388,False,0,Alto Risco Viário
+POA_1001,4.805,False,0,Alto Risco Viário
+POA_1002,3.416,False,0,Alto Risco Viário
+POA_1003,1.142,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1004,0.451,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1005,0.272,False,3,Baixa / Atendida
+POA_1008,21.171,True,0,Alto Risco Viário
+POA_1009,45.638,True,0,Alto Risco Viário
+POA_1010,48.03,True,0,Alto Risco Viário
+POA_1011,42.121,True,0,Alto Risco Viário
+POA_1012,37.881,True,0,Alto Risco Viário
+POA_1013,16.528,True,0,Alto Risco Viário
+POA_1014,9.859,True,0,Alto Risco Viário
+POA_1015,8.176,False,0,Alto Risco Viário
+POA_1016,6.142,True,0,Alto Risco Viário
+POA_1017,4.933,False,0,Alto Risco Viário
+POA_1018,4.008,False,0,Alto Risco Viário
+POA_1019,5.305,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1020,4.035,False,0,Alto Risco Viário
+POA_1021,5.243,True,0,Alto Risco Viário
+POA_1022,5.061,True,0,Alto Risco Viário
+POA_1023,4.057,False,3,Baixa / Atendida
+POA_1024,1.813,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1025,0.823,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1026,0.457,False,3,Baixa / Atendida
+POA_1031,10.759,True,0,Alto Risco Viário
+POA_1032,30.024,True,0,Alto Risco Viário
+POA_1033,49.404,True,0,Alto Risco Viário
+POA_1034,44.882,True,0,Alto Risco Viário
+POA_1035,43.217,True,0,Alto Risco Viário
+POA_1036,26.933,False,0,Alto Risco Viário
+POA_1037,11.421,False,0,Alto Risco Viário
+POA_1038,7.73,False,0,Alto Risco Viário
+POA_1039,5.588,True,0,Alto Risco Viário
+POA_1040,5.341,True,0,Alto Risco Viário
+POA_1041,4.317,False,0,Alto Risco Viário
+POA_1042,4.518,False,0,Alto Risco Viário
+POA_1043,4.694,False,0,Alto Risco Viário
+POA_1044,4.984,False,0,Alto Risco Viário
+POA_1045,5.963,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1046,4.133,False,0,Alto Risco Viário
+POA_1047,2.216,False,3,Baixa / Atendida
+POA_1048,1.117,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1049,0.874,False,3,Baixa / Atendida
+POA_1050,0.382,False,3,Baixa / Atendida
+POA_1052,16.357,True,0,Alto Risco Viário
+POA_1053,40.178,True,0,Alto Risco Viário
+POA_1054,47.454,True,0,Alto Risco Viário
+POA_1055,45.997,True,0,Alto Risco Viário
+POA_1056,35.867,True,0,Alto Risco Viário
+POA_1057,17.614,False,0,Alto Risco Viário
+POA_1058,8.694,True,0,Alto Risco Viário
+POA_1059,5.343,False,0,Alto Risco Viário
+POA_1060,4.741,False,0,Alto Risco Viário
+POA_1061,5.707,True,0,Alto Risco Viário
+POA_1062,3.765,False,0,Alto Risco Viário
+POA_1063,4.422,False,0,Alto Risco Viário
+POA_1064,4.183,False,0,Alto Risco Viário
+POA_1065,5.971,True,0,Alto Risco Viário
+POA_1066,4.524,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1067,2.239,False,3,Baixa / Atendida
+POA_1068,1.067,False,3,Baixa / Atendida
+POA_1069,1.059,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1070,0.929,False,3,Baixa / Atendida
+POA_1071,0.225,False,3,Baixa / Atendida
+POA_1074,15.088,False,3,Baixa / Atendida
+POA_1075,25.572,True,0,Alto Risco Viário
+POA_1076,44.336,True,0,Alto Risco Viário
+POA_1077,47.204,True,0,Alto Risco Viário
+POA_1078,41.762,True,0,Alto Risco Viário
+POA_1079,25.061,True,0,Alto Risco Viário
+POA_1080,12.456,True,0,Alto Risco Viário
+POA_1081,6.503,True,0,Alto Risco Viário
+POA_1082,4.135,False,0,Alto Risco Viário
+POA_1083,5.851,False,0,Alto Risco Viário
+POA_1084,4.978,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1085,3.27,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1086,3.52,False,0,Alto Risco Viário
+POA_1087,4.457,True,0,Alto Risco Viário
+POA_1088,4.694,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1089,2.299,False,0,Alto Risco Viário
+POA_1090,0.867,False,3,Baixa / Atendida
+POA_1091,0.785,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1092,1.22,False,3,Baixa / Atendida
+POA_1093,0.652,False,3,Baixa / Atendida
+POA_1094,0.256,False,3,Baixa / Atendida
+POA_1095,0.103,False,3,Baixa / Atendida
+POA_1098,34.79,True,0,Alto Risco Viário
+POA_1099,43.913,True,0,Alto Risco Viário
+POA_1100,45.803,True,0,Alto Risco Viário
+POA_1101,29.982,True,0,Alto Risco Viário
+POA_1102,17.903,True,0,Alto Risco Viário
+POA_1103,9.421,True,0,Alto Risco Viário
+POA_1104,4.955,False,0,Alto Risco Viário
+POA_1105,4.791,False,0,Alto Risco Viário
+POA_1106,6.673,True,0,Alto Risco Viário
+POA_1107,3.345,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1108,2.683,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1109,2.86,False,0,Alto Risco Viário
+POA_1110,3.78,False,0,Alto Risco Viário
+POA_1111,2.359,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1112,0.772,False,3,Baixa / Atendida
+POA_1113,0.399,False,3,Baixa / Atendida
+POA_1116,1.097,False,3,Baixa / Atendida
+POA_1117,0.718,False,3,Baixa / Atendida
+POA_1118,0.08,False,1,Moderada
+POA_1121,21.904,True,0,Alto Risco Viário
+POA_1122,36.925,True,0,Alto Risco Viário
+POA_1123,43.628,True,0,Alto Risco Viário
+POA_1124,34.847,True,0,Alto Risco Viário
+POA_1125,20.295,False,0,Alto Risco Viário
+POA_1126,13.658,False,0,Alto Risco Viário
+POA_1127,7.638,False,0,Alto Risco Viário
+POA_1128,4.591,False,0,Alto Risco Viário
+POA_1129,6.645,True,0,Alto Risco Viário
+POA_1130,5.354,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1131,2.327,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1132,2.159,False,0,Alto Risco Viário
+POA_1133,2.345,False,0,Alto Risco Viário
+POA_1134,1.99,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1135,0.777,False,3,Baixa / Atendida
+POA_1136,0.203,False,3,Baixa / Atendida
+POA_1139,0.57,False,3,Baixa / Atendida
+POA_1140,0.794,False,3,Baixa / Atendida
+POA_1141,26.367,True,0,Alto Risco Viário
+POA_1142,36.201,True,0,Alto Risco Viário
+POA_1143,37.513,True,0,Alto Risco Viário
+POA_1144,20.943,True,0,Alto Risco Viário
+POA_1145,15.641,True,0,Alto Risco Viário
+POA_1146,11.277,True,0,Alto Risco Viário
+POA_1147,6.552,False,0,Alto Risco Viário
+POA_1148,5.739,True,0,Alto Risco Viário
+POA_1149,7.238,False,0,Alto Risco Viário
+POA_1150,3.627,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1151,2.199,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1152,1.737,False,0,Alto Risco Viário
+POA_1153,1.324,False,3,Baixa / Atendida
+POA_1154,0.666,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1155,0.165,False,3,Baixa / Atendida
+POA_1158,14.423,False,0,Alto Risco Viário
+POA_1159,26.896,True,0,Alto Risco Viário
+POA_1160,34.147,True,0,Alto Risco Viário
+POA_1161,23.393,False,0,Alto Risco Viário
+POA_1162,13.693,True,0,Alto Risco Viário
+POA_1163,13.337,True,0,Alto Risco Viário
+POA_1164,10.044,True,0,Alto Risco Viário
+POA_1165,6.167,False,0,Alto Risco Viário
+POA_1166,7.402,True,0,Alto Risco Viário
+POA_1167,6.159,False,0,Alto Risco Viário
+POA_1168,3.103,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1169,2.376,False,0,Alto Risco Viário
+POA_1170,1.029,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1171,0.45,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1172,0.146,False,3,Baixa / Atendida
+POA_1173,0.032,False,3,Baixa / Atendida
+POA_1175,16.631,True,0,Alto Risco Viário
+POA_1176,26.762,True,0,Alto Risco Viário
+POA_1177,25.306,True,0,Alto Risco Viário
+POA_1178,12.117,True,0,Alto Risco Viário
+POA_1179,11.614,True,0,Alto Risco Viário
+POA_1180,12.453,True,0,Alto Risco Viário
+POA_1181,8.865,True,0,Alto Risco Viário
+POA_1182,6.813,False,0,Alto Risco Viário
+POA_1183,8.189,True,0,Alto Risco Viário
+POA_1184,5.162,True,0,Alto Risco Viário
+POA_1185,3.615,False,0,Alto Risco Viário
+POA_1186,1.877,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1187,0.366,False,3,Baixa / Atendida
+POA_1188,0.099,False,3,Baixa / Atendida
+POA_1191,7.971,False,0,Alto Risco Viário
+POA_1192,18.365,False,0,Alto Risco Viário
+POA_1193,23.818,True,0,Alto Risco Viário
+POA_1194,13.545,True,0,Alto Risco Viário
+POA_1195,8.022,False,0,Alto Risco Viário
+POA_1196,11.559,True,0,Alto Risco Viário
+POA_1197,11.862,True,0,Alto Risco Viário
+POA_1198,7.969,True,0,Alto Risco Viário
+POA_1199,8.508,True,0,Alto Risco Viário
+POA_1200,7.95,False,0,Alto Risco Viário
+POA_1201,5.094,False,0,Alto Risco Viário
+POA_1202,3.796,False,0,Alto Risco Viário
+POA_1203,0.921,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1204,0.082,False,3,Baixa / Atendida
+POA_1205,0.015,False,3,Baixa / Atendida
+POA_1207,3.952,False,3,Baixa / Atendida
+POA_1208,11.106,True,0,Alto Risco Viário
+POA_1209,19.02,False,0,Alto Risco Viário
+POA_1210,16.169,True,0,Alto Risco Viário
+POA_1211,6.585,False,0,Alto Risco Viário
+POA_1212,7.962,True,0,Alto Risco Viário
+POA_1213,12.264,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1214,10.976,False,0,Alto Risco Viário
+POA_1215,8.619,False,0,Alto Risco Viário
+POA_1216,10.093,True,0,Alto Risco Viário
+POA_1217,7.273,True,0,Alto Risco Viário
+POA_1218,5.613,True,0,Alto Risco Viário
+POA_1219,2.781,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1220,0.321,False,3,Baixa / Atendida
+POA_1221,0.016,False,3,Baixa / Atendida
+POA_1222,0.003,False,3,Baixa / Atendida
+POA_1223,5.89,True,0,Alto Risco Viário
+POA_1224,13.622,True,0,Alto Risco Viário
+POA_1225,16.36,True,0,Alto Risco Viário
+POA_1226,8.751,False,0,Alto Risco Viário
+POA_1227,4.75,False,0,Alto Risco Viário
+POA_1228,9.335,True,0,Alto Risco Viário
+POA_1229,13.119,True,0,Alto Risco Viário
+POA_1230,10.546,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1231,10.744,True,0,Alto Risco Viário
+POA_1232,10.05,True,0,Alto Risco Viário
+POA_1233,6.798,False,0,Alto Risco Viário
+POA_1234,5.489,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1236,0.106,False,3,Baixa / Atendida
+POA_1237,0.012,False,3,Baixa / Atendida
+POA_1238,2.981,False,3,Baixa / Atendida
+POA_1239,8.988,True,0,Alto Risco Viário
+POA_1240,13.575,True,0,Alto Risco Viário
+POA_1241,11.719,True,0,Alto Risco Viário
+POA_1242,4.876,False,0,Alto Risco Viário
+POA_1243,5.522,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1244,11.516,True,0,Alto Risco Viário
+POA_1245,13.437,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1246,11.198,True,0,Alto Risco Viário
+POA_1247,11.823,True,0,Alto Risco Viário
+POA_1248,8.291,True,0,Alto Risco Viário
+POA_1249,7.052,True,0,Alto Risco Viário
+POA_1251,0.712,False,3,Baixa / Atendida
+POA_1253,0.022,False,3,Baixa / Atendida
+POA_1254,2.01,False,3,Baixa / Atendida
+POA_1255,5.266,True,0,Alto Risco Viário
+POA_1256,10.095,True,0,Alto Risco Viário
+POA_1257,11.632,False,0,Alto Risco Viário
+POA_1258,7.965,True,0,Alto Risco Viário
+POA_1259,4.063,False,0,Alto Risco Viário
+POA_1260,7.343,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1261,13.905,True,0,Alto Risco Viário
+POA_1262,12.716,True,0,Alto Risco Viário
+POA_1263,11.675,True,0,Alto Risco Viário
+POA_1264,9.931,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1265,6.889,False,0,Alto Risco Viário
+POA_1266,7.084,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1267,2.728,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1268,0.426,False,3,Baixa / Atendida
+POA_1269,0.151,False,3,Baixa / Atendida
+POA_1270,3.077,False,0,Alto Risco Viário
+POA_1271,6.937,True,0,Alto Risco Viário
+POA_1272,9.047,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1273,9.89,True,0,Alto Risco Viário
+POA_1274,6.037,False,0,Alto Risco Viário
+POA_1275,4.776,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1276,10.2,False,0,Alto Risco Viário
+POA_1277,14.062,True,0,Alto Risco Viário
+POA_1278,10.915,True,0,Alto Risco Viário
+POA_1279,10.036,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1280,6.663,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1281,7.053,True,0,Alto Risco Viário
+POA_1282,5.811,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1283,1.59,False,3,Baixa / Atendida
+POA_1284,0.615,False,3,Baixa / Atendida
+POA_1285,0.349,False,3,Baixa / Atendida
+POA_1286,2.514,False,3,Baixa / Atendida
+POA_1287,4.402,False,0,Alto Risco Viário
+POA_1288,6.643,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1289,8.257,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1290,8.808,True,0,Alto Risco Viário
+POA_1292,6.223,False,0,Alto Risco Viário
+POA_1293,12.318,True,0,Alto Risco Viário
+POA_1294,10.934,True,0,Alto Risco Viário
+POA_1295,8.333,True,0,Alto Risco Viário
+POA_1296,6.653,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1297,4.967,False,0,Alto Risco Viário
+POA_1298,6.942,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1299,3.777,False,3,Baixa / Atendida
+POA_1300,1.714,False,3,Baixa / Atendida
+POA_1301,0.977,False,3,Baixa / Atendida
+POA_1302,3.25,False,0,Alto Risco Viário
+POA_1303,5.025,True,0,Alto Risco Viário
+POA_1304,5.616,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1305,8.508,True,0,Alto Risco Viário
+POA_1306,8.168,True,0,Alto Risco Viário
+POA_1307,5.458,True,0,Alto Risco Viário
+POA_1308,8.124,True,0,Alto Risco Viário
+POA_1309,10.59,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1310,6.689,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1311,5.55,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1312,3.745,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1313,4.804,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1314,5.306,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1315,3.142,False,3,Baixa / Atendida
+POA_1316,2.644,False,3,Baixa / Atendida
+POA_1317,1.114,False,3,Baixa / Atendida
+POA_1318,3.366,False,0,Alto Risco Viário
+POA_1319,3.784,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1320,4.58,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1321,5.668,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1322,9.134,True,0,Alto Risco Viário
+POA_1323,7.21,True,0,Alto Risco Viário
+POA_1324,5.432,True,0,Alto Risco Viário
+POA_1325,8.232,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1326,6.087,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1327,3.715,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1328,3.307,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1329,2.426,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1330,4.222,False,3,Baixa / Atendida
+POA_1331,3.809,False,3,Baixa / Atendida
+POA_1332,4.605,False,3,Baixa / Atendida
+POA_1333,3.1,False,3,Baixa / Atendida
+POA_1334,0.852,False,3,Baixa / Atendida
+POA_1335,4.022,False,0,Alto Risco Viário
+POA_1336,3.636,False,3,Baixa / Atendida
+POA_1337,4.287,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1338,4.083,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1339,6.961,False,0,Alto Risco Viário
+POA_1340,8.922,True,0,Alto Risco Viário
+POA_1341,5.504,True,0,Alto Risco Viário
+POA_1342,5.214,True,0,Alto Risco Viário
+POA_1343,5.368,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1344,2.626,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1345,2.32,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1346,1.76,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1347,1.962,False,3,Baixa / Atendida
+POA_1348,3.027,False,3,Baixa / Atendida
+POA_1349,4.82,True,0,Alto Risco Viário
+POA_1350,5.821,False,3,Baixa / Atendida
+POA_1351,2.344,False,3,Baixa / Atendida
+POA_1352,0.384,False,3,Baixa / Atendida
+POA_1354,3.975,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1355,4.568,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1356,4.56,False,0,Alto Risco Viário
+POA_1357,8.324,True,0,Alto Risco Viário
+POA_1358,6.829,True,0,Alto Risco Viário
+POA_1359,3.746,False,0,Alto Risco Viário
+POA_1360,3.794,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1361,2.294,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1362,1.325,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1363,1.563,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1364,0.865,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1365,1.478,False,3,Baixa / Atendida
+POA_1366,3.009,False,3,Baixa / Atendida
+POA_1367,6.939,True,0,Alto Risco Viário
+POA_1368,5.016,True,0,Alto Risco Viário
+POA_1369,1.013,False,3,Baixa / Atendida
+POA_1370,5.701,True,0,Alto Risco Viário
+POA_1371,4.469,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1372,4.962,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1373,4.558,False,0,Alto Risco Viário
+POA_1374,6.038,True,0,Alto Risco Viário
+POA_1375,7.528,True,0,Alto Risco Viário
+POA_1376,3.906,True,0,Alto Risco Viário
+POA_1377,2.311,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1380,1.009,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1382,0.475,False,3,Baixa / Atendida
+POA_1383,1.195,False,3,Baixa / Atendida
+POA_1385,6.968,True,0,Alto Risco Viário
+POA_1386,2.803,False,3,Baixa / Atendida
+POA_1387,0.259,False,3,Baixa / Atendida
+POA_1388,5.56,True,0,Alto Risco Viário
+POA_1389,5.993,False,0,Alto Risco Viário
+POA_1390,4.943,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1391,5.508,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1392,4.722,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1393,6.64,True,0,Alto Risco Viário
+POA_1394,4.58,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1396,1.161,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1399,0.681,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1400,0.259,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1401,0.317,False,3,Baixa / Atendida
+POA_1402,1.927,False,3,Baixa / Atendida
+POA_1403,6.297,False,3,Baixa / Atendida
+POA_1404,4.823,False,3,Baixa / Atendida
+POA_1405,1.037,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1406,7.112,True,0,Alto Risco Viário
+POA_1407,5.556,False,0,Alto Risco Viário
+POA_1408,5.607,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1409,4.915,False,0,Alto Risco Viário
+POA_1410,5.038,True,0,Alto Risco Viário
+POA_1411,4.831,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1412,1.897,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1413,0.7,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1414,0.658,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1415,0.774,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1418,0.077,False,3,Baixa / Atendida
+POA_1419,0.441,False,3,Baixa / Atendida
+POA_1420,3.471,False,3,Baixa / Atendida
+POA_1421,5.625,True,3,Baixa / Atendida
+POA_1422,2.374,False,3,Baixa / Atendida
+POA_1424,6.169,True,0,Alto Risco Viário
+POA_1425,6.791,True,0,Alto Risco Viário
+POA_1426,5.572,True,0,Alto Risco Viário
+POA_1427,5.076,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1428,4.073,False,0,Alto Risco Viário
+POA_1429,4.206,False,0,Alto Risco Viário
+POA_1430,2.244,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1431,0.583,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1432,0.432,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1433,0.697,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1435,0.215,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1436,0.059,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1437,0.062,False,3,Baixa / Atendida
+POA_1438,1.111,False,3,Baixa / Atendida
+POA_1439,4.356,False,3,Baixa / Atendida
+POA_1440,3.837,False,3,Baixa / Atendida
+POA_1441,0.826,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1442,6.951,False,0,Alto Risco Viário
+POA_1443,6.149,True,0,Alto Risco Viário
+POA_1444,5.13,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1445,3.775,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1446,3.216,False,0,Alto Risco Viário
+POA_1447,2.366,False,0,Alto Risco Viário
+POA_1449,0.267,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1450,0.612,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1452,0.2,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1453,0.057,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1454,0.01,False,3,Baixa / Atendida
+POA_1455,0.2,False,3,Baixa / Atendida
+POA_1456,2.087,False,3,Baixa / Atendida
+POA_1457,4.004,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1458,2.082,False,3,Baixa / Atendida
+POA_1459,0.259,False,3,Baixa / Atendida
+POA_1460,5.397,True,0,Alto Risco Viário
+POA_1461,6.771,True,0,Alto Risco Viário
+POA_1462,5.633,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1463,4.098,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1464,2.663,False,0,Alto Risco Viário
+POA_1465,1.994,False,0,Alto Risco Viário
+POA_1467,0.183,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1468,0.478,False,3,Baixa / Atendida
+POA_1469,0.649,False,3,Baixa / Atendida
+POA_1471,0.046,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1472,0.008,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1473,0.02,False,3,Baixa / Atendida
+POA_1474,0.587,False,3,Baixa / Atendida
+POA_1475,2.646,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1476,3.064,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1477,0.778,False,3,Baixa / Atendida
+POA_1478,6.388,False,0,Alto Risco Viário
+POA_1479,6.441,True,0,Alto Risco Viário
+POA_1480,5.013,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1481,3.158,False,0,Alto Risco Viário
+POA_1482,1.609,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1483,0.899,False,3,Baixa / Atendida
+POA_1484,0.225,False,3,Baixa / Atendida
+POA_1485,0.225,False,3,Baixa / Atendida
+POA_1486,0.685,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1487,0.351,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1489,0.007,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1490,0.002,False,3,Baixa / Atendida
+POA_1491,0.097,False,3,Baixa / Atendida
+POA_1492,1.129,False,3,Baixa / Atendida
+POA_1493,2.715,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1494,1.734,False,3,Baixa / Atendida
+POA_1496,5.177,False,0,Alto Risco Viário
+POA_1497,6.908,True,0,Alto Risco Viário
+POA_1498,5.961,True,0,Alto Risco Viário
+POA_1499,4.585,False,0,Alto Risco Viário
+POA_1500,2.059,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1501,0.718,False,3,Baixa / Atendida
+POA_1502,0.283,False,0,Alto Risco Viário
+POA_1503,0.077,False,3,Baixa / Atendida
+POA_1504,0.444,False,3,Baixa / Atendida
+POA_1505,0.485,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1506,0.093,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1508,0.001,False,3,Baixa / Atendida
+POA_1509,0.01,False,3,Baixa / Atendida
+POA_1510,0.332,False,3,Baixa / Atendida
+POA_1511,1.679,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1512,2.213,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1514,4.46,False,0,Alto Risco Viário
+POA_1515,6.859,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1516,6.792,True,0,Alto Risco Viário
+POA_1517,5.755,True,0,Alto Risco Viário
+POA_1518,3.624,True,0,Alto Risco Viário
+POA_1519,0.877,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1520,0.24,False,3,Baixa / Atendida
+POA_1521,0.059,False,3,Baixa / Atendida
+POA_1522,0.145,False,3,Baixa / Atendida
+POA_1523,0.446,False,3,Baixa / Atendida
+POA_1524,0.165,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1526,0.001,False,3,Baixa / Atendida
+POA_1527,0.001,False,3,Baixa / Atendida
+POA_1528,0.067,False,3,Baixa / Atendida
+POA_1529,0.825,False,3,Baixa / Atendida
+POA_1530,1.95,False,3,Baixa / Atendida
+POA_1531,1.139,False,3,Baixa / Atendida
+POA_1533,2.609,False,3,Baixa / Atendida
+POA_1534,6.422,True,0,Alto Risco Viário
+POA_1535,7.367,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1536,6.393,False,0,Alto Risco Viário
+POA_1537,5.258,True,0,Alto Risco Viário
+POA_1538,1.843,False,3,Baixa / Atendida
+POA_1539,0.231,False,3,Baixa / Atendida
+POA_1540,0.056,False,0,Alto Risco Viário
+POA_1541,0.027,False,3,Baixa / Atendida
+POA_1542,0.208,False,3,Baixa / Atendida
+POA_1543,0.213,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1544,0.027,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1546,0.0,False,3,Baixa / Atendida
+POA_1547,0.008,False,3,Baixa / Atendida
+POA_1548,0.284,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1549,1.394,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1550,1.472,False,3,Baixa / Atendida
+POA_1552,1.245,False,0,Alto Risco Viário
+POA_1553,5.065,False,0,Alto Risco Viário
+POA_1554,7.786,True,0,Alto Risco Viário
+POA_1555,7.053,True,0,Alto Risco Viário
+POA_1556,6.142,True,0,Alto Risco Viário
+POA_1557,3.382,False,3,Baixa / Atendida
+POA_1558,0.524,False,3,Baixa / Atendida
+POA_1560,0.009,False,3,Baixa / Atendida
+POA_1561,0.047,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1562,0.144,False,3,Baixa / Atendida
+POA_1563,0.049,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1564,0.006,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1565,0.001,False,3,Baixa / Atendida
+POA_1567,0.055,False,3,Baixa / Atendida
+POA_1568,0.694,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1569,1.448,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1572,0.614,False,0,Alto Risco Viário
+POA_1573,3.034,False,0,Alto Risco Viário
+POA_1574,7.437,True,0,Alto Risco Viário
+POA_1575,7.61,False,0,Alto Risco Viário
+POA_1576,6.79,False,0,Alto Risco Viário
+POA_1577,4.979,False,3,Baixa / Atendida
+POA_1579,0.091,False,3,Baixa / Atendida
+POA_1580,0.007,False,3,Baixa / Atendida
+POA_1581,0.005,False,3,Baixa / Atendida
+POA_1582,0.047,False,3,Baixa / Atendida
+POA_1583,0.05,False,3,Baixa / Atendida
+POA_1584,0.016,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1585,0.012,False,3,Baixa / Atendida
+POA_1586,0.002,False,3,Baixa / Atendida
+POA_1587,0.006,False,3,Baixa / Atendida
+POA_1588,0.193,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1589,0.966,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1590,1.025,False,3,Baixa / Atendida
+POA_1592,0.39,False,0,Alto Risco Viário
+POA_1593,1.758,False,0,Alto Risco Viário
+POA_1594,5.744,False,0,Alto Risco Viário
+POA_1595,7.968,True,0,Alto Risco Viário
+POA_1596,7.232,True,0,Alto Risco Viário
+POA_1597,6.452,False,0,Alto Risco Viário
+POA_1598,2.77,False,3,Baixa / Atendida
+POA_1599,0.344,False,3,Baixa / Atendida
+POA_1600,0.02,False,3,Baixa / Atendida
+POA_1601,0.001,False,3,Baixa / Atendida
+POA_1603,0.028,False,3,Baixa / Atendida
+POA_1604,0.027,False,3,Baixa / Atendida
+POA_1605,0.05,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1608,0.027,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1609,0.362,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1610,0.868,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1613,0.51,False,0,Alto Risco Viário
+POA_1614,0.963,False,0,Alto Risco Viário
+POA_1615,4.051,False,0,Alto Risco Viário
+POA_1616,7.562,False,0,Alto Risco Viário
+POA_1617,7.441,True,0,Alto Risco Viário
+POA_1618,7.044,True,0,Alto Risco Viário
+POA_1619,5.0,True,0,Alto Risco Viário
+POA_1620,1.128,False,3,Baixa / Atendida
+POA_1621,0.138,False,3,Baixa / Atendida
+POA_1622,0.009,False,3,Baixa / Atendida
+POA_1624,0.013,False,3,Baixa / Atendida
+POA_1625,0.039,False,3,Baixa / Atendida
+POA_1626,0.109,False,3,Baixa / Atendida
+POA_1628,0.017,False,3,Baixa / Atendida
+POA_1629,0.002,False,3,Baixa / Atendida
+POA_1630,0.069,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1631,0.41,False,3,Baixa / Atendida
+POA_1632,0.865,False,0,Alto Risco Viário
+POA_1633,0.967,False,3,Baixa / Atendida
+POA_1634,2.777,False,0,Alto Risco Viário
+POA_1635,6.629,True,0,Alto Risco Viário
+POA_1636,7.675,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1637,6.583,False,0,Alto Risco Viário
+POA_1638,6.584,True,0,Alto Risco Viário
+POA_1639,2.858,False,0,Alto Risco Viário
+POA_1640,0.605,False,3,Baixa / Atendida
+POA_1641,0.091,False,3,Baixa / Atendida
+POA_1643,0.006,False,3,Baixa / Atendida
+POA_1645,0.15,False,3,Baixa / Atendida
+POA_1648,0.008,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1649,0.007,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1650,0.101,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1651,0.45,False,3,Baixa / Atendida
+POA_1652,1.19,False,3,Baixa / Atendida
+POA_1653,0.93,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1654,5.625,True,0,Alto Risco Viário
+POA_1655,7.787,True,0,Alto Risco Viário
+POA_1656,6.436,True,0,Alto Risco Viário
+POA_1657,5.904,False,0,Alto Risco Viário
+POA_1658,4.923,True,0,Alto Risco Viário
+POA_1659,1.67,False,3,Baixa / Atendida
+POA_1660,0.498,False,3,Baixa / Atendida
+POA_1662,0.003,False,3,Baixa / Atendida
+POA_1663,0.054,False,3,Baixa / Atendida
+POA_1664,0.211,False,3,Baixa / Atendida
+POA_1665,0.515,False,3,Baixa / Atendida
+POA_1667,0.09,False,3,Baixa / Atendida
+POA_1668,0.002,False,3,Baixa / Atendida
+POA_1669,0.013,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1670,0.123,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1671,0.729,False,3,Baixa / Atendida
+POA_1672,1.382,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1673,0.733,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1675,4.321,False,0,Alto Risco Viário
+POA_1676,7.973,True,0,Alto Risco Viário
+POA_1677,6.84,True,0,Alto Risco Viário
+POA_1678,4.57,False,0,Alto Risco Viário
+POA_1679,5.27,True,0,Alto Risco Viário
+POA_1680,3.138,False,0,Alto Risco Viário
+POA_1681,1.472,False,3,Baixa / Atendida
+POA_1682,0.354,False,3,Baixa / Atendida
+POA_1683,0.018,False,3,Baixa / Atendida
+POA_1684,0.027,False,3,Baixa / Atendida
+POA_1685,0.264,False,3,Baixa / Atendida
+POA_1686,0.561,False,3,Baixa / Atendida
+POA_1688,0.493,False,3,Baixa / Atendida
+POA_1689,0.032,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1690,0.001,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1691,0.018,False,3,Baixa / Atendida
+POA_1692,0.223,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1693,1.095,False,3,Baixa / Atendida
+POA_1694,1.392,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1695,0.721,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1696,7.003,True,0,Alto Risco Viário
+POA_1697,7.804,False,0,Alto Risco Viário
+POA_1698,4.377,False,0,Alto Risco Viário
+POA_1699,3.64,False,0,Alto Risco Viário
+POA_1700,4.096,False,3,Baixa / Atendida
+POA_1701,2.623,False,0,Alto Risco Viário
+POA_1702,1.339,False,3,Baixa / Atendida
+POA_1703,0.18,False,3,Baixa / Atendida
+POA_1704,0.011,False,3,Baixa / Atendida
+POA_1705,0.19,False,3,Baixa / Atendida
+POA_1706,0.678,False,3,Baixa / Atendida
+POA_1708,1.32,False,3,Baixa / Atendida
+POA_1709,0.235,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1710,0.006,False,3,Baixa / Atendida
+POA_1711,0.001,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1712,0.034,False,3,Baixa / Atendida
+POA_1713,0.429,False,3,Baixa / Atendida
+POA_1714,1.442,False,3,Baixa / Atendida
+POA_1715,1.399,False,3,Baixa / Atendida
+POA_1716,0.805,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1717,4.828,True,0,Alto Risco Viário
+POA_1718,8.626,True,0,Alto Risco Viário
+POA_1719,5.202,True,0,Alto Risco Viário
+POA_1720,2.323,False,0,Alto Risco Viário
+POA_1721,3.522,True,0,Alto Risco Viário
+POA_1722,3.409,False,0,Alto Risco Viário
+POA_1723,2.757,False,0,Alto Risco Viário
+POA_1724,0.934,False,3,Baixa / Atendida
+POA_1725,0.061,False,3,Baixa / Atendida
+POA_1726,0.069,False,3,Baixa / Atendida
+POA_1727,0.66,False,3,Baixa / Atendida
+POA_1728,1.105,False,3,Baixa / Atendida
+POA_1729,1.779,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1730,0.852,False,3,Baixa / Atendida
+POA_1731,0.06,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1732,0.001,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1733,0.003,False,3,Baixa / Atendida
+POA_1734,0.083,False,3,Baixa / Atendida
+POA_1735,0.752,False,3,Baixa / Atendida
+POA_1736,1.835,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1737,1.303,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1738,6.843,True,0,Alto Risco Viário
+POA_1739,6.897,True,0,Alto Risco Viário
+POA_1740,2.337,False,3,Baixa / Atendida
+POA_1741,1.965,False,3,Baixa / Atendida
+POA_1742,3.624,False,0,Alto Risco Viário
+POA_1743,3.583,False,3,Baixa / Atendida
+POA_1744,2.523,False,0,Alto Risco Viário
+POA_1745,0.431,False,3,Baixa / Atendida
+POA_1746,0.023,False,3,Baixa / Atendida
+POA_1747,0.35,False,3,Baixa / Atendida
+POA_1748,1.175,False,0,Alto Risco Viário
+POA_1749,1.432,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1750,1.524,False,3,Baixa / Atendida
+POA_1751,0.299,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1752,0.008,False,3,Baixa / Atendida
+POA_1753,0.0,False,1,Moderada
+POA_1756,1.312,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1757,1.898,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1758,1.17,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1759,3.586,False,0,Alto Risco Viário
+POA_1760,7.501,True,0,Alto Risco Viário
+POA_1761,3.516,False,0,Alto Risco Viário
+POA_1762,1.037,False,3,Baixa / Atendida
+POA_1763,2.768,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1764,3.845,False,0,Alto Risco Viário
+POA_1765,3.846,False,0,Alto Risco Viário
+POA_1766,1.587,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1767,0.116,False,3,Baixa / Atendida
+POA_1768,0.094,False,3,Baixa / Atendida
+POA_1769,0.886,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1770,1.208,False,3,Baixa / Atendida
+POA_1771,1.407,False,3,Baixa / Atendida
+POA_1772,0.724,False,3,Baixa / Atendida
+POA_1773,0.056,False,3,Baixa / Atendida
+POA_1774,0.001,False,3,Baixa / Atendida
+POA_1776,0.03,False,3,Baixa / Atendida
+POA_1777,0.515,False,3,Baixa / Atendida
+POA_1778,1.766,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1779,1.665,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1780,0.916,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1781,1.365,False,3,Baixa / Atendida
+POA_1782,5.093,False,0,Alto Risco Viário
+POA_1783,5.244,False,3,Baixa / Atendida
+POA_1784,1.294,False,3,Baixa / Atendida
+POA_1785,1.376,False,3,Baixa / Atendida
+POA_1786,3.718,False,0,Alto Risco Viário
+POA_1787,4.007,False,3,Baixa / Atendida
+POA_1788,3.127,False,0,Alto Risco Viário
+POA_1789,0.584,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1790,0.028,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1791,0.35,False,3,Baixa / Atendida
+POA_1792,1.128,False,0,Alto Risco Viário
+POA_1794,0.866,False,3,Baixa / Atendida
+POA_1795,0.186,False,3,Baixa / Atendida
+POA_1796,0.005,False,3,Baixa / Atendida
+POA_1797,0.0,False,1,Moderada
+POA_1800,1.009,False,3,Baixa / Atendida
+POA_1802,1.498,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1804,1.976,False,0,Alto Risco Viário
+POA_1805,5.371,True,0,Alto Risco Viário
+POA_1806,2.502,False,3,Baixa / Atendida
+POA_1807,0.838,False,3,Baixa / Atendida
+POA_1808,2.622,False,3,Baixa / Atendida
+POA_1809,3.873,False,0,Alto Risco Viário
+POA_1810,3.667,False,0,Alto Risco Viário
+POA_1811,1.543,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1812,0.114,False,3,Baixa / Atendida
+POA_1813,0.069,False,3,Baixa / Atendida
+POA_1814,0.656,False,3,Baixa / Atendida
+POA_1815,0.782,False,3,Baixa / Atendida
+POA_1817,0.301,False,3,Baixa / Atendida
+POA_1818,0.025,False,3,Baixa / Atendida
+POA_1819,0.0,False,3,Baixa / Atendida
+POA_1820,0.0,False,1,Moderada
+POA_1821,0.03,False,3,Baixa / Atendida
+POA_1823,1.345,False,3,Baixa / Atendida
+POA_1824,1.946,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1825,1.271,False,3,Baixa / Atendida
+POA_1826,1.52,False,3,Baixa / Atendida
+POA_1827,3.367,False,3,Baixa / Atendida
+POA_1828,3.92,True,0,Alto Risco Viário
+POA_1829,3.7,False,0,Alto Risco Viário
+POA_1830,1.338,False,3,Baixa / Atendida
+POA_1831,1.614,False,0,Alto Risco Viário
+POA_1832,3.507,False,0,Alto Risco Viário
+POA_1833,3.345,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1834,2.289,False,0,Alto Risco Viário
+POA_1835,0.412,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1836,0.018,False,3,Baixa / Atendida
+POA_1837,0.194,False,3,Baixa / Atendida
+POA_1840,0.248,False,3,Baixa / Atendida
+POA_1843,0.0,False,3,Baixa / Atendida
+POA_1844,0.005,False,1,Moderada
+POA_1846,0.841,False,3,Baixa / Atendida
+POA_1847,1.692,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1848,2.076,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1850,2.133,False,0,Alto Risco Viário
+POA_1851,1.751,False,0,Alto Risco Viário
+POA_1852,2.787,False,0,Alto Risco Viário
+POA_1853,3.285,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1854,2.328,False,0,Alto Risco Viário
+POA_1855,0.812,False,3,Baixa / Atendida
+POA_1856,0.056,False,3,Baixa / Atendida
+POA_1857,0.029,False,3,Baixa / Atendida
+POA_1858,0.301,False,3,Baixa / Atendida
+POA_1859,0.417,False,3,Baixa / Atendida
+POA_1860,0.166,False,3,Baixa / Atendida
+POA_1861,0.063,False,3,Baixa / Atendida
+POA_1863,0.001,False,1,Moderada
+POA_1864,0.001,False,3,Baixa / Atendida
+POA_1867,1.13,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1868,2.2,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1869,1.788,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1870,2.171,False,0,Alto Risco Viário
+POA_1871,2.928,False,0,Alto Risco Viário
+POA_1872,3.342,False,0,Alto Risco Viário
+POA_1873,2.498,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1874,1.07,False,0,Alto Risco Viário
+POA_1875,0.151,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1877,0.076,False,3,Baixa / Atendida
+POA_1878,0.374,False,3,Baixa / Atendida
+POA_1879,0.283,False,3,Baixa / Atendida
+POA_1880,0.061,False,3,Baixa / Atendida
+POA_1883,0.004,False,3,Baixa / Atendida
+POA_1885,0.214,False,3,Baixa / Atendida
+POA_1886,0.796,False,3,Baixa / Atendida
+POA_1887,1.447,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1888,2.055,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1889,1.941,False,3,Baixa / Atendida
+POA_1890,3.486,False,0,Alto Risco Viário
+POA_1891,3.732,False,0,Alto Risco Viário
+POA_1892,3.264,False,0,Alto Risco Viário
+POA_1893,1.529,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1894,0.279,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1895,0.014,False,3,Baixa / Atendida
+POA_1896,0.01,False,3,Baixa / Atendida
+POA_1897,0.194,False,3,Baixa / Atendida
+POA_1898,0.499,False,3,Baixa / Atendida
+POA_1899,0.178,False,3,Baixa / Atendida
+POA_1902,0.012,False,3,Baixa / Atendida
+POA_1903,0.013,False,3,Baixa / Atendida
+POA_1904,0.052,False,3,Baixa / Atendida
+POA_1905,0.458,False,3,Baixa / Atendida
+POA_1906,0.807,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1907,1.567,False,3,Baixa / Atendida
+POA_1908,1.468,False,3,Baixa / Atendida
+POA_1910,2.887,False,0,Alto Risco Viário
+POA_1911,4.458,False,0,Alto Risco Viário
+POA_1912,4.206,False,0,Alto Risco Viário
+POA_1913,2.802,False,0,Alto Risco Viário
+POA_1915,0.04,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1916,0.002,False,3,Baixa / Atendida
+POA_1918,0.467,False,3,Baixa / Atendida
+POA_1919,0.493,False,3,Baixa / Atendida
+POA_1920,0.095,False,3,Baixa / Atendida
+POA_1923,0.054,False,1,Moderada
+POA_1925,0.159,False,3,Baixa / Atendida
+POA_1926,0.495,False,3,Baixa / Atendida
+POA_1927,0.741,False,3,Baixa / Atendida
+POA_1929,4.104,False,0,Alto Risco Viário
+POA_1930,4.738,False,0,Alto Risco Viário
+POA_1931,4.663,False,3,Baixa / Atendida
+POA_1932,1.786,False,0,Alto Risco Viário
+POA_1933,0.161,False,3,Baixa / Atendida
+POA_1934,0.005,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_1935,0.008,False,3,Baixa / Atendida
+POA_1937,0.689,False,3,Baixa / Atendida
+POA_1938,0.351,False,3,Baixa / Atendida
+POA_1941,0.128,False,3,Baixa / Atendida
+POA_1943,0.1,False,3,Baixa / Atendida
+POA_1945,0.328,False,3,Baixa / Atendida
+POA_1946,0.575,False,3,Baixa / Atendida
+POA_1947,0.38,False,3,Baixa / Atendida
+POA_1948,4.214,False,0,Alto Risco Viário
+POA_1949,5.647,True,0,Alto Risco Viário
+POA_1950,4.155,True,0,Alto Risco Viário
+POA_1951,0.745,False,3,Baixa / Atendida
+POA_1952,0.043,False,3,Baixa / Atendida
+POA_1953,0.003,False,3,Baixa / Atendida
+POA_1954,0.048,False,3,Baixa / Atendida
+POA_1955,0.463,False,3,Baixa / Atendida
+POA_1956,0.647,False,3,Baixa / Atendida
+POA_1960,0.399,False,3,Baixa / Atendida
+POA_1963,0.17,False,3,Baixa / Atendida
+POA_1964,0.194,False,3,Baixa / Atendida
+POA_1965,0.286,False,3,Baixa / Atendida
+POA_1966,3.36,False,0,Alto Risco Viário
+POA_1967,4.529,False,0,Alto Risco Viário
+POA_1968,6.468,True,0,Alto Risco Viário
+POA_1969,2.519,False,0,Alto Risco Viário
+POA_1970,0.285,False,3,Baixa / Atendida
+POA_1971,0.029,False,3,Baixa / Atendida
+POA_1972,0.007,False,3,Baixa / Atendida
+POA_1973,0.153,False,3,Baixa / Atendida
+POA_1974,0.587,False,3,Baixa / Atendida
+POA_1975,0.59,False,3,Baixa / Atendida
+POA_1978,0.687,False,3,Baixa / Atendida
+POA_1979,0.717,False,3,Baixa / Atendida
+POA_1980,0.501,False,3,Baixa / Atendida
+POA_1982,0.071,False,3,Baixa / Atendida
+POA_1983,0.104,False,3,Baixa / Atendida
+POA_1984,0.08,False,3,Baixa / Atendida
+POA_1985,3.92,False,0,Alto Risco Viário
+POA_1986,6.019,False,0,Alto Risco Viário
+POA_1987,5.403,False,0,Alto Risco Viário
+POA_1988,1.213,False,0,Alto Risco Viário
+POA_1989,0.208,False,3,Baixa / Atendida
+POA_1990,0.024,False,3,Baixa / Atendida
+POA_1991,0.032,False,3,Baixa / Atendida
+POA_1992,0.281,False,3,Baixa / Atendida
+POA_1993,0.665,False,3,Baixa / Atendida
+POA_1996,0.659,False,3,Baixa / Atendida
+POA_1997,1.531,False,3,Baixa / Atendida
+POA_1998,1.087,False,3,Baixa / Atendida
+POA_1999,0.659,False,3,Baixa / Atendida
+POA_2000,0.09,False,3,Baixa / Atendida
+POA_2001,0.026,False,3,Baixa / Atendida
+POA_2002,0.037,False,3,Baixa / Atendida
+POA_2003,0.008,False,3,Baixa / Atendida
+POA_2004,6.697,True,0,Alto Risco Viário
+POA_2005,3.254,False,0,Alto Risco Viário
+POA_2006,0.849,False,3,Baixa / Atendida
+POA_2007,0.196,False,3,Baixa / Atendida
+POA_2008,0.024,False,3,Baixa / Atendida
+POA_2009,0.116,False,3,Baixa / Atendida
+POA_2010,0.422,False,3,Baixa / Atendida
+POA_2011,0.764,False,3,Baixa / Atendida
+POA_2014,2.017,False,3,Baixa / Atendida
+POA_2015,2.097,False,3,Baixa / Atendida
+POA_2016,1.574,False,3,Baixa / Atendida
+POA_2017,0.444,False,3,Baixa / Atendida
+POA_2018,0.021,False,3,Baixa / Atendida
+POA_2019,0.009,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2020,0.007,False,3,Baixa / Atendida
+POA_2021,0.001,False,1,Moderada
+POA_2022,4.596,True,0,Alto Risco Viário
+POA_2023,5.217,True,0,Alto Risco Viário
+POA_2024,2.093,False,3,Baixa / Atendida
+POA_2025,0.848,False,3,Baixa / Atendida
+POA_2026,0.151,False,3,Baixa / Atendida
+POA_2027,0.089,False,3,Baixa / Atendida
+POA_2028,0.312,False,3,Baixa / Atendida
+POA_2029,0.637,False,3,Baixa / Atendida
+POA_2030,0.726,False,3,Baixa / Atendida
+POA_2032,1.61,False,3,Baixa / Atendida
+POA_2033,3.414,False,3,Baixa / Atendida
+POA_2034,2.535,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2035,1.45,False,3,Baixa / Atendida
+POA_2036,0.144,False,3,Baixa / Atendida
+POA_2037,0.003,False,3,Baixa / Atendida
+POA_2039,0.001,False,1,Moderada
+POA_2040,0.0,False,1,Moderada
+POA_2041,4.755,False,3,Baixa / Atendida
+POA_2042,3.364,False,0,Alto Risco Viário
+POA_2043,1.998,False,3,Baixa / Atendida
+POA_2044,0.769,False,3,Baixa / Atendida
+POA_2045,0.148,False,3,Baixa / Atendida
+POA_2046,0.399,False,3,Baixa / Atendida
+POA_2047,0.604,False,3,Baixa / Atendida
+POA_2048,0.836,False,3,Baixa / Atendida
+POA_2050,0.961,False,3,Baixa / Atendida
+POA_2051,3.866,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2052,3.896,False,3,Baixa / Atendida
+POA_2053,2.696,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2054,0.675,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2055,0.022,False,3,Baixa / Atendida
+POA_2056,0.0,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2057,0.0,False,1,Moderada
+POA_2059,2.697,False,0,Alto Risco Viário
+POA_2060,3.615,True,0,Alto Risco Viário
+POA_2061,2.746,False,0,Alto Risco Viário
+POA_2062,2.065,False,3,Baixa / Atendida
+POA_2063,0.591,False,3,Baixa / Atendida
+POA_2064,0.473,False,3,Baixa / Atendida
+POA_2065,1.035,False,3,Baixa / Atendida
+POA_2066,0.906,False,3,Baixa / Atendida
+POA_2067,1.049,False,3,Baixa / Atendida
+POA_2068,0.844,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2069,3.084,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2070,5.675,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2071,3.898,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2072,1.726,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2073,0.15,False,3,Baixa / Atendida
+POA_2074,0.002,False,3,Baixa / Atendida
+POA_2076,0.0,False,1,Moderada
+POA_2077,2.695,False,0,Alto Risco Viário
+POA_2078,2.589,False,0,Alto Risco Viário
+POA_2079,2.931,False,0,Alto Risco Viário
+POA_2080,1.836,False,3,Baixa / Atendida
+POA_2081,0.773,False,3,Baixa / Atendida
+POA_2083,1.621,False,3,Baixa / Atendida
+POA_2084,1.277,False,3,Baixa / Atendida
+POA_2085,1.196,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2086,2.021,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2087,6.673,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2088,5.982,False,3,Baixa / Atendida
+POA_2089,3.007,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2090,0.555,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2091,0.016,False,3,Baixa / Atendida
+POA_2092,0.0,False,1,Moderada
+POA_2093,0.0,False,1,Moderada
+POA_2094,0.0,False,1,Moderada
+POA_2095,1.68,False,0,Alto Risco Viário
+POA_2096,2.276,False,0,Alto Risco Viário
+POA_2097,2.377,False,3,Baixa / Atendida
+POA_2098,3.101,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2099,1.795,False,3,Baixa / Atendida
+POA_2100,1.903,False,3,Baixa / Atendida
+POA_2101,2.832,True,0,Alto Risco Viário
+POA_2102,1.888,False,3,Baixa / Atendida
+POA_2103,1.623,False,3,Baixa / Atendida
+POA_2104,1.525,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2105,5.935,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2106,9.061,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2107,4.892,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2108,1.335,False,3,Baixa / Atendida
+POA_2109,0.086,False,3,Baixa / Atendida
+POA_2110,0.001,False,1,Moderada
+POA_2111,0.0,False,1,Moderada
+POA_2112,0.0,False,1,Moderada
+POA_2113,2.191,False,0,Alto Risco Viário
+POA_2114,1.63,False,0,Alto Risco Viário
+POA_2115,2.753,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2116,3.123,False,3,Baixa / Atendida
+POA_2117,2.993,False,3,Baixa / Atendida
+POA_2118,3.826,False,0,Alto Risco Viário
+POA_2119,3.348,False,0,Alto Risco Viário
+POA_2120,2.035,False,3,Baixa / Atendida
+POA_2121,1.668,False,3,Baixa / Atendida
+POA_2122,3.987,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2123,11.071,True,0,Alto Risco Viário
+POA_2124,8.14,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2125,2.684,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2126,0.301,False,3,Baixa / Atendida
+POA_2127,0.006,False,3,Baixa / Atendida
+POA_2128,0.0,False,1,Moderada
+POA_2129,0.0,False,1,Moderada
+POA_2130,0.0,False,1,Moderada
+POA_2131,1.809,False,0,Alto Risco Viário
+POA_2132,1.925,False,3,Baixa / Atendida
+POA_2133,1.441,False,3,Baixa / Atendida
+POA_2134,3.172,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2136,5.255,False,3,Baixa / Atendida
+POA_2137,4.974,True,0,Alto Risco Viário
+POA_2138,2.836,False,3,Baixa / Atendida
+POA_2139,2.02,False,3,Baixa / Atendida
+POA_2140,2.528,False,3,Baixa / Atendida
+POA_2141,9.534,False,0,Alto Risco Viário
+POA_2142,12.088,True,0,Alto Risco Viário
+POA_2143,4.933,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2144,0.836,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2146,0.0,False,1,Moderada
+POA_2147,0.0,False,1,Moderada
+POA_2149,0.0,False,1,Moderada
+POA_2150,2.376,False,0,Alto Risco Viário
+POA_2151,1.082,False,3,Baixa / Atendida
+POA_2152,1.774,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2153,4.164,False,0,Alto Risco Viário
+POA_2154,7.121,False,3,Baixa / Atendida
+POA_2155,6.743,True,0,Alto Risco Viário
+POA_2156,4.182,True,0,Alto Risco Viário
+POA_2157,2.17,False,3,Baixa / Atendida
+POA_2158,2.137,False,3,Baixa / Atendida
+POA_2159,6.107,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2160,13.344,True,0,Alto Risco Viário
+POA_2161,8.107,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2163,0.136,False,3,Baixa / Atendida
+POA_2164,0.002,False,1,Moderada
+POA_2165,0.0,False,1,Moderada
+POA_2166,0.0,False,1,Moderada
+POA_2167,0.0,False,1,Moderada
+POA_2169,1.74,False,0,Alto Risco Viário
+POA_2170,1.789,False,3,Baixa / Atendida
+POA_2171,0.691,False,3,Baixa / Atendida
+POA_2172,2.37,False,3,Baixa / Atendida
+POA_2173,6.823,True,0,Alto Risco Viário
+POA_2174,9.151,True,0,Alto Risco Viário
+POA_2175,5.801,False,3,Baixa / Atendida
+POA_2176,2.48,False,0,Alto Risco Viário
+POA_2177,1.944,False,3,Baixa / Atendida
+POA_2178,4.014,False,3,Baixa / Atendida
+POA_2179,10.46,True,0,Alto Risco Viário
+POA_2180,10.783,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2181,3.542,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2184,0.0,False,1,Moderada
+POA_2185,0.0,False,1,Moderada
+POA_2187,0.0,False,1,Moderada
+POA_2188,0.934,False,3,Baixa / Atendida
+POA_2189,2.107,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2190,0.763,False,3,Baixa / Atendida
+POA_2191,0.796,False,3,Baixa / Atendida
+POA_2192,3.866,False,0,Alto Risco Viário
+POA_2193,9.517,True,0,Alto Risco Viário
+POA_2194,8.255,True,0,Alto Risco Viário
+POA_2195,3.277,False,0,Alto Risco Viário
+POA_2196,1.473,False,3,Baixa / Atendida
+POA_2197,3.042,False,3,Baixa / Atendida
+POA_2198,7.452,False,3,Baixa / Atendida
+POA_2199,10.547,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2200,5.497,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2201,0.995,False,3,Baixa / Atendida
+POA_2202,0.051,False,3,Baixa / Atendida
+POA_2203,0.0,False,1,Moderada
+POA_2204,0.0,False,1,Moderada
+POA_2205,0.0,False,1,Moderada
+POA_2207,0.0,False,1,Moderada
+POA_2208,0.143,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2209,1.345,False,0,Alto Risco Viário
+POA_2210,1.366,False,3,Baixa / Atendida
+POA_2211,0.287,False,3,Baixa / Atendida
+POA_2212,1.246,False,3,Baixa / Atendida
+POA_2213,6.084,False,3,Baixa / Atendida
+POA_2214,9.6,True,0,Alto Risco Viário
+POA_2215,4.981,False,3,Baixa / Atendida
+POA_2216,1.312,False,3,Baixa / Atendida
+POA_2217,1.835,False,3,Baixa / Atendida
+POA_2218,6.073,False,3,Baixa / Atendida
+POA_2219,8.659,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2220,6.751,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2221,1.91,False,3,Baixa / Atendida
+POA_2222,0.164,False,3,Baixa / Atendida
+POA_2223,0.003,False,3,Baixa / Atendida
+POA_2224,0.0,False,1,Moderada
+POA_2225,0.0,False,1,Moderada
+POA_2226,0.0,False,1,Moderada
+POA_2227,0.0,False,1,Moderada
+POA_2228,0.137,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2229,0.456,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2230,1.43,False,0,Alto Risco Viário
+POA_2231,0.509,False,3,Baixa / Atendida
+POA_2232,0.25,False,3,Baixa / Atendida
+POA_2233,2.194,False,3,Baixa / Atendida
+POA_2234,7.152,False,3,Baixa / Atendida
+POA_2235,6.774,True,0,Alto Risco Viário
+POA_2236,1.919,False,0,Alto Risco Viário
+POA_2237,0.789,False,3,Baixa / Atendida
+POA_2238,4.122,False,3,Baixa / Atendida
+POA_2239,7.909,True,0,Alto Risco Viário
+POA_2240,6.657,True,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2241,3.082,False,3,Baixa / Atendida
+POA_2242,0.429,False,3,Baixa / Atendida
+POA_2244,0.0,False,1,Moderada
+POA_2245,0.0,False,1,Moderada
+POA_2246,0.0,False,1,Moderada
+POA_2247,0.0,False,1,Moderada
+POA_2248,0.0,False,1,Moderada
+POA_2249,0.312,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2250,0.79,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2251,0.887,False,3,Baixa / Atendida
+POA_2253,0.438,False,3,Baixa / Atendida
+POA_2254,3.15,False,3,Baixa / Atendida
+POA_2255,6.016,False,3,Baixa / Atendida
+POA_2256,3.173,False,3,Baixa / Atendida
+POA_2258,1.697,False,3,Baixa / Atendida
+POA_2259,6.659,True,0,Alto Risco Viário
+POA_2260,6.4,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2261,3.986,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2262,0.972,False,3,Baixa / Atendida
+POA_2263,0.055,False,3,Baixa / Atendida
+POA_2264,0.001,False,1,Moderada
+POA_2265,0.0,False,1,Moderada
+POA_2266,0.0,False,1,Moderada
+POA_2267,0.0,False,1,Moderada
+POA_2268,0.0,False,1,Moderada
+POA_2269,0.0,False,1,Moderada
+POA_2270,0.835,False,3,Baixa / Atendida
+POA_2271,0.413,False,1,Moderada
+POA_2273,0.802,False,3,Baixa / Atendida
+POA_2274,3.266,False,3,Baixa / Atendida
+POA_2275,3.566,False,3,Baixa / Atendida
+POA_2277,0.464,False,3,Baixa / Atendida
+POA_2278,3.578,False,3,Baixa / Atendida
+POA_2279,6.134,False,3,Baixa / Atendida
+POA_2280,4.156,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2281,1.774,False,3,Baixa / Atendida
+POA_2282,0.18,False,3,Baixa / Atendida
+POA_2283,0.004,False,1,Moderada
+POA_2284,0.0,False,1,Moderada
+POA_2285,0.0,False,1,Moderada
+POA_2286,0.0,False,1,Moderada
+POA_2287,0.0,False,1,Moderada
+POA_2288,0.0,False,1,Moderada
+POA_2289,0.423,False,3,Baixa / Atendida
+POA_2290,0.704,False,3,Baixa / Atendida
+POA_2293,1.123,False,3,Baixa / Atendida
+POA_2294,2.469,False,3,Baixa / Atendida
+POA_2295,1.718,False,3,Baixa / Atendida
+POA_2297,1.066,False,3,Baixa / Atendida
+POA_2298,4.273,False,3,Baixa / Atendida
+POA_2299,3.879,False,3,Baixa / Atendida
+POA_2300,2.346,False,3,Baixa / Atendida
+POA_2301,0.475,False,3,Baixa / Atendida
+POA_2302,0.017,False,3,Baixa / Atendida
+POA_2303,0.0,False,1,Moderada
+POA_2304,0.0,False,1,Moderada
+POA_2305,0.0,False,1,Moderada
+POA_2306,0.0,False,1,Moderada
+POA_2307,0.0,False,1,Moderada
+POA_2308,0.0,False,1,Moderada
+POA_2310,0.497,False,1,Moderada
+POA_2312,0.251,False,3,Baixa / Atendida
+POA_2313,1.176,False,3,Baixa / Atendida
+POA_2314,1.815,False,3,Baixa / Atendida
+POA_2315,1.156,False,3,Baixa / Atendida
+POA_2316,0.375,False,3,Baixa / Atendida
+POA_2317,1.712,False,3,Baixa / Atendida
+POA_2318,3.066,False,3,Baixa / Atendida
+POA_2319,2.275,False,3,Baixa / Atendida
+POA_2323,0.0,False,1,Moderada
+POA_2326,0.0,False,1,Moderada
+POA_2327,0.0,False,1,Moderada
+POA_2329,0.711,False,1,Moderada
+POA_2333,1.409,False,3,Baixa / Atendida
+POA_2334,1.958,False,3,Baixa / Atendida
+POA_2335,0.886,False,3,Baixa / Atendida
+POA_2336,0.427,False,3,Baixa / Atendida
+POA_2338,1.754,False,3,Baixa / Atendida
+POA_2339,1.096,False,3,Baixa / Atendida
+POA_2342,0.0,False,1,Moderada
+POA_2346,0.0,False,1,Moderada
+POA_2350,0.492,False,1,Moderada
+POA_2351,0.06,False,1,Moderada
+POA_2353,0.882,False,3,Baixa / Atendida
+POA_2354,2.313,False,3,Baixa / Atendida
+POA_2355,1.975,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2357,0.482,False,3,Baixa / Atendida
+POA_2359,0.954,False,3,Baixa / Atendida
+POA_2363,0.0,False,1,Moderada
+POA_2366,0.0,False,1,Moderada
+POA_2367,0.0,False,1,Moderada
+POA_2368,0.194,False,1,Moderada
+POA_2370,0.191,False,1,Moderada
+POA_2371,0.089,False,1,Moderada
+POA_2373,1.948,False,3,Baixa / Atendida
+POA_2374,2.876,False,3,Baixa / Atendida
+POA_2375,1.231,False,3,Baixa / Atendida
+POA_2376,0.191,False,3,Baixa / Atendida
+POA_2378,0.596,False,3,Baixa / Atendida
+POA_2379,0.473,False,3,Baixa / Atendida
+POA_2380,0.089,False,1,Moderada
+POA_2381,0.002,False,1,Moderada
+POA_2382,0.0,False,1,Moderada
+POA_2383,0.0,False,1,Moderada
+POA_2384,0.0,False,1,Moderada
+POA_2386,0.0,False,1,Moderada
+POA_2388,0.0,False,1,Moderada
+POA_2390,0.416,False,1,Moderada
+POA_2391,0.416,False,1,Moderada
+POA_2392,0.076,False,1,Moderada
+POA_2393,0.426,False,1,Moderada
+POA_2394,1.395,False,3,Baixa / Atendida
+POA_2395,2.88,False,3,Baixa / Atendida
+POA_2396,2.145,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2397,0.467,False,3,Baixa / Atendida
+POA_2398,0.14,False,3,Baixa / Atendida
+POA_2400,0.436,False,3,Baixa / Atendida
+POA_2401,0.273,False,1,Moderada
+POA_2402,0.025,False,1,Moderada
+POA_2404,0.0,False,1,Moderada
+POA_2405,0.0,False,1,Moderada
+POA_2406,0.0,False,1,Moderada
+POA_2407,0.0,False,1,Moderada
+POA_2408,0.0,False,1,Moderada
+POA_2409,0.0,False,1,Moderada
+POA_2410,0.0,False,1,Moderada
+POA_2414,0.582,False,1,Moderada
+POA_2415,0.196,False,3,Baixa / Atendida
+POA_2417,1.168,False,1,Moderada
+POA_2418,2.155,False,3,Baixa / Atendida
+POA_2419,2.452,False,3,Baixa / Atendida
+POA_2420,0.973,False,3,Baixa / Atendida
+POA_2421,0.226,False,3,Baixa / Atendida
+POA_2423,0.248,False,3,Baixa / Atendida
+POA_2424,0.498,False,3,Baixa / Atendida
+POA_2425,0.149,False,1,Moderada
+POA_2426,0.005,False,1,Moderada
+POA_2427,0.0,False,1,Moderada
+POA_2429,0.0,False,1,Moderada
+POA_2430,0.0,False,1,Moderada
+POA_2431,0.0,False,1,Moderada
+POA_2432,0.0,False,1,Moderada
+POA_2433,0.0,False,1,Moderada
+POA_2436,0.001,False,1,Moderada
+POA_2438,0.484,False,1,Moderada
+POA_2439,0.485,False,3,Baixa / Atendida
+POA_2440,0.126,False,1,Moderada
+POA_2441,0.867,False,1,Moderada
+POA_2442,1.738,False,3,Baixa / Atendida
+POA_2443,1.986,False,3,Baixa / Atendida
+POA_2444,1.245,False,3,Baixa / Atendida
+POA_2445,0.433,False,3,Baixa / Atendida
+POA_2446,0.224,False,3,Baixa / Atendida
+POA_2448,0.47,False,3,Baixa / Atendida
+POA_2449,0.446,False,3,Baixa / Atendida
+POA_2450,0.047,False,1,Moderada
+POA_2451,0.001,False,1,Moderada
+POA_2452,0.0,False,1,Moderada
+POA_2453,0.0,False,1,Moderada
+POA_2454,0.0,False,1,Moderada
+POA_2455,0.0,False,1,Moderada
+POA_2456,0.0,False,1,Moderada
+POA_2457,0.0,False,1,Moderada
+POA_2458,0.0,False,1,Moderada
+POA_2461,0.007,False,1,Moderada
+POA_2462,0.214,False,1,Moderada
+POA_2463,0.659,False,3,Baixa / Atendida
+POA_2464,0.226,False,3,Baixa / Atendida
+POA_2465,0.403,False,1,Moderada
+POA_2466,1.58,False,3,Baixa / Atendida
+POA_2467,1.482,False,3,Baixa / Atendida
+POA_2468,1.082,False,3,Baixa / Atendida
+POA_2469,0.509,False,3,Baixa / Atendida
+POA_2470,0.468,False,3,Baixa / Atendida
+POA_2471,0.155,False,1,Moderada
+POA_2472,0.222,False,1,Moderada
+POA_2473,0.643,False,1,Moderada
+POA_2474,0.208,False,3,Baixa / Atendida
+POA_2475,0.009,False,1,Moderada
+POA_2476,0.001,False,1,Moderada
+POA_2478,0.0,False,1,Moderada
+POA_2479,0.0,False,1,Moderada
+POA_2481,0.0,False,1,Moderada
+POA_2482,0.0,False,1,Moderada
+POA_2483,0.0,False,1,Moderada
+POA_2488,0.0,False,1,Moderada
+POA_2489,0.001,False,1,Moderada
+POA_2490,0.005,False,1,Moderada
+POA_2491,0.046,False,1,Moderada
+POA_2493,0.462,False,1,Moderada
+POA_2494,0.495,False,1,Moderada
+POA_2496,0.144,False,1,Moderada
+POA_2497,1.023,False,1,Moderada
+POA_2498,1.459,False,3,Baixa / Atendida
+POA_2499,0.764,False,3,Baixa / Atendida
+POA_2500,0.403,False,3,Baixa / Atendida
+POA_2501,0.501,False,3,Baixa / Atendida
+POA_2502,0.441,False,3,Baixa / Atendida
+POA_2503,0.094,False,1,Moderada
+POA_2505,0.439,False,1,Moderada
+POA_2506,0.051,False,1,Moderada
+POA_2507,0.006,False,1,Moderada
+POA_2508,0.001,False,1,Moderada
+POA_2510,0.0,False,1,Moderada
+POA_2511,0.0,False,1,Moderada
+POA_2512,0.0,False,1,Moderada
+POA_2514,0.0,False,1,Moderada
+POA_2521,0.162,False,1,Moderada
+POA_2523,0.376,False,1,Moderada
+POA_2524,1.297,False,1,Moderada
+POA_2525,0.708,False,1,Moderada
+POA_2527,0.28,False,3,Baixa / Atendida
+POA_2528,0.643,False,3,Baixa / Atendida
+POA_2529,0.212,False,1,Moderada
+POA_2531,0.439,False,1,Moderada
+POA_2532,0.149,False,1,Moderada
+POA_2533,0.027,False,1,Moderada
+POA_2537,0.0,False,1,Moderada
+POA_2538,0.0,False,1,Moderada
+POA_2541,0.0,False,1,Moderada
+POA_2547,0.693,False,1,Moderada
+POA_2548,0.811,False,1,Moderada
+POA_2550,0.099,False,3,Baixa / Atendida
+POA_2551,0.447,False,3,Baixa / Atendida
+POA_2552,0.438,False,1,Moderada
+POA_2553,0.068,False,1,Moderada
+POA_2554,0.208,False,1,Moderada
+POA_2555,0.212,False,1,Moderada
+POA_2556,0.069,False,1,Moderada
+POA_2557,0.052,False,1,Moderada
+POA_2558,0.01,False,1,Moderada
+POA_2560,0.0,False,1,Moderada
+POA_2561,0.0,False,1,Moderada
+POA_2562,0.0,False,1,Moderada
+POA_2565,0.0,False,1,Moderada
+POA_2570,0.633,False,1,Moderada
+POA_2571,0.253,False,1,Moderada
+POA_2572,0.038,False,1,Moderada
+POA_2573,0.15,False,3,Baixa / Atendida
+POA_2574,0.439,False,3,Baixa / Atendida
+POA_2575,0.144,False,1,Moderada
+POA_2576,0.051,False,1,Moderada
+POA_2578,0.093,False,1,Moderada
+POA_2579,0.152,False,1,Moderada
+POA_2580,0.068,False,1,Moderada
+POA_2582,0.0,False,1,Moderada
+POA_2583,0.0,False,1,Moderada
+POA_2584,0.0,False,1,Moderada
+POA_2585,0.0,False,1,Moderada
+POA_2596,0.027,False,3,Baixa / Atendida
+POA_2597,0.21,False,3,Baixa / Atendida
+POA_2598,0.208,False,1,Moderada
+POA_2600,0.047,False,1,Moderada
+POA_2601,0.068,False,1,Moderada
+POA_2602,0.217,False,1,Moderada
+POA_2603,0.254,False,1,Moderada
+POA_2605,0.005,False,1,Moderada
+POA_2606,0.0,False,1,Moderada
+POA_2607,0.0,False,1,Moderada
+POA_2608,0.0,False,1,Moderada
+POA_2618,0.091,False,1,Moderada
+POA_2619,0.013,False,3,Baixa / Atendida
+POA_2620,0.052,False,3,Baixa / Atendida
+POA_2621,0.148,False,1,Moderada
+POA_2623,0.009,False,1,Moderada
+POA_2624,0.027,False,1,Moderada
+POA_2625,0.151,False,1,Moderada
+POA_2626,0.485,False,1,Moderada
+POA_2627,0.286,False,1,Moderada
+POA_2628,0.053,False,1,Moderada
+POA_2629,0.003,False,1,Moderada
+POA_2630,0.002,False,1,Moderada
+POA_2637,0.0,False,1,Moderada
+POA_2642,0.062,False,1,Moderada
+POA_2643,0.017,False,3,Baixa / Atendida
+POA_2644,0.069,False,1,Moderada
+POA_2645,0.054,False,1,Moderada
+POA_2646,0.006,False,1,Moderada
+POA_2648,0.051,False,1,Moderada
+POA_2649,0.46,False,1,Moderada
+POA_2650,0.645,False,1,Moderada
+POA_2652,0.028,False,1,Moderada
+POA_2654,0.005,False,1,Moderada
+POA_2667,0.057,False,3,Baixa / Atendida
+POA_2668,0.055,False,3,Baixa / Atendida
+POA_2669,0.069,False,1,Moderada
+POA_2671,0.001,False,1,Moderada
+POA_2672,0.009,False,1,Moderada
+POA_2673,0.212,False,1,Moderada
+POA_2674,0.779,False,1,Moderada
+POA_2675,0.652,False,1,Moderada
+POA_2676,0.172,False,1,Moderada
+POA_2678,0.022,False,1,Moderada
+POA_2679,0.007,False,1,Moderada
+POA_2685,0.0,False,1,Moderada
+POA_2690,0.07,False,3,Baixa / Atendida
+POA_2692,0.051,False,1,Moderada
+POA_2694,0.001,False,1,Moderada
+POA_2695,0.047,False,1,Moderada
+POA_2696,0.484,False,1,Moderada
+POA_2697,0.88,False,1,Moderada
+POA_2698,0.53,False,1,Moderada
+POA_2699,0.099,False,1,Moderada
+POA_2700,0.053,False,1,Moderada
+POA_2701,0.047,False,1,Moderada
+POA_2707,0.0,False,1,Moderada
+POA_2709,0.0,False,1,Moderada
+POA_2711,0.812,False,1,Moderada
+POA_2712,0.715,False,1,Moderada
+POA_2713,0.186,False,3,Baixa / Atendida
+POA_2714,0.213,False,3,Baixa / Atendida
+POA_2715,0.209,False,3,Baixa / Atendida
+POA_2717,0.0,False,1,Moderada
+POA_2718,0.005,False,1,Moderada
+POA_2719,0.149,False,1,Moderada
+POA_2720,0.646,False,1,Moderada
+POA_2721,0.825,False,1,Moderada
+POA_2722,0.357,False,1,Moderada
+POA_2723,0.105,False,1,Moderada
+POA_2724,0.148,False,1,Moderada
+POA_2725,0.047,False,1,Moderada
+POA_2726,0.002,False,1,Moderada
+POA_2730,0.0,False,1,Moderada
+POA_2733,0.0,False,1,Moderada
+POA_2734,0.963,False,3,Baixa / Atendida
+POA_2735,1.158,False,3,Baixa / Atendida
+POA_2736,0.596,False,3,Baixa / Atendida
+POA_2737,0.193,False,3,Baixa / Atendida
+POA_2738,0.439,False,1,Moderada
+POA_2739,0.142,False,1,Moderada
+POA_2740,0.005,False,1,Moderada
+POA_2741,0.0,False,1,Moderada
+POA_2742,0.022,False,1,Moderada
+POA_2743,0.254,False,1,Moderada
+POA_2745,0.669,False,1,Moderada
+POA_2746,0.291,False,1,Moderada
+POA_2747,0.25,False,1,Moderada
+POA_2748,0.214,False,1,Moderada
+POA_2749,0.022,False,1,Moderada
+POA_2751,0.0,False,1,Moderada
+POA_2754,0.0,False,1,Moderada
+POA_2756,0.0,False,1,Moderada
+POA_2758,1.205,False,3,Baixa / Atendida
+POA_2759,1.151,False,0,Alto Risco Viário
+POA_2760,0.297,False,0,Alto Risco Viário
+POA_2761,0.445,False,3,Baixa / Atendida
+POA_2762,0.438,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2763,0.046,False,1,Moderada
+POA_2764,0.001,False,1,Moderada
+POA_2765,0.002,False,1,Moderada
+POA_2766,0.051,False,1,Moderada
+POA_2767,0.29,False,1,Moderada
+POA_2769,0.608,False,1,Moderada
+POA_2770,0.362,False,1,Moderada
+POA_2771,0.487,False,1,Moderada
+POA_2772,0.15,False,1,Moderada
+POA_2773,0.005,False,1,Moderada
+POA_2775,0.0,False,1,Moderada
+POA_2777,0.0,False,1,Moderada
+POA_2779,0.0,False,1,Moderada
+POA_2780,0.823,False,1,Moderada
+POA_2781,0.974,False,1,Moderada
+POA_2782,1.319,False,3,Baixa / Atendida
+POA_2783,0.999,False,3,Baixa / Atendida
+POA_2784,0.653,False,0,Alto Risco Viário
+POA_2785,0.259,False,3,Baixa / Atendida
+POA_2786,0.637,False,1,Moderada
+POA_2787,0.206,False,1,Moderada
+POA_2788,0.007,False,1,Moderada
+POA_2789,0.0,False,1,Moderada
+POA_2790,0.005,False,1,Moderada
+POA_2791,0.069,False,1,Moderada
+POA_2793,0.665,False,1,Moderada
+POA_2794,0.65,False,1,Moderada
+POA_2795,0.67,False,1,Moderada
+POA_2796,0.499,False,1,Moderada
+POA_2797,0.051,False,1,Moderada
+POA_2798,0.001,False,1,Moderada
+POA_2799,0.0,False,1,Moderada
+POA_2800,0.0,False,1,Moderada
+POA_2801,0.0,False,1,Moderada
+POA_2802,0.0,False,1,Moderada
+POA_2803,0.0,False,1,Moderada
+POA_2805,0.353,False,3,Baixa / Atendida
+POA_2806,0.231,False,2,Crítica: Alta Vulnerabilidade + Déficit
+POA_2807,0.443,False,3,Baixa / Atendida
+POA_2808,0.438,False,1,Moderada
+POA_2809,0.046,False,1,Moderada
+POA_2810,0.001,False,1,Moderada
+POA_2811,0.0,False,1,Moderada
+POA_2812,0.009,False,1,Moderada
+POA_2813,0.076,False,1,Moderada
+POA_2815,0.831,False,1,Moderada
+POA_2817,0.926,False,1,Moderada
+POA_2818,0.257,False,1,Moderada
+POA_2819,0.009,False,1,Moderada
+POA_2820,0.0,False,1,Moderada
+POA_2821,0.0,False,1,Moderada
+POA_2822,0.0,False,1,Moderada
+POA_2823,0.0,False,1,Moderada
+POA_2824,0.0,False,1,Moderada
+POA_2825,0.0,False,1,Moderada
+POA_2826,0.168,False,3,Baixa / Atendida
+POA_2828,0.142,False,1,Moderada
+POA_2829,0.005,False,1,Moderada
+POA_2831,0.001,False,1,Moderada
+POA_2832,0.01,False,1,Moderada
+POA_2835,1.132,False,1,Moderada
+POA_2836,1.313,False,1,Moderada
+POA_2837,0.711,False,1,Moderada
+POA_2838,0.068,False,1,Moderada
+POA_2840,0.0,False,1,Moderada
+POA_2841,0.0,False,1,Moderada
+POA_2842,0.0,False,1,Moderada
+POA_2843,0.0,False,1,Moderada
+POA_2844,0.0,False,1,Moderada
+POA_2846,0.089,False,3,Baixa / Atendida
+POA_2848,0.207,False,1,Moderada
+POA_2849,0.022,False,1,Moderada
+POA_2851,0.0,False,1,Moderada
+POA_2852,0.001,False,1,Moderada
+POA_2853,0.014,False,1,Moderada
+POA_2855,0.881,False,1,Moderada
+POA_2856,1.742,False,1,Moderada
+POA_2858,0.299,False,1,Moderada
+POA_2859,0.01,False,1,Moderada
+POA_2860,0.0,False,1,Moderada
+POA_2864,0.0,False,1,Moderada
+POA_2865,0.0,False,1,Moderada
+POA_2867,0.053,False,3,Baixa / Atendida
+POA_2868,0.143,False,1,Moderada
+POA_2869,0.046,False,1,Moderada
+POA_2870,0.002,False,1,Moderada
+POA_2872,0.0,False,1,Moderada
+POA_2873,0.001,False,1,Moderada
+POA_2874,0.029,False,1,Moderada
+POA_2875,0.351,False,1,Moderada
+POA_2876,1.589,False,1,Moderada
+POA_2877,1.981,False,1,Moderada
+POA_2878,0.784,False,1,Moderada
+POA_2879,0.069,False,1,Moderada
+POA_2880,0.001,False,1,Moderada
+POA_2881,0.0,False,1,Moderada
+POA_2883,0.0,False,1,Moderada
+POA_2885,0.047,False,1,Moderada
+POA_2886,0.047,False,1,Moderada
+POA_2889,0.0,False,1,Moderada
+POA_2890,0.0,False,1,Moderada
+POA_2892,0.069,False,1,Moderada
+POA_2893,0.772,False,1,Moderada
+POA_2894,2.214,False,1,Moderada
+POA_2895,1.407,False,1,Moderada
+POA_2896,0.275,False,1,Moderada
+POA_2897,0.009,False,1,Moderada
+POA_2898,0.0,False,1,Moderada
+POA_2900,0.0,False,1,Moderada
+POA_2901,0.0,False,1,Moderada
+POA_2903,0.022,False,1,Moderada
+POA_2904,0.007,False,1,Moderada
+POA_2905,0.0,False,1,Moderada
+POA_2908,0.0,False,1,Moderada
+POA_2909,0.007,False,1,Moderada
+POA_2910,0.186,False,1,Moderada
+POA_2912,1.829,False,1,Moderada
+POA_2913,0.634,False,1,Moderada
+POA_2914,0.053,False,1,Moderada
+POA_2915,0.001,False,1,Moderada
+POA_2916,0.0,False,1,Moderada
+POA_2918,0.0,False,1,Moderada
+POA_2920,0.005,False,1,Moderada
+POA_2921,0.005,False,1,Moderada
+POA_2922,0.001,False,1,Moderada
+POA_2924,0.0,False,1,Moderada
+POA_2925,0.0,False,1,Moderada
+POA_2927,0.022,False,1,Moderada
+POA_2928,0.459,False,1,Moderada
+POA_2929,1.525,False,1,Moderada
+POA_2930,0.955,False,1,Moderada
+POA_2932,0.005,False,1,Moderada
+POA_2933,0.0,False,1,Moderada
+POA_2935,0.0,False,1,Moderada
+POA_2937,0.002,False,1,Moderada
+POA_2938,0.001,False,1,Moderada
+POA_2939,0.0,False,1,Moderada
+POA_2940,0.0,False,1,Moderada
+POA_2941,0.0,False,1,Moderada
+POA_2943,0.001,False,1,Moderada
+POA_2944,0.072,False,1,Moderada
+POA_2945,0.7,False,1,Moderada
+POA_2946,1.024,False,1,Moderada
+POA_2947,0.371,False,1,Moderada
+POA_2949,0.0,False,1,Moderada
+POA_2951,0.0,False,1,Moderada
+POA_2952,0.0,False,1,Moderada
+POA_2954,0.0,False,1,Moderada
+POA_2955,0.0,False,1,Moderada
+POA_2959,0.0,False,1,Moderada
+POA_2961,0.006,False,1,Moderada
+POA_2962,0.166,False,1,Moderada
+POA_2963,0.73,False,1,Moderada
+POA_2964,0.634,False,1,Moderada
+POA_2966,0.003,False,1,Moderada
+POA_2967,0.0,False,1,Moderada
+POA_2968,0.0,False,1,Moderada
+POA_2969,0.0,False,1,Moderada
+POA_2971,0.0,False,1,Moderada
+POA_2972,0.0,False,1,Moderada
+POA_2976,0.0,False,1,Moderada
+POA_2979,0.02,False,1,Moderada
+POA_2980,0.309,False,1,Moderada
+POA_2981,0.832,False,1,Moderada
+POA_2982,0.411,False,1,Moderada
+POA_2983,0.032,False,1,Moderada
+POA_2984,0.0,False,1,Moderada
+POA_2985,0.0,False,1,Moderada
+POA_2986,0.0,False,1,Moderada
+POA_2989,0.0,False,1,Moderada
+POA_2990,0.0,False,1,Moderada
+POA_2994,0.0,False,1,Moderada
+POA_2996,0.001,False,1,Moderada
+POA_2997,0.073,False,1,Moderada
+POA_2998,0.653,False,1,Moderada
+POA_2999,0.919,False,1,Moderada
+POA_3001,0.006,False,1,Moderada
+POA_3003,0.0,False,1,Moderada
+POA_3008,0.0,False,1,Moderada
+POA_3009,0.0,False,1,Moderada
+POA_3010,0.0,False,1,Moderada
+POA_3014,0.0,False,1,Moderada
+POA_3015,0.0,False,1,Moderada
+POA_3016,0.0,False,1,Moderada
+POA_3017,0.009,False,1,Moderada
+POA_3019,1.094,False,1,Moderada
+POA_3021,0.053,False,1,Moderada
+POA_3023,0.0,False,1,Moderada
+POA_3024,0.0,False,1,Moderada
+POA_3029,0.0,False,1,Moderada
+POA_3031,0.0,False,1,Moderada
+POA_3034,0.0,False,1,Moderada
+POA_3035,0.0,False,1,Moderada
+POA_3037,0.001,False,1,Moderada
+POA_3038,0.055,False,1,Moderada
+POA_3040,1.077,False,1,Moderada
+POA_3041,0.253,False,1,Moderada
+POA_3043,0.0,False,1,Moderada
+POA_3044,0.0,False,1,Moderada
+POA_3049,0.0,False,1,Moderada
+POA_3050,0.0,False,1,Moderada
+POA_3051,0.0,False,1,Moderada
+POA_3054,0.877,False,1,Moderada
+POA_3055,0.709,False,1,Moderada
+POA_3056,0.58,False,1,Moderada
+POA_3057,0.051,False,1,Moderada
+POA_3058,0.001,False,1,Moderada
+POA_3059,0.0,False,1,Moderada
+POA_3060,0.0,False,1,Moderada
+POA_3064,0.0,False,1,Moderada
+POA_3065,0.0,False,1,Moderada
+POA_3066,0.0,False,1,Moderada
+POA_3067,0.0,False,1,Moderada
+POA_3068,0.027,False,1,Moderada
+POA_3071,0.348,False,1,Moderada
+POA_3072,0.167,False,1,Moderada
+POA_3073,0.026,False,1,Moderada
+POA_3074,0.005,False,1,Moderada
+POA_3075,0.0,False,1,Moderada
+POA_3076,0.0,False,1,Moderada
+POA_3078,0.0,False,1,Moderada
+POA_3079,0.0,False,1,Moderada
+POA_3081,0.0,False,1,Moderada
+POA_3082,0.002,False,1,Moderada
+POA_3086,0.0,False,1,Moderada
+POA_3090,0.0,False,1,Moderada
+POA_3091,0.0,False,1,Moderada
+POA_3092,0.0,False,1,Moderada
+POA_3093,0.0,False,1,Moderada
+POA_3099,0.0,False,1,Moderada
+POA_3101,0.0,False,1,Moderada
+POA_3102,0.0,False,1,Moderada
+POA_3105,0.0,False,1,Moderada
+POA_3106,0.0,False,1,Moderada
+POA_3109,0.0,False,1,Moderada
+POA_3110,0.0,False,1,Moderada
+POA_3111,0.0,False,1,Moderada
+POA_3114,0.0,False,1,Moderada
+POA_3115,0.0,False,1,Moderada
+POA_3116,0.0,False,1,Moderada
+POA_3117,0.0,False,1,Moderada
+POA_3122,0.0,False,1,Moderada
+POA_3123,0.0,False,1,Moderada
+POA_3125,0.0,False,1,Moderada
+POA_3129,0.0,False,1,Moderada
+POA_3130,0.0,False,1,Moderada
+POA_3131,0.0,False,1,Moderada
+POA_3133,0.0,False,1,Moderada
+POA_3134,0.0,False,1,Moderada
+POA_3135,0.0,False,1,Moderada
+POA_3136,0.0,False,1,Moderada
+POA_3139,0.0,False,1,Moderada
+POA_3140,0.0,False,1,Moderada
+POA_3141,0.0,False,1,Moderada
+POA_3146,0.0,False,1,Moderada
+POA_3147,0.0,False,1,Moderada
+POA_3148,0.0,False,1,Moderada
+POA_3155,0.0,False,1,Moderada
+POA_3161,0.0,False,1,Moderada

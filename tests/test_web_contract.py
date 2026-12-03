@@ -80,14 +80,18 @@ class TestWebGeoJSONContract(unittest.TestCase):
         self.assertEqual(len(features), 3166)
 
         viaveis = sum(1 for f in features if f["properties"]["viavel_ml"])
-        inviaveis_relevo = sum(1 for f in features if f["properties"]["inviavel_relevo"])
+        inviaveis_relevo = sum(
+            1 for f in features if f["properties"]["inviavel_relevo"]
+        )
         self.assertEqual(viaveis, 2249)
         self.assertEqual(inviaveis_relevo, 41)
 
     def test_propriedades_obrigatorias_e_tamanho_leve(self) -> None:
         first_props = set(self.payload["features"][0]["properties"].keys())
         missing = REQUIRED_WEB_PROPERTIES - first_props
-        self.assertEqual(missing, set(), f"Propriedades ausentes no GeoJSON Web: {missing}")
+        self.assertEqual(
+            missing, set(), f"Propriedades ausentes no GeoJSON Web: {missing}"
+        )
 
         # Mantém GeoJSON abaixo de 10 MB para carregamento ágil no navegador
         size_mb = WEB_GEOJSON.stat().st_size / (1024 * 1024)
@@ -102,7 +106,9 @@ class TestWebGeoJSONContract(unittest.TestCase):
 
     def test_contrato_grupo_c_quando_mapa_ml_existir(self) -> None:
         if not FINAL_ML_GEOJSON.exists():
-            self.skipTest("mapa_prioridade_poa.geojson ainda será gerado pela Dupla 2 (ML).")
+            self.skipTest(
+                "mapa_prioridade_poa.geojson ainda será gerado pela Dupla 2 (ML)."
+            )
 
         ml_payload = json.loads(
             FINAL_ML_GEOJSON.read_text(encoding="utf-8"),

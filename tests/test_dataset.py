@@ -71,7 +71,9 @@ class TestDatasetGoldPOA(unittest.TestCase):
     def test_colunas_obrigatorias_sem_nulos(self) -> None:
         for col in REQUIRED_NON_NULL:
             self.assertIn(col, self.gdf.columns, f"Coluna ausente: {col}")
-            self.assertEqual(int(self.gdf[col].isna().sum()), 0, f"Nulos inesperados em {col}")
+            self.assertEqual(
+                int(self.gdf[col].isna().sum()), 0, f"Nulos inesperados em {col}"
+            )
 
     def test_conservacao_de_totais(self) -> None:
         # 100% dos acidentes e gravidade preservados
@@ -97,7 +99,9 @@ class TestDatasetGoldPOA(unittest.TestCase):
         vuln = self.gdf["indice_vulnerabilidade_social"].dropna()
         self.assertTrue((vuln.between(0.0, 1.0)).all())
         # Regra do filtro rígido viavel_ml
-        expected_viavel = (self.gdf["extensao_viaria_metros"] > 0) & (~self.gdf["inviavel_relevo"])
+        expected_viavel = (self.gdf["extensao_viaria_metros"] > 0) & (
+            ~self.gdf["inviavel_relevo"]
+        )
         self.assertTrue((self.gdf["viavel_ml"] == expected_viavel).all())
         # Coordenadas WGS84 dentro de Porto Alegre
         self.assertTrue(self.gdf["centroide_lat"].between(-30.30, -29.90).all())
