@@ -22,6 +22,8 @@ também precisam de conexão com a internet.
 ## O que já funciona
 
 - Mapa navegável com os hexágonos e seleção de zona para ver indicadores.
+- Ao passar o mouse, o hexágono sob o cursor e até seis vizinhos se elevam
+  com uma sombra suave.
 - Navegação limitada à área de Porto Alegre, com zoom mínimo para manter a
   cidade em tamanho legível.
 - Coloração por métricas disponíveis no GeoJSON; o seletor só mostra as

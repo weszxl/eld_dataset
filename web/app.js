@@ -73,6 +73,10 @@ let currentLayer;
 let selectedFeatureId;
 let layerByFeatureId = new Map();
 let activeMetric;
+let raisedFeatureIds = new Set();
+let hoverClearTimeout;
+let activeHoverTooltip;
+let lastHoverPointer;
 
 function isNumber(value) {
   return typeof value === "number" && Number.isFinite(value);
@@ -85,6 +89,103 @@ function numberOrZero(value) {
 function displayNumber(value, digits = 1) {
   if (!isNumber(value)) return "Sem dado";
   return new Intl.NumberFormat("pt-BR", { maximumFractionDigits: digits }).format(value);
+}
+
+function getNeighborFeatures(feature) {
+  const { centroide_lat: latitude, centroide_lon: longitude } = feature.properties;
+  if (!isNumber(latitude) || !isNumber(longitude)) return [];
+
+  return allFeatures
+    .filter((candidate) => {
+      const { id_zona: id, centroide_lat: candidateLatitude, centroide_lon: candidateLongitude } =
+        candidate.properties;
+      if (id === feature.properties.id_zona || !layerByFeatureId.has(id)) return false;
+      if (!isNumber(candidateLatitude) || !isNumber(candidateLongitude)) return false;
+
+      const meanLatitude = ((latitude + candidateLatitude) / 2) * (Math.PI / 180);
+      const northSouthMeters = (candidateLatitude - latitude) * 111_320;
+      const eastWestMeters =
+        (candidateLongitude - longitude) * 111_320 * Math.cos(meanLatitude);
+      return Math.hypot(northSouthMeters, eastWestMeters) <= 520;
+    })
+    .map((candidate) => {
+      const candidateLatitude = candidate.properties.centroide_lat;
+      const candidateLongitude = candidate.properties.centroide_lon;
+      const meanLatitude = ((latitude + candidateLatitude) / 2) * (Math.PI / 180);
+      const northSouthMeters = (candidateLatitude - latitude) * 111_320;
+      const eastWestMeters =
+        (candidateLongitude - longitude) * 111_320 * Math.cos(meanLatitude);
+      return { feature: candidate, distance: Math.hypot(northSouthMeters, eastWestMeters) };
+    })
+    .sort((left, right) => left.distance - right.distance)
+    .slice(0, 6)
+    .map(({ feature: neighbor }) => neighbor);
+}
+
+function clearRaisedFeatures() {
+  raisedFeatureIds.forEach((id) => {
+    const element = layerByFeatureId.get(id)?.getElement();
+    element?.classList.remove("hex-raised-center", "hex-raised-neighbor");
+  });
+  raisedFeatureIds.clear();
+  if (activeHoverTooltip) {
+    map.removeLayer(activeHoverTooltip);
+    activeHoverTooltip = undefined;
+  }
+}
+
+function raiseHoveredFeatures(feature) {
+  window.clearTimeout(hoverClearTimeout);
+  clearRaisedFeatures();
+
+  const neighbors = getNeighborFeatures(feature);
+  neighbors.forEach((neighbor) => {
+    const id = neighbor.properties.id_zona;
+    const element = layerByFeatureId.get(id)?.getElement();
+    if (!element) return;
+    element.classList.add("hex-raised-neighbor");
+    raisedFeatureIds.add(id);
+  });
+
+  const centerId = feature.properties.id_zona;
+  const centerElement = layerByFeatureId.get(centerId)?.getElement();
+  if (centerElement) {
+    centerElement.classList.add("hex-raised-center");
+    raisedFeatureIds.add(centerId);
+    layerByFeatureId.get(centerId)?.bringToFront();
+
+    const { centroide_lat: latitude, centroide_lon: longitude } = feature.properties;
+    if (isNumber(latitude) && isNumber(longitude)) {
+      activeHoverTooltip = L.tooltip({
+        direction: "top",
+        offset: L.point(0, -12),
+        opacity: 0.95,
+      })
+        .setContent(
+          `${centerId} · ${feature.properties.bairro_referencia} | ${activeMetric.label}: ${displayNumber(feature.properties[activeMetric.key])}`,
+        )
+        .setLatLng([latitude, longitude])
+        .addTo(map);
+    }
+  }
+}
+
+function scheduleClearRaisedFeatures() {
+  window.clearTimeout(hoverClearTimeout);
+  hoverClearTimeout = window.setTimeout(clearRaisedFeatures, 80);
+}
+
+function handleFeatureMouseOver(feature, event) {
+  window.clearTimeout(hoverClearTimeout);
+  const { clientX, clientY } = event.originalEvent || {};
+  if (Number.isFinite(clientX) && Number.isFinite(clientY)) {
+    const pointer = `${clientX}:${clientY}`;
+    if (pointer === lastHoverPointer) return;
+    lastHoverPointer = pointer;
+  } else if (raisedFeatureIds.has(feature.properties.id_zona)) {
+    return;
+  }
+  raiseHoveredFeatures(feature);
 }
 
 function appendDetailRow(container, label, value) {
@@ -294,6 +395,9 @@ function updateMap(fitToBounds = false) {
   updateKpis(features);
   updateRanking(features);
 
+  window.clearTimeout(hoverClearTimeout);
+  clearRaisedFeatures();
+  lastHoverPointer = undefined;
   if (currentLayer) map.removeLayer(currentLayer);
   layerByFeatureId = new Map();
 
@@ -320,10 +424,9 @@ function updateMap(fitToBounds = false) {
       },
       onEachFeature: (feature, layer) => {
         const properties = feature.properties;
-        const tooltip = document.createElement("span");
-        tooltip.textContent = `${properties.id_zona} · ${properties.bairro_referencia} | ${activeMetric.label}: ${displayNumber(properties[activeMetric.key])}`;
-        layer.bindTooltip(tooltip, { sticky: true });
         layer.on("click", () => setSelectedFeature(feature));
+        layer.on("mouseover", (event) => handleFeatureMouseOver(feature, event));
+        layer.on("mouseout", scheduleClearRaisedFeatures);
         if (properties.id_zona) layerByFeatureId.set(properties.id_zona, layer);
       },
     },
@@ -440,7 +543,7 @@ async function startApp() {
     const navigationBounds = cityBounds.pad(0.08);
 
     map = L.map("map", {
-      preferCanvas: true,
+      preferCanvas: false,
       zoomControl: true,
       maxBounds: navigationBounds,
       maxBoundsViscosity: 1,

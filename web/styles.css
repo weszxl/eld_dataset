@@ -508,6 +508,32 @@ h1 {
   font-size: 10px;
 }
 
+.leaflet-overlay-pane path {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 180ms ease,
+    filter 180ms ease;
+}
+
+.leaflet-overlay-pane path.hex-raised-neighbor {
+  z-index: 1;
+  filter: drop-shadow(0 3px 2px rgb(26 51 39 / 35%));
+  transform: translateY(-4px) scale(1.015);
+}
+
+.leaflet-overlay-pane path.hex-raised-center {
+  z-index: 2;
+  filter: drop-shadow(0 6px 4px rgb(18 43 31 / 42%));
+  transform: translateY(-8px) scale(1.055);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaflet-overlay-pane path {
+    transition-duration: 0.01ms;
+  }
+}
+
 @media (max-width: 900px) {
   .app-shell {
     grid-template-columns: 330px minmax(0, 1fr);
