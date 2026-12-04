@@ -103,7 +103,16 @@ async function loadMapGeoJSON() {
 }
 
 function initializeMap(features) {
-  const map = L.map("regionMap", { zoomControl: true });
+  const cityBounds = L.geoJSON({
+    type: "FeatureCollection",
+    features,
+  }).getBounds();
+  const navigationBounds = cityBounds.pad(0.08);
+  const map = L.map("regionMap", {
+    zoomControl: true,
+    maxBounds: navigationBounds,
+    maxBoundsViscosity: 1,
+  });
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: "&copy; OpenStreetMap contributors",
@@ -121,8 +130,14 @@ function initializeMap(features) {
   ).addTo(map);
   const bounds = zoneLayer.getBounds();
   if (bounds.isValid()) {
-    map.fitBounds(bounds, { padding: [24, 24] });
-    map.setMaxBounds(bounds.pad(0.1));
+    const padding = L.point(28, 28);
+    map.fitBounds(bounds, { padding });
+    map.setMinZoom(map.getBoundsZoom(bounds, false, padding));
+    map.on("resize", () => {
+      const minimumZoom = map.getBoundsZoom(bounds, false, padding);
+      map.setMinZoom(minimumZoom);
+      if (map.getZoom() < minimumZoom) map.setZoom(minimumZoom);
+    });
   }
 }
 
