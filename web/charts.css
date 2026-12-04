@@ -14,13 +14,12 @@
 
 .dashboard-header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .dashboard-header .page-nav {
-  margin-top: 0;
+  margin-top: 16px;
 }
 
 .dashboard-intro {
@@ -512,10 +511,6 @@
 
   .dashboard-header {
     align-items: flex-start;
-  }
-
-  .dashboard-header .page-nav {
-    margin-top: 0;
   }
 
   .dashboard-header .page-nav-link {
