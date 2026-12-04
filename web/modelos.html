@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Acompanhe experimentos de clusterização, perfis dos grupos e explicações dos modelos para Porto Alegre."
+    />
+    <title>Modelos e clusters | Ciclovias POA</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./charts.css" />
+    <link rel="stylesheet" href="./modelos.css" />
+    <script src="./modelos.js" defer></script>
+  </head>
+  <body class="charts-page models-page">
+    <main class="dashboard-shell">
+      <header class="dashboard-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">+</div>
+          <div>
+            <p class="eyebrow">Porto Alegre · Mobilidade</p>
+            <h1>Ciclovias POA</h1>
+          </div>
+        </div>
+        <nav class="page-nav" aria-label="Navegação principal">
+          <a class="page-nav-link" href="./index.html">Mapa</a>
+          <a class="page-nav-link" href="./graficos.html">Gráficos</a>
+          <a class="page-nav-link" href="./regioes.html">Regiões</a>
+          <a class="page-nav-link is-active" href="./modelos.html" aria-current="page">Modelos</a>
+        </nav>
+      </header>
+
+      <section class="dashboard-intro models-intro">
+        <div>
+          <p class="eyebrow">Experimentos de machine learning</p>
+          <h2>Como os perfis são encontrados e explicados</h2>
+          <p>
+            Compare as execuções de clusterização, acompanhe as etapas do projeto e explore
+            quais indicadores descrevem cada grupo.
+          </p>
+        </div>
+        <div id="modelsDataStatus" class="data-status" aria-live="polite">
+          <span class="status-dot"></span>
+          <span>Carregando experimentos…</span>
+        </div>
+      </section>
+
+      <div id="modelsDemoNotice" class="demo-notice" role="note" hidden>
+        <strong>Dados demonstrativos</strong>
+        <span>
+          Runs, métricas e perfis desta página são fictícios e ilustram a interface; não são
+          resultados calculados para Porto Alegre.
+        </span>
+      </div>
+
+      <section class="models-overview" aria-label="Resumo dos experimentos">
+        <article class="overview-item">
+          <span id="modelsExperimentCount" class="overview-value">—</span>
+          <span class="overview-label">Experimentos com dados</span>
+        </article>
+        <article class="overview-item">
+          <span id="modelsRunCount" class="overview-value">—</span>
+          <span class="overview-label">Execuções registradas</span>
+        </article>
+        <article class="overview-item">
+          <span id="modelsAlgorithmCount" class="overview-value">—</span>
+          <span class="overview-label">Algoritmos comparados</span>
+        </article>
+        <article class="overview-item overview-updated">
+          <span class="overview-label">Resumo gerado em</span>
+          <time id="modelsGeneratedAt">—</time>
+        </article>
+      </section>
+
+      <section class="models-section" aria-labelledby="modelFamiliesTitle">
+        <div class="models-section-heading">
+          <div>
+            <p class="eyebrow">Métodos avaliados</p>
+            <h2 id="modelFamiliesTitle">Candidatos à clusterização</h2>
+          </div>
+          <p>Os resultados ainda dependem da avaliação experimental e da leitura urbana dos grupos.</p>
+        </div>
+        <div class="algorithm-grid">
+          <article class="algorithm-item">
+            <span class="algorithm-index">01</span>
+            <h3>K-Means</h3>
+            <p>Forma <em>k</em> grupos em torno de centróides; comparar valores de <em>k</em> e escalonadores.</p>
+            <span class="algorithm-tag">Particionamento</span>
+          </article>
+          <article class="algorithm-item">
+            <span class="algorithm-index">02</span>
+            <h3>GMM</h3>
+            <p>Modela grupos probabilísticos e permite observar a incerteza de pertencimento.</p>
+            <span class="algorithm-tag">Probabilístico</span>
+          </article>
+          <article class="algorithm-item">
+            <span class="algorithm-index">03</span>
+            <h3>HDBSCAN</h3>
+            <p>Procura grupos de densidade variável e pode identificar zonas sem atribuição estável.</p>
+            <span class="algorithm-tag">Densidade</span>
+          </article>
+          <article class="algorithm-item algorithm-explainer">
+            <span class="algorithm-index">04</span>
+            <h3>Random Forest</h3>
+            <p>Modelo supervisionado planejado para explicar os rótulos encontrados; não cria os clusters.</p>
+            <span class="algorithm-tag">Explicação posterior</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="models-section evolution-section" aria-labelledby="evolutionTitle">
+        <div class="models-section-heading">
+          <div>
+            <p class="eyebrow">Do dado ao modelo</p>
+            <h2 id="evolutionTitle">Evolução do trabalho</h2>
+          </div>
+          <p>Etapas do projeto e histórico cronológico das execuções registradas.</p>
+        </div>
+        <ol class="project-stages">
+          <li class="stage-complete">
+            <span class="stage-marker" aria-hidden="true"></span>
+            <div><strong>Dataset Gold</strong><small>Base consolidada e zonas elegíveis definidas.</small></div>
+            <span class="stage-state">Disponível</span>
+          </li>
+          <li class="stage-current">
+            <span class="stage-marker" aria-hidden="true"></span>
+            <div><strong>Clusterização dos pilares</strong><small>Comparação de algoritmos, escalonamento e número de grupos.</small></div>
+            <span class="stage-state">Em avaliação</span>
+          </li>
+          <li>
+            <span class="stage-marker" aria-hidden="true"></span>
+            <div><strong>Explicação dos grupos</strong><small>Random Forest e importâncias por grupo, após validar os rótulos.</small></div>
+            <span class="stage-state">Planejada</span>
+          </li>
+          <li>
+            <span class="stage-marker" aria-hidden="true"></span>
+            <div><strong>Publicação do resumo</strong><small>Exportação controlada de métricas e perfis para a interface web.</small></div>
+            <span class="stage-state">Planejada</span>
+          </li>
+        </ol>
+
+        <div class="runs-heading">
+          <h3>Histórico de execuções</h3>
+          <span>Ordenado pela data de início</span>
+        </div>
+        <div class="runs-table-wrap">
+          <table class="runs-table">
+            <caption class="visually-hidden">Comparação de execuções dos experimentos</caption>
+            <thead>
+              <tr>
+                <th scope="col">Experimento / execução</th>
+                <th scope="col">Algoritmo e parâmetros</th>
+                <th scope="col">Silhouette</th>
+                <th scope="col">Davies–Bouldin</th>
+                <th scope="col">Calinski–Harabasz</th>
+                <th scope="col">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="modelsRunsTable">
+              <tr><td colspan="6">Carregando execuções…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="models-section cluster-section" aria-labelledby="clustersTitle">
+        <div class="models-section-heading cluster-heading">
+          <div>
+            <p class="eyebrow">Leitura dos agrupamentos</p>
+            <h2 id="clustersTitle">Perfis dos clusters</h2>
+          </div>
+          <label class="run-picker" for="clusterRunSelect">
+            <span>Execução com perfis</span>
+            <select id="clusterRunSelect" class="select-control" disabled>
+              <option value="">Nenhum perfil disponível</option>
+            </select>
+          </label>
+        </div>
+        <p class="section-description">
+          Os valores mostram médias normalizadas por pilar, quando disponíveis. Os nomes são rótulos
+          interpretativos e precisam ser validados com os dados e o contexto urbano.
+        </p>
+        <div id="clusterProfiles" class="cluster-grid" aria-live="polite">
+          <p class="empty-state">Aguardando perfis de cluster.</p>
+        </div>
+      </section>
+
+      <section class="models-section explanation-section" aria-labelledby="explanationTitle">
+        <div class="models-section-heading">
+          <div>
+            <p class="eyebrow">Interpretação supervisionada</p>
+            <h2 id="explanationTitle">O que o Random Forest explica</h2>
+          </div>
+          <span class="planned-badge">Etapa planejada</span>
+        </div>
+        <div class="explanation-copy">
+          <p>
+            Primeiro, a clusterização encontra os grupos. Depois, um classificador pode aprender a
+            predizer <code>cluster_id</code> a partir dos indicadores. A importância de atributos
+            ajuda a descrever essa separação; ela não prova causa nem substitui a validação do perfil.
+          </p>
+          <div id="rfProfiles" class="rf-grid" aria-live="polite">
+            <p class="empty-state">Importâncias por cluster serão exibidas quando houver artefato de explicabilidade.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="real-data-section" aria-labelledby="realDataTitle">
+        <div class="real-data-heading">
+          <p class="eyebrow">Da demonstração para dados reais</p>
+          <h2 id="realDataTitle">Como conectar ao MLflow</h2>
+          <p>
+            O navegador lê apenas um resumo JSON público. O exportador consulta o tracking store e
+            copia somente execuções, métricas aprovadas e o artefato de perfis definido para a web.
+          </p>
+        </div>
+        <ol class="real-data-steps">
+          <li><span>1</span><div><strong>Registre runs no MLflow</strong><small>Use os experimentos de clusterização e explicabilidade descritos na estratégia.</small></div></li>
+          <li><span>2</span><div><strong>Registre perfis publicáveis</strong><small>Quando disponível, cada run pode incluir um artefato <code>web_summary.json</code> com perfis normalizados e importâncias aprovadas.</small></div></li>
+          <li><span>3</span><div><strong>Gere o resumo da página</strong><small>Execute o exportador localmente; ele substitui a fixture pelo mesmo contrato com origem MLflow.</small></div></li>
+        </ol>
+        <pre class="export-command"><code>python -m pip install mlflow
+python -m src.ml.export_mlflow_summary --tracking-uri sqlite:///mlflow.db</code></pre>
+        <p class="data-safety-note">
+          Não publique o banco, credenciais, caminhos locais ou artefatos brutos. O JSON é servido como
+          conteúdo público; revise-o antes de publicar.
+        </p>
+      </section>
+
+      <div id="modelsLoadError" class="models-error" role="alert" hidden>
+        <strong>Não foi possível carregar o resumo dos modelos.</strong>
+        <span id="modelsLoadErrorMessage"></span>
+      </div>
+
+      <footer class="dashboard-footer">
+        <span>Fonte dos dados indicada no status do painel.</span>
+        <a href="../docs/estrategia_ml_mlflow.md">Estratégia de ML e MLflow</a>
+      </footer>
+    </main>
+  </body>
+</html>

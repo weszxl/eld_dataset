@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import unittest
 from pathlib import Path
 
@@ -11,6 +12,7 @@ GOLD = ROOT / "data" / "4_gold"
 WEB_GEOJSON = GOLD / "tabela_mestra_zonas_poa.geojson"
 FINAL_ML_GEOJSON = GOLD / "mapa_prioridade_poa.geojson"
 WEB_ROADS_GEOJSON = ROOT / "web" / "public" / "data" / "ruas_por_hexagono_poa.geojson"
+MODELS_JSON = ROOT / "web" / "public" / "data" / "modelos.json"
 
 REQUIRED_WEB_PROPERTIES = {
     "id_zona",
@@ -153,6 +155,38 @@ class TestWebRoadsGeoJSONContract(unittest.TestCase):
                 for longitude, latitude in line:
                     self.assertTrue(-30.30 <= latitude <= -29.90)
                     self.assertTrue(-51.35 <= longitude <= -51.00)
+
+
+class TestModelsPageContract(unittest.TestCase):
+    def test_demo_json_uses_supported_schema_and_finite_values(self) -> None:
+        payload = json.loads(MODELS_JSON.read_text(encoding="utf-8"), parse_constant=_reject_non_standard_json)
+
+        self.assertEqual(payload["schema_version"], 1)
+        self.assertEqual(payload["source"], "demo")
+        self.assertEqual(
+            {experiment["name"] for experiment in payload["experiments"]},
+            {
+                "01_clusterizacao_pilares",
+                "02_assertividade_externa_risco",
+                "03_rf_explicativo_clusters",
+            },
+        )
+        for experiment in payload["experiments"]:
+            for run in experiment["runs"]:
+                for metric in run["metrics"].values():
+                    self.assertTrue(math.isfinite(metric))
+                for cluster in run["clusters"]:
+                    for value in cluster["profile"].values():
+                        self.assertTrue(math.isfinite(value))
+
+    def test_every_page_links_to_models_and_marks_one_current_page(self) -> None:
+        pages = ("index.html", "graficos.html", "regioes.html", "modelos.html")
+        for page in pages:
+            html = (ROOT / "web" / page).read_text(encoding="utf-8")
+            self.assertIn('href="./modelos.html"', html)
+            self.assertEqual(html.count('aria-current="page"'), 1, page)
+        models_html = (ROOT / "web" / "modelos.html").read_text(encoding="utf-8")
+        self.assertIn('href="./modelos.html" aria-current="page"', models_html)
 
 
 if __name__ == "__main__":

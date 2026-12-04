@@ -1,0 +1,154 @@
+"""Export approved MLflow run metadata for the static models dashboard."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+SCHEMA_VERSION = 1
+EXPERIMENT_NAMES = (
+    "01_clusterizacao_pilares",
+    "02_assertividade_externa_risco",
+    "03_rf_explicativo_clusters",
+)
+PUBLIC_SUMMARY_ARTIFACT = "web_summary.json"
+
+
+def _iso_timestamp(timestamp_ms: int | None) -> str | None:
+    if timestamp_ms is None:
+        return None
+    return datetime.fromtimestamp(timestamp_ms / 1000, tz=UTC).isoformat()
+
+
+def _finite_number(value: Any) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    number = float(value)
+    return number if math.isfinite(number) else None
+
+
+def _read_public_summary(client: Any, run_id: str) -> list[dict[str, Any]]:
+    artifacts = client.list_artifacts(run_id)
+    if not any(item.path == PUBLIC_SUMMARY_ARTIFACT for item in artifacts):
+        return []
+
+    artifact_path = Path(client.download_artifacts(run_id, PUBLIC_SUMMARY_ARTIFACT))
+    payload = json.loads(artifact_path.read_text(encoding="utf-8"))
+    clusters = payload.get("clusters", [])
+    if not isinstance(clusters, list):
+        return []
+
+    public_clusters = []
+    for cluster in clusters:
+        if not isinstance(cluster, dict):
+            continue
+        profile = cluster.get("profile", {})
+        feature_importance = cluster.get("feature_importance", [])
+        if not isinstance(profile, dict) or not isinstance(feature_importance, list):
+            continue
+
+        safe_profile = {
+            str(name): number
+            for name, value in profile.items()
+            if (number := _finite_number(value)) is not None
+        }
+        safe_importance = []
+        for item in feature_importance:
+            if not isinstance(item, dict) or not isinstance(item.get("feature"), str):
+                continue
+            importance = _finite_number(item.get("importance"))
+            if importance is not None:
+                safe_importance.append({"feature": item["feature"], "importance": importance})
+
+        count = cluster.get("count")
+        if isinstance(count, bool) or not isinstance(count, int) or count < 0:
+            count = None
+        cluster_id = cluster.get("cluster_id")
+        if not isinstance(cluster_id, (str, int)) or isinstance(cluster_id, bool):
+            continue
+
+        public_cluster: dict[str, Any] = {
+            "cluster_id": str(cluster_id),
+            "name": cluster.get("name") if isinstance(cluster.get("name"), str) else None,
+            "count": count,
+            "profile": safe_profile,
+        }
+        if safe_importance:
+            public_cluster["feature_importance"] = safe_importance
+        public_clusters.append(public_cluster)
+    return public_clusters
+
+
+def build_summary(client: Any) -> dict[str, Any]:
+    """Build a browser-safe summary from the configured MLflow experiments."""
+    experiments = []
+    for name in EXPERIMENT_NAMES:
+        experiment = client.get_experiment_by_name(name)
+        if experiment is None:
+            continue
+
+        runs = []
+        for run in client.search_runs([experiment.experiment_id]):
+            metrics = {
+                key: number
+                for key, value in run.data.metrics.items()
+                if (number := _finite_number(value)) is not None
+            }
+            run_id = str(run.info.run_id)
+            runs.append(
+                {
+                    "run_id": run_id,
+                    "name": run.info.run_name or run_id,
+                    "status": run.info.status,
+                    "start_time": _iso_timestamp(run.info.start_time),
+                    "end_time": _iso_timestamp(run.info.end_time),
+                    "params": {str(key): str(value) for key, value in run.data.params.items()},
+                    "metrics": metrics,
+                    "clusters": _read_public_summary(client, run_id),
+                }
+            )
+
+        runs.sort(key=lambda item: item["start_time"] or "")
+        experiments.append({"name": name, "runs": runs})
+
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "source": "mlflow",
+        "generated_at": datetime.now(UTC).isoformat(),
+        "experiments": experiments,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--tracking-uri",
+        default=None,
+        help="MLflow tracking URI (defaults to the MLflow environment configuration).",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=Path("web/public/data/modelos.json"),
+        help="Destination JSON file (default: web/public/data/modelos.json).",
+    )
+    args = parser.parse_args()
+
+    try:
+        from mlflow.tracking import MlflowClient
+    except ImportError as error:
+        parser.error("MLflow is optional; install it with `python -m pip install mlflow` to export real runs.")
+        raise error
+
+    client = MlflowClient(tracking_uri=args.tracking_uri)
+    payload = build_summary(client)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
