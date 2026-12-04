@@ -49,12 +49,18 @@ def _extract_polygonal(geom):
         return geom if geom.area > 0 else None
     if isinstance(geom, GeometryCollection):
         polys = [
-            g for g in geom.geoms if isinstance(g, (Polygon, MultiPolygon)) and g.area > 0
+            g
+            for g in geom.geoms
+            if isinstance(g, (Polygon, MultiPolygon)) and g.area > 0
         ]
         if not polys:
             return None
         merged = unary_union(polys)
-        return merged if isinstance(merged, (Polygon, MultiPolygon)) and merged.area > 0 else None
+        return (
+            merged
+            if isinstance(merged, (Polygon, MultiPolygon)) and merged.area > 0
+            else None
+        )
     return None
 
 
@@ -73,7 +79,9 @@ def load_terrestrial_sectors() -> tuple[gpd.GeoDataFrame, str]:
             f"Nenhuma base de setores encontrada em {RAW_SETORES} ou {CLEAN_SETORES}."
         )
 
-    setores = setores[["CD_SETOR", "NM_BAIRRO", "CD_SIT", "geometry"]].to_crs(CRS_METRIC)
+    setores = setores[["CD_SETOR", "NM_BAIRRO", "CD_SIT", "geometry"]].to_crs(
+        CRS_METRIC
+    )
     setores["geometry"] = setores["geometry"].apply(_extract_polygonal)
     setores = setores.dropna(subset=["geometry"]).reset_index(drop=True)
     return setores, source_label
@@ -130,7 +138,9 @@ def build_terrestrial_hex_grid(
     )
     candidates = candidates.reset_index(drop=True)
 
-    clipped_geoms = candidates.geometry.intersection(land_geom).apply(_extract_polygonal)
+    clipped_geoms = candidates.geometry.intersection(land_geom).apply(
+        _extract_polygonal
+    )
     grid = gpd.GeoDataFrame({"geometry": clipped_geoms}, crs=CRS_METRIC)
     grid = grid.dropna(subset=["geometry"]).reset_index(drop=True)
 
@@ -141,7 +151,9 @@ def build_terrestrial_hex_grid(
     grid = grid.loc[areas_m2 >= min_area_m2].copy().reset_index(drop=True)
 
     grid["area_km2"] = (grid.geometry.area / 1e6).round(6)
-    grid["area_hex_pct"] = (grid.geometry.area / full_hex_area_m2).clip(upper=1.0).round(4)
+    grid["area_hex_pct"] = (
+        (grid.geometry.area / full_hex_area_m2).clip(upper=1.0).round(4)
+    )
 
     # 4. Ordenação geográfica determinística (Norte -> Sul em faixas, Oeste -> Leste) e id_zona
     centroids = grid.geometry.centroid
@@ -153,7 +165,9 @@ def build_terrestrial_hex_grid(
     grid.insert(0, "id_zona", [f"POA_{i + 1:04d}" for i in range(len(grid))])
 
     # 5. Atribuição de bairro_referencia (bairro com maior área de sobreposição no hexágono)
-    bairros = setores[["NM_BAIRRO", "geometry"]].dissolve(by="NM_BAIRRO", as_index=False)
+    bairros = setores[["NM_BAIRRO", "geometry"]].dissolve(
+        by="NM_BAIRRO", as_index=False
+    )
     inter_b = gpd.overlay(
         grid[["id_zona", "geometry"]],
         bairros[["NM_BAIRRO", "geometry"]],
@@ -179,7 +193,14 @@ def build_terrestrial_hex_grid(
 
     # Ordena colunas conforme Grupo A do schema
     grid = grid[
-        ["id_zona", "bairro_referencia", "area_km2", "area_hex_pct", "is_rural", "geometry"]
+        [
+            "id_zona",
+            "bairro_referencia",
+            "area_km2",
+            "area_hex_pct",
+            "is_rural",
+            "geometry",
+        ]
     ]
 
     print(f"Fonte terrestre: {source_label}")
