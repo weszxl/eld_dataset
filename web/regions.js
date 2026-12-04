@@ -3,6 +3,18 @@ const DATA_SOURCES = [
   "./public/data/mapa_prioridade_poa.geojson",
 ];
 
+const BASE_MAPS = {
+  satellite: {
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    attribution:
+      "Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community",
+  },
+  streets: {
+    url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: "&copy; OpenStreetMap contributors",
+  },
+};
+
 const PALETTE = [
   "#16765a", "#d18b2d", "#527ca2", "#bd5b50", "#8d6aab", "#298d91",
 ];
@@ -22,6 +34,7 @@ const elements = {
   summaryCaption: document.getElementById("regionSummaryCaption"),
   legend: document.getElementById("regionLegend"),
   method: document.getElementById("regionMethod"),
+  baseMapToggle: document.getElementById("regionBaseMapToggle"),
   error: document.getElementById("regionLoadError"),
   errorMessage: document.getElementById("regionLoadErrorMessage"),
 };
@@ -113,10 +126,26 @@ function initializeMap(features) {
     maxBounds: navigationBounds,
     maxBoundsViscosity: 1,
   });
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: "&copy; OpenStreetMap contributors",
-  }).addTo(map);
+  const baseMapLayers = Object.fromEntries(
+    Object.entries(BASE_MAPS).map(([name, source]) => [
+      name,
+      L.tileLayer(source.url, { maxZoom: 19, attribution: source.attribution }),
+    ]),
+  );
+  let activeBaseMap = "satellite";
+  baseMapLayers[activeBaseMap].addTo(map);
+  elements.baseMapToggle.addEventListener("click", () => {
+    map.removeLayer(baseMapLayers[activeBaseMap]);
+    activeBaseMap = activeBaseMap === "satellite" ? "streets" : "satellite";
+    baseMapLayers[activeBaseMap].addTo(map);
+    elements.baseMapToggle.textContent =
+      activeBaseMap === "satellite" ? "Ver mapa de ruas" : "Ver satélite";
+    elements.baseMapToggle.setAttribute("aria-pressed", String(activeBaseMap === "satellite"));
+    elements.baseMapToggle.setAttribute(
+      "aria-label",
+      activeBaseMap === "satellite" ? "Alternar para o mapa de ruas" : "Alternar para o mapa de satélite",
+    );
+  });
   const zoneLayer = L.geoJSON(
     { type: "FeatureCollection", features },
     {

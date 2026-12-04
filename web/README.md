@@ -1,8 +1,9 @@
 # Aplicação Web — Ciclovias POA
 
-Mapa interativo dos hexágonos de Porto Alegre. A interface reutiliza o GeoJSON
-gerado pelo pipeline em `data/4_gold` e permite explorar métricas e filtros
-enquanto o arquivo final do modelo de ML ainda não está disponível.
+Mapa interativo das ruas de Porto Alegre, coloridas pela métrica do hexágono
+que cobre cada trecho. A interface reutiliza os GeoJSONs gerados pelo pipeline
+e permite explorar métricas e filtros enquanto o arquivo final do modelo de ML
+ainda não está disponível.
 
 ## Executar localmente
 
@@ -16,14 +17,18 @@ Abra <http://localhost:8000>. Para parar o servidor, volte ao terminal e use
 `Ctrl+C`.
 
 Não abra `index.html` diretamente com `file://`: o navegador bloqueia o
-carregamento do GeoJSON por segurança. O mapa-base e a biblioteca Leaflet
-também precisam de conexão com a internet.
+carregamento do GeoJSON por segurança. As imagens de satélite do mapa-base e a
+biblioteca Leaflet também precisam de conexão com a internet.
 
 ## O que já funciona
 
-- Mapa navegável com os hexágonos e seleção de zona para ver indicadores.
-- Ao passar o mouse, o hexágono sob o cursor e até seis vizinhos se elevam
-  com uma sombra suave.
+- Mapa navegável que colore somente os trechos de rua, sem preencher os
+  hexágonos.
+- Botão no mapa para alternar entre ruas coloridas e hexágonos preenchidos.
+- Botão para alternar o mapa-base entre imagens de satélite e mapa de ruas.
+- Clique em uma rua ou na região do hexágono para consultar seus indicadores.
+- Ao passar o mouse sobre a região de um hexágono, mesmo fora das ruas, os
+  trechos daquele hexágono e de até seis vizinhos se elevam sem mudar de cor.
 - Navegação limitada à área de Porto Alegre, com zoom mínimo para manter a
   cidade em tamanho legível.
 - Coloração por métricas disponíveis no GeoJSON; o seletor só mostra as
@@ -46,16 +51,25 @@ demonstração, que não representam medições nem resultados do modelo.
 
 ## Dados utilizados
 
-O mapa principal tenta carregar os arquivos nesta ordem:
+O mapa principal usa os dados das zonas nesta ordem:
 
 1. `public/data/mapa_prioridade_poa.geojson` — saída final da etapa de ML.
 2. `public/data/tabela_mestra_zonas_poa.geojson` — Dataset Gold, disponível
    antes da conclusão do ML.
 
+Além disso, precisa de `public/data/ruas_por_hexagono_poa.geojson`, com os
+trechos recortados pelos hexágonos e associados à respectiva zona.
+
 Para atualizar o Dataset Gold copiado para o site, execute na raiz:
 
 ```bash
 cp data/4_gold/tabela_mestra_zonas_poa.geojson web/public/data/tabela_mestra_zonas_poa.geojson
+```
+
+Para gerar ou atualizar a camada de ruas recortada pelas zonas, execute na raiz:
+
+```bash
+python -m src.pipeline.export_web_roads
 ```
 
 Quando a etapa de ML gerar o GeoJSON final, copie-o para
@@ -68,7 +82,9 @@ da ML.
 
 - `index.html` — estrutura da página.
 - `styles.css` — aparência e comportamento responsivo.
-- `app.js` — carregamento dos dados, filtros, mapa e detalhes.
+- `app.js` — carregamento dos dados, filtros, mapa de ruas e detalhes.
+- `../src/pipeline/export_web_roads.py` — recorte das ruas pelos hexágonos e
+  exportação do GeoJSON usado pela aplicação.
 - `graficos.html`, `charts.css` e `charts.js` — painel interativo com dados fictícios.
 - `regioes.html`, `regions.css` e `regions.js` — prévia fictícia do ranking e do mapa de regiões.
 - `public/data/` — GeoJSONs consumidos pelo site.

@@ -2,6 +2,18 @@ const DATA_SOURCES = [
   "./public/data/mapa_prioridade_poa.geojson",
   "./public/data/tabela_mestra_zonas_poa.geojson",
 ];
+const ROADS_SOURCE = "./public/data/ruas_por_hexagono_poa.geojson";
+const BASE_MAPS = {
+  satellite: {
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    attribution:
+      "Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community",
+  },
+  streets: {
+    url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: "&copy; OpenStreetMap contributors",
+  },
+};
 
 const METRIC_CATALOG = [
   ["score_prioridade", "Prioridade calculada pelo ML (0–100)", "pontos"],
@@ -54,6 +66,10 @@ const elements = {
   hillFilter: document.getElementById("hillFilter"),
   noRoadFilter: document.getElementById("noRoadFilter"),
   resetFilters: document.getElementById("resetFilters"),
+  mapModeToggle: document.getElementById("mapModeToggle"),
+  baseMapToggle: document.getElementById("baseMapToggle"),
+  metricLabel: document.getElementById("metricLabel"),
+  mapAttribution: document.getElementById("mapAttribution"),
   kpiZones: document.getElementById("kpiZones"),
   kpiViable: document.getElementById("kpiViable"),
   kpiPopulation: document.getElementById("kpiPopulation"),
@@ -69,14 +85,23 @@ const elements = {
 
 let map;
 let allFeatures = [];
+let allRoadFeatures = [];
 let currentLayer;
+let hoverTargetLayer;
+let roadLiftLayer;
 let selectedFeatureId;
-let layerByFeatureId = new Map();
+let zoneLayersById = new Map();
+let visibleFeaturesById = new Map();
+let visibleRoadFeaturesByZoneId = new Map();
 let activeMetric;
+let mapMode = "roads";
+let activeBaseMap = "satellite";
+let currentMinimum = 0;
+let currentMaximum = 1;
 let raisedFeatureIds = new Set();
 let hoverClearTimeout;
 let activeHoverTooltip;
-let lastHoverPointer;
+let activeHoveredZoneId;
 
 function isNumber(value) {
   return typeof value === "number" && Number.isFinite(value);
@@ -99,7 +124,7 @@ function getNeighborFeatures(feature) {
     .filter((candidate) => {
       const { id_zona: id, centroide_lat: candidateLatitude, centroide_lon: candidateLongitude } =
         candidate.properties;
-      if (id === feature.properties.id_zona || !layerByFeatureId.has(id)) return false;
+      if (id === feature.properties.id_zona || !zoneLayersById.has(id)) return false;
       if (!isNumber(candidateLatitude) || !isNumber(candidateLongitude)) return false;
 
       const meanLatitude = ((latitude + candidateLatitude) / 2) * (Math.PI / 180);
@@ -124,10 +149,26 @@ function getNeighborFeatures(feature) {
 
 function clearRaisedFeatures() {
   raisedFeatureIds.forEach((id) => {
-    const element = layerByFeatureId.get(id)?.getElement();
-    element?.classList.remove("hex-raised-center", "hex-raised-neighbor");
+    const layers = zoneLayersById.get(id) || [];
+    layers.forEach((layer) => {
+      layer.getElement()?.classList.remove("hexagon-raised", "hexagon-neighbor-raised");
+      if (id === selectedFeatureId) {
+        layer.setStyle(getSelectedZoneStyle(layer.feature.properties));
+      }
+    });
   });
   raisedFeatureIds.clear();
+  activeHoveredZoneId = undefined;
+  if (roadLiftLayer) {
+    const layerToRemove = roadLiftLayer;
+    layerToRemove.eachLayer((layer) => {
+      layer.getElement()?.classList.remove("road-raised", "road-neighbor-raised");
+    });
+    window.setTimeout(() => {
+      if (map.hasLayer(layerToRemove)) map.removeLayer(layerToRemove);
+    }, 220);
+    roadLiftLayer = undefined;
+  }
   if (activeHoverTooltip) {
     map.removeLayer(activeHoverTooltip);
     activeHoverTooltip = undefined;
@@ -139,34 +180,68 @@ function raiseHoveredFeatures(feature) {
   clearRaisedFeatures();
 
   const neighbors = getNeighborFeatures(feature);
+  const centerId = feature.properties.id_zona;
+  activeHoveredZoneId = centerId;
   neighbors.forEach((neighbor) => {
     const id = neighbor.properties.id_zona;
-    const element = layerByFeatureId.get(id)?.getElement();
-    if (!element) return;
-    element.classList.add("hex-raised-neighbor");
+    const layers = zoneLayersById.get(id) || [];
+    layers.forEach((layer) => {
+      if (mapMode === "hexagons") {
+        layer.getElement()?.classList.add("hexagon-neighbor-raised");
+        layer.bringToFront();
+      }
+    });
+    if (!layers.length) return;
     raisedFeatureIds.add(id);
   });
 
-  const centerId = feature.properties.id_zona;
-  const centerElement = layerByFeatureId.get(centerId)?.getElement();
-  if (centerElement) {
-    centerElement.classList.add("hex-raised-center");
-    raisedFeatureIds.add(centerId);
-    layerByFeatureId.get(centerId)?.bringToFront();
+  const centerLayers = zoneLayersById.get(centerId) || [];
+  if (centerLayers.length) {
+    centerLayers.forEach((layer) => {
+      if (mapMode === "hexagons") {
+        layer.getElement()?.classList.add("hexagon-raised");
+        layer.bringToFront();
+      }
+    });
+  }
+  raisedFeatureIds.add(centerId);
 
-    const { centroide_lat: latitude, centroide_lon: longitude } = feature.properties;
-    if (isNumber(latitude) && isNumber(longitude)) {
-      activeHoverTooltip = L.tooltip({
-        direction: "top",
-        offset: L.point(0, -12),
-        opacity: 0.95,
-      })
-        .setContent(
-          `${centerId} · ${feature.properties.bairro_referencia} | ${activeMetric.label}: ${displayNumber(feature.properties[activeMetric.key])}`,
-        )
-        .setLatLng([latitude, longitude])
-        .addTo(map);
+  if (mapMode === "roads") {
+    const raisedIds = new Set([centerId, ...neighbors.map(({ properties }) => properties.id_zona)]);
+    const raisedRoads = [...raisedIds].flatMap((id) => visibleRoadFeaturesByZoneId.get(id) || []);
+    if (raisedRoads.length) {
+      roadLiftLayer = L.geoJSON(
+        { type: "FeatureCollection", features: raisedRoads },
+        {
+          renderer: L.svg({ padding: 0.5 }),
+          style: (road) => {
+            const zone = visibleFeaturesById.get(road.properties.id_zona);
+            return zone ? getZoneStyle(zone.properties) : { color: "#899990", weight: 2, opacity: 0.85 };
+          },
+        },
+      ).addTo(map);
+      roadLiftLayer.eachLayer((layer) => {
+        layer.getElement()?.classList.add(
+          layer.feature.properties.id_zona === centerId
+            ? "road-raised"
+            : "road-neighbor-raised",
+        );
+      });
     }
+  }
+
+  const { centroide_lat: latitude, centroide_lon: longitude } = feature.properties;
+  if (isNumber(latitude) && isNumber(longitude)) {
+    activeHoverTooltip = L.tooltip({
+      direction: "top",
+      offset: L.point(0, -12),
+      opacity: 0.95,
+    })
+      .setContent(
+        `${centerId} · ${feature.properties.bairro_referencia} | ${activeMetric.label}: ${displayNumber(feature.properties[activeMetric.key])}`,
+      )
+      .setLatLng([latitude, longitude])
+      .addTo(map);
   }
 }
 
@@ -177,14 +252,7 @@ function scheduleClearRaisedFeatures() {
 
 function handleFeatureMouseOver(feature, event) {
   window.clearTimeout(hoverClearTimeout);
-  const { clientX, clientY } = event.originalEvent || {};
-  if (Number.isFinite(clientX) && Number.isFinite(clientY)) {
-    const pointer = `${clientX}:${clientY}`;
-    if (pointer === lastHoverPointer) return;
-    lastHoverPointer = pointer;
-  } else if (raisedFeatureIds.has(feature.properties.id_zona)) {
-    return;
-  }
+  if (activeHoveredZoneId === feature.properties.id_zona) return;
   raiseHoveredFeatures(feature);
 }
 
@@ -265,23 +333,55 @@ function renderDetails(properties) {
 
 function setSelectedFeature(feature) {
   if (currentLayer && selectedFeatureId) {
-    const previousLayer = layerByFeatureId.get(selectedFeatureId);
-    if (previousLayer) currentLayer.resetStyle(previousLayer);
+    const previousLayers = zoneLayersById.get(selectedFeatureId) || [];
+    previousLayers.forEach((layer) => currentLayer.resetStyle(layer));
   }
 
   selectedFeatureId = feature.properties.id_zona;
   renderDetails(feature.properties);
 
-  const layer = layerByFeatureId.get(selectedFeatureId);
-  if (layer) {
-    layer.setStyle({ color: "#173d30", weight: 2, fillOpacity: 0.9 });
-    layer.bringToFront();
-    map.panTo(layer.getBounds().getCenter(), { animate: true });
+  const layers = zoneLayersById.get(selectedFeatureId) || [];
+  if (layers.length) {
+    layers.forEach((layer) => {
+      layer.setStyle(getSelectedZoneStyle(feature.properties));
+      layer.bringToFront();
+    });
+    map.panTo(L.featureGroup(layers).getBounds().getCenter(), { animate: true });
   }
 
   document.querySelectorAll(".ranking-button").forEach((button) => {
     button.classList.toggle("is-selected", button.dataset.featureId === selectedFeatureId);
   });
+}
+
+function getZoneStyle(properties) {
+  const isHill = Boolean(properties.inviavel_relevo);
+  const isNoRoad = !properties.viavel_ml && !isHill;
+  if (isHill || isNoRoad) {
+    return {
+      color: isHill ? "#46584f" : "#899990",
+      weight: mapMode === "roads" ? 1.8 : 0.5,
+      opacity: 0.85,
+      fillColor: isHill ? "#596b62" : "#b8c5bd",
+      fillOpacity: mapMode === "roads" ? 0 : 0.75,
+    };
+  }
+
+  const color = getColor(properties[activeMetric.key], currentMinimum, currentMaximum);
+  return {
+    color: mapMode === "roads" ? color : "#53685d",
+    weight: mapMode === "roads" ? 2.2 : 0.4,
+    opacity: 0.95,
+    fillColor: color,
+    fillOpacity: mapMode === "roads" ? 0 : 0.78,
+  };
+}
+
+function getSelectedZoneStyle(properties) {
+  if (mapMode === "roads") {
+    return { ...getZoneStyle(properties), weight: 3.5 };
+  }
+  return { ...getZoneStyle(properties), color: "#173d30", weight: 1.5 };
 }
 
 function getVisibleFeatures() {
@@ -390,6 +490,8 @@ function updateMap(fitToBounds = false) {
     .sort((a, b) => a - b);
   const minimum = viableValues[0] ?? 0;
   const maximum = viableValues[Math.min(viableValues.length - 1, Math.floor(viableValues.length * 0.98))] ?? 1;
+  currentMinimum = minimum;
+  currentMaximum = maximum;
 
   updateLegend(minimum, maximum);
   updateKpis(features);
@@ -397,53 +499,99 @@ function updateMap(fitToBounds = false) {
 
   window.clearTimeout(hoverClearTimeout);
   clearRaisedFeatures();
-  lastHoverPointer = undefined;
   if (currentLayer) map.removeLayer(currentLayer);
-  layerByFeatureId = new Map();
+  if (hoverTargetLayer) map.removeLayer(hoverTargetLayer);
+  zoneLayersById = new Map();
+  visibleFeaturesById = new Map(
+    features.map((feature) => [feature.properties.id_zona, feature]),
+  );
+  const visibleRoads = allRoadFeatures.filter((road) =>
+    visibleFeaturesById.has(road.properties.id_zona),
+  );
+  visibleRoadFeaturesByZoneId = new Map();
+  visibleRoads.forEach((road) => {
+    const zoneId = road.properties.id_zona;
+    const zoneRoads = visibleRoadFeaturesByZoneId.get(zoneId) || [];
+    zoneRoads.push(road);
+    visibleRoadFeaturesByZoneId.set(zoneId, zoneRoads);
+  });
+  const displayedFeatures = mapMode === "roads" ? visibleRoads : features;
 
   currentLayer = L.geoJSON(
-    { type: "FeatureCollection", features },
+    { type: "FeatureCollection", features: displayedFeatures },
     {
+      renderer: mapMode === "roads" ? L.canvas({ padding: 0.5 }) : L.svg(),
       style: ({ properties }) => {
-        const isHill = Boolean(properties.inviavel_relevo);
-        const isNoRoad = !properties.viavel_ml && !isHill;
-        if (isHill || isNoRoad) {
-          return {
-            color: isHill ? "#46584f" : "#899990",
-            weight: 0.5,
-            fillColor: isHill ? "#596b62" : "#b8c5bd",
-            fillOpacity: 0.75,
-          };
-        }
-        return {
-          color: "#53685d",
-          weight: 0.45,
-          fillColor: getColor(properties[activeMetric.key], minimum, maximum),
-          fillOpacity: 0.78,
-        };
+        const zone = visibleFeaturesById.get(properties.id_zona);
+        const zoneProperties = mapMode === "roads" ? zone?.properties : properties;
+        return zoneProperties
+          ? getZoneStyle(zoneProperties)
+          : { color: "#899990", weight: 1.8, opacity: 0.8 };
       },
       onEachFeature: (feature, layer) => {
-        const properties = feature.properties;
-        layer.on("click", () => setSelectedFeature(feature));
-        layer.on("mouseover", (event) => handleFeatureMouseOver(feature, event));
-        layer.on("mouseout", scheduleClearRaisedFeatures);
-        if (properties.id_zona) layerByFeatureId.set(properties.id_zona, layer);
+        const zone = visibleFeaturesById.get(feature.properties.id_zona);
+        if (!zone) return;
+        const zoneId = zone.properties.id_zona;
+        const zoneLayers = zoneLayersById.get(zoneId) || [];
+        zoneLayers.push(layer);
+        zoneLayersById.set(zoneId, zoneLayers);
+        if (mapMode === "hexagons") {
+          layer.on("click", () => setSelectedFeature(zone));
+          layer.on("mouseover", () => handleFeatureMouseOver(zone));
+          layer.on("mouseout", scheduleClearRaisedFeatures);
+        }
       },
     },
   ).addTo(map);
 
-  if (selectedFeatureId && !layerByFeatureId.has(selectedFeatureId)) {
+  if (mapMode === "roads") {
+    hoverTargetLayer = L.geoJSON(
+      { type: "FeatureCollection", features },
+      {
+        renderer: L.canvas({ padding: 0.5 }),
+        style: {
+          color: "#000",
+          opacity: 0,
+          weight: 0,
+          fillColor: "#000",
+          fillOpacity: 0.001,
+        },
+        onEachFeature: (feature, layer) => {
+          layer.on("click", () => setSelectedFeature(feature));
+          layer.on("mouseover", () => handleFeatureMouseOver(feature));
+          layer.on("mouseout", scheduleClearRaisedFeatures);
+        },
+      },
+    ).addTo(map);
+  } else {
+    hoverTargetLayer = undefined;
+  }
+
+  if (selectedFeatureId && !visibleFeaturesById.has(selectedFeatureId)) {
     selectedFeatureId = undefined;
     elements.zoneDetails.className = "empty-detail";
     elements.zoneDetails.textContent = "Selecione um hexágono no mapa ou na lista para ver seus indicadores.";
   } else if (selectedFeatureId) {
-    const selectedLayer = layerByFeatureId.get(selectedFeatureId);
-    selectedLayer?.setStyle({ color: "#173d30", weight: 2, fillOpacity: 0.9 });
+    const selectedLayers = zoneLayersById.get(selectedFeatureId) || [];
+    selectedLayers.forEach((layer) =>
+      layer.setStyle(getSelectedZoneStyle(layer.feature.properties)),
+    );
   }
 
-  if (fitToBounds && features.length) {
+  if (fitToBounds && displayedFeatures.length) {
     map.fitBounds(currentLayer.getBounds(), { padding: [24, 24] });
   }
+
+  elements.mapModeToggle.textContent = mapMode === "roads" ? "Ver hexágonos" : "Ver ruas";
+  elements.mapModeToggle.setAttribute("aria-pressed", String(mapMode === "hexagons"));
+  elements.mapModeToggle.setAttribute(
+    "aria-label",
+    mapMode === "roads" ? "Alternar para visualização em hexágonos" : "Alternar para visualização em ruas",
+  );
+  elements.metricLabel.textContent = `Colorir ${mapMode === "roads" ? "ruas" : "hexágonos"} por`;
+  elements.mapAttribution.textContent = mapMode === "roads"
+    ? "Ruas coloridas pelos hexágonos de 250 m · Dados do projeto"
+    : "Hexágonos de 250 m · Dados do projeto";
 }
 
 function populateFilters(features) {
@@ -513,6 +661,27 @@ async function loadGeoJSON() {
   throw new Error(`Nenhum GeoJSON foi encontrado. Arquivos verificados: ${DATA_SOURCES.join(", ")}.`);
 }
 
+async function loadRoadsGeoJSON() {
+  const response = await fetch(ROADS_SOURCE);
+  if (!response.ok) {
+    throw new Error(
+      response.status === 404
+        ? `Arquivo de ruas não encontrado: ${ROADS_SOURCE}. Gere-o com 'python -m src.pipeline.export_web_roads'.`
+        : `O servidor respondeu ${response.status} ao abrir ${ROADS_SOURCE}.`,
+    );
+  }
+
+  const payload = await response.json();
+  if (
+    payload.type !== "FeatureCollection"
+    || !Array.isArray(payload.features)
+    || !payload.features.length
+  ) {
+    throw new Error(`O arquivo ${ROADS_SOURCE} não contém uma FeatureCollection GeoJSON válida.`);
+  }
+  return payload.features;
+}
+
 function showLoadError(error) {
   elements.dataStatus.textContent = "Falha ao carregar os dados";
   elements.loadErrorMessage.textContent = error.message;
@@ -532,8 +701,12 @@ function resetFilters() {
 
 async function startApp() {
   try {
-    const { payload, source } = await loadGeoJSON();
+    const [{ payload, source }, roads] = await Promise.all([
+      loadGeoJSON(),
+      loadRoadsGeoJSON(),
+    ]);
     allFeatures = payload.features;
+    allRoadFeatures = roads;
     populateFilters(allFeatures);
 
     const cityBounds = L.geoJSON({
@@ -543,15 +716,30 @@ async function startApp() {
     const navigationBounds = cityBounds.pad(0.08);
 
     map = L.map("map", {
-      preferCanvas: false,
+      preferCanvas: true,
       zoomControl: true,
       maxBounds: navigationBounds,
       maxBoundsViscosity: 1,
     });
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      attribution: "&copy; OpenStreetMap contributors",
-    }).addTo(map);
+    const baseMapLayers = Object.fromEntries(
+      Object.entries(BASE_MAPS).map(([name, source]) => [
+        name,
+        L.tileLayer(source.url, { maxZoom: 19, attribution: source.attribution }),
+      ]),
+    );
+    baseMapLayers[activeBaseMap].addTo(map);
+    elements.baseMapToggle.addEventListener("click", () => {
+      map.removeLayer(baseMapLayers[activeBaseMap]);
+      activeBaseMap = activeBaseMap === "satellite" ? "streets" : "satellite";
+      baseMapLayers[activeBaseMap].addTo(map);
+      elements.baseMapToggle.textContent =
+        activeBaseMap === "satellite" ? "Ver mapa de ruas" : "Ver satélite";
+      elements.baseMapToggle.setAttribute("aria-pressed", String(activeBaseMap === "satellite"));
+      elements.baseMapToggle.setAttribute(
+        "aria-label",
+        activeBaseMap === "satellite" ? "Alternar para o mapa de ruas" : "Alternar para o mapa de satélite",
+      );
+    });
     map.fitBounds(cityBounds, { padding: [28, 28] });
     map.setMinZoom(map.getBoundsZoom(cityBounds, false, L.point(28, 28)));
     map.on("resize", () => {
@@ -579,6 +767,10 @@ async function startApp() {
     elements.hillFilter.addEventListener("change", () => updateMap(false));
     elements.noRoadFilter.addEventListener("change", () => updateMap(false));
     elements.resetFilters.addEventListener("click", resetFilters);
+    elements.mapModeToggle.addEventListener("click", () => {
+      mapMode = mapMode === "roads" ? "hexagons" : "roads";
+      updateMap(false);
+    });
 
     updateMap(true);
   } catch (error) {

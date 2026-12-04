@@ -100,7 +100,9 @@ python3 -m http.server 8000 --directory web
 Abra <http://localhost:8000>. A aplicação usa o GeoJSON Gold copiado para
 `web/public/data/` e passa automaticamente a carregar o GeoJSON final do ML
 quando `mapa_prioridade_poa.geojson` estiver nessa pasta. Instruções detalhadas
-estão em [`web/README.md`](web/README.md).
+estão em [`web/README.md`](web/README.md). O mapa exibe as ruas recortadas
+pelos hexágonos; para gerar essa camada, execute
+`python -m src.pipeline.export_web_roads`.
 
 ### Visualizar o mapa web interativo agora mesmo (basta ter feito `git pull`)
 ```bash

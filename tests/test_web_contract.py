@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 GOLD = ROOT / "data" / "4_gold"
 WEB_GEOJSON = GOLD / "tabela_mestra_zonas_poa.geojson"
 FINAL_ML_GEOJSON = GOLD / "mapa_prioridade_poa.geojson"
+WEB_ROADS_GEOJSON = ROOT / "web" / "public" / "data" / "ruas_por_hexagono_poa.geojson"
 
 REQUIRED_WEB_PROPERTIES = {
     "id_zona",
@@ -120,6 +121,38 @@ class TestWebGeoJSONContract(unittest.TestCase):
             self.assertTrue(0.0 <= float(p["score_prioridade"]) <= 100.0)
             if p["inviavel_relevo"]:
                 self.assertEqual(p["nivel_prioridade"], "Inviável - Relevo")
+
+
+class TestWebRoadsGeoJSONContract(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        if not WEB_ROADS_GEOJSON.exists():
+            raise unittest.SkipTest(f"GeoJSON de ruas não encontrado em {WEB_ROADS_GEOJSON}.")
+        if not WEB_GEOJSON.exists():
+            raise unittest.SkipTest(f"GeoJSON dos hexágonos não encontrado em {WEB_GEOJSON}.")
+        raw_text = WEB_ROADS_GEOJSON.read_text(encoding="utf-8")
+        cls.payload = json.loads(raw_text, parse_constant=_reject_non_standard_json)
+        cls.zone_ids = {
+            feature["properties"]["id_zona"]
+            for feature in json.loads(WEB_GEOJSON.read_text(encoding="utf-8"))["features"]
+        }
+
+    def test_trechos_de_rua_referenciam_hexagonos_validos(self) -> None:
+        self.assertEqual(self.payload.get("type"), "FeatureCollection")
+        features = self.payload.get("features", [])
+        self.assertGreater(len(features), 1_000)
+        self.assertLessEqual(len(features), 3_166)
+
+        for feature in features:
+            self.assertEqual(feature["geometry"]["type"], "MultiLineString")
+            self.assertIn(feature["properties"]["id_zona"], self.zone_ids)
+
+    def test_trechos_de_rua_em_wgs84_dentro_de_porto_alegre(self) -> None:
+        for feature in self.payload["features"][:100]:
+            for line in feature["geometry"]["coordinates"]:
+                for longitude, latitude in line:
+                    self.assertTrue(-30.30 <= latitude <= -29.90)
+                    self.assertTrue(-51.35 <= longitude <= -51.00)
 
 
 if __name__ == "__main__":
