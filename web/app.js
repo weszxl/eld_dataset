@@ -179,7 +179,7 @@ function raiseHoveredFeatures(feature) {
   window.clearTimeout(hoverClearTimeout);
   clearRaisedFeatures();
 
-  const neighbors = getNeighborFeatures(feature);
+  const neighbors = mapMode === "hexagons" ? getNeighborFeatures(feature) : [];
   const centerId = feature.properties.id_zona;
   activeHoveredZoneId = centerId;
   neighbors.forEach((neighbor) => {
@@ -207,7 +207,7 @@ function raiseHoveredFeatures(feature) {
   raisedFeatureIds.add(centerId);
 
   if (mapMode === "roads") {
-    const raisedIds = new Set([centerId, ...neighbors.map(({ properties }) => properties.id_zona)]);
+    const raisedIds = new Set([centerId]);
     const raisedRoads = [...raisedIds].flatMap((id) => visibleRoadFeaturesByZoneId.get(id) || []);
     if (raisedRoads.length) {
       roadLiftLayer = L.geoJSON(
@@ -221,11 +221,7 @@ function raiseHoveredFeatures(feature) {
         },
       ).addTo(map);
       roadLiftLayer.eachLayer((layer) => {
-        layer.getElement()?.classList.add(
-          layer.feature.properties.id_zona === centerId
-            ? "road-raised"
-            : "road-neighbor-raised",
-        );
+        layer.getElement()?.classList.add("road-raised");
       });
     }
   }
