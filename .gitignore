@@ -8,6 +8,12 @@ mlruns/
 mlflow.db
 mlflow.db-*
 
+# Front-end / Web (evita commitar milhares de dependências JS)
+node_modules/
+.next/
+dist/
+build/
+
 *.bdstore
 *.db
 *.sqlite3
