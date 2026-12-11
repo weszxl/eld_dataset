@@ -22,6 +22,7 @@ from pathlib import Path
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+from scipy.spatial import cKDTree
 from shapely import MultiPolygon, Point, Polygon, make_valid, wkt
 from shapely.ops import unary_union
 
@@ -284,11 +285,85 @@ def aggregate_pilar1_vias_e_declividade(grid: gpd.GeoDataFrame) -> pd.DataFrame:
     out["velocidade_media_vias_kmh"] = out["id_zona"].map(vel_w).round(1)
     out["score_fluxo_motorizado"] = out["id_zona"].map(fluxo_w).round(2)
     out["declividade_media_pct"] = out["id_zona"].map(slope_w).round(2)
+
+    slope_imp, slope_orig = impute_slope_idw(
+        grid=grid,
+        slope_pct=out["declividade_media_pct"],
+        has_roads=out["extensao_viaria_metros"] > 0,
+    )
+    out["declividade_media_pct_imputada"] = slope_imp
+    out["declividade_origem"] = slope_orig
+
+    # Filtro rígido usa apenas declividade medida (> 8%), evitando descartar por estimativa
     out["inviavel_relevo"] = (out["declividade_media_pct"] > SLOPE_LIMIT_PCT).fillna(
         False
     )
     out["viavel_ml"] = (out["extensao_viaria_metros"] > 0) & (~out["inviavel_relevo"])
     return out
+
+
+def impute_slope_idw(
+    grid: gpd.GeoDataFrame,
+    slope_pct: pd.Series,
+    has_roads: pd.Series,
+    k: int = 6,
+    max_radius_m: float = 1000.0,
+    min_neighbors: int = 2,
+    power: float = 2.0,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Imputa declividade ausente em zonas com vias usando IDW em EPSG:31982 + mediana do bairro.
+
+    Opera por índice posicional (0..N-1) para evitar desalinhamento de índices.
+    Zonas sem malha viária permanecem NaN ('sem_vias').
+    """
+    centroids = grid.geometry.centroid
+    coords = np.column_stack([centroids.x.to_numpy(), centroids.y.to_numpy()])
+    vals = slope_pct.to_numpy(dtype=float)
+    roads_arr = has_roads.to_numpy(dtype=bool)
+    bairros = grid["bairro_referencia"].to_numpy()
+
+    valid_mask = ~np.isnan(vals)
+    imputed = vals.copy()
+    origin = np.where(valid_mask, "original", np.where(roads_arr, "pendente", "sem_vias")).astype(
+        object
+    )
+
+    n_valid = int(valid_mask.sum())
+    if n_valid > 0:
+        valid_coords = coords[valid_mask]
+        valid_vals = vals[valid_mask]
+        tree = cKDTree(valid_coords)
+        k_query = min(k, n_valid)
+
+        for idx in np.flatnonzero(origin == "pendente"):
+            dists, nbrs = tree.query(
+                coords[idx], k=k_query, distance_upper_bound=max_radius_m
+            )
+            dists = np.atleast_1d(dists)
+            nbrs = np.atleast_1d(nbrs)
+            ok = np.isfinite(dists) & (dists > 0) & (nbrs < n_valid)
+            if int(ok.sum()) >= min_neighbors:
+                weights = 1.0 / (dists[ok] ** power)
+                est = float(np.sum(valid_vals[nbrs[ok]] * weights) / np.sum(weights))
+                imputed[idx] = round(est, 2)
+                origin[idx] = "idw"
+
+    # Fallback 1: mediana do bairro (calculada sobre valores originais + IDW)
+    pending_idx = np.flatnonzero(origin == "pendente")
+    if len(pending_idx) > 0:
+        tmp = pd.DataFrame({"bairro": bairros, "val": imputed})
+        med_bairro = tmp.groupby("bairro")["val"].median().to_dict()
+        med_global = float(np.nanmedian(imputed)) if np.any(~np.isnan(imputed)) else np.nan
+        for idx in pending_idx:
+            b_val = med_bairro.get(bairros[idx], np.nan)
+            if pd.notna(b_val):
+                imputed[idx] = round(float(b_val), 2)
+                origin[idx] = "mediana_bairro"
+            elif pd.notna(med_global):
+                imputed[idx] = round(med_global, 2)
+                origin[idx] = "mediana_global"
+
+    return imputed, origin.astype(str)
 
 
 def aggregate_ciclovias(grid: gpd.GeoDataFrame) -> pd.DataFrame:
@@ -528,6 +603,8 @@ def build_gold_dataset() -> gpd.GeoDataFrame:
         "area_hex_pct",
         "is_rural",
         "declividade_media_pct",
+        "declividade_media_pct_imputada",
+        "declividade_origem",
         "inviavel_relevo",
         "extensao_viaria_metros",
         "viavel_ml",
@@ -590,6 +667,8 @@ def main() -> None:
         f"| Sem vias: {int((dataset['extensao_viaria_metros'] == 0).sum())} "
         f"| Inviável relevo (> {SLOPE_LIMIT_PCT:.0f}%): {int(dataset['inviavel_relevo'].sum())}"
     )
+    orig_counts = dataset.loc[dataset["viavel_ml"], "declividade_origem"].value_counts().to_dict()
+    print(f"Declividade em viavel_ml (origem): {orig_counts}")
     print(
         f"Acidentes alocados: {int(dataset['qtd_acidentes_ciclistas'].sum())} "
         f"| Gravidade total: {int(dataset['indice_gravidade_total'].sum())} "
