@@ -8,19 +8,24 @@
       content="Explore gráficos interativos sobre mobilidade, acidentes e indicadores por zona em Porto Alegre."
     />
     <title>Gráficos | Ciclovias POA</title>
-    <link rel="stylesheet" href="./styles.css" />
-    <link rel="stylesheet" href="./charts.css" />
+    <link rel="icon" type="image/png" href="./public/images/ciclovias-poa-logo.png" />
+    <link rel="stylesheet" href="./styles.css?v=brand-pro-v2" />
+    <link rel="stylesheet" href="./charts.css?v=brand-pro-v2" />
+    <link rel="stylesheet" href="./splash.css?v=brand-pro-v2" />
+    <script src="./splash.js?v=brand-pro-v2"></script>
     <script src="./charts.js" defer></script>
   </head>
   <body class="charts-page">
     <main class="dashboard-shell">
       <header class="dashboard-header">
         <div class="brand">
-          <div class="brand-mark" aria-hidden="true">+</div>
-          <div>
-            <p class="eyebrow">Porto Alegre · Mobilidade</p>
-            <h1>Ciclovias POA</h1>
-          </div>
+          <a class="brand-home" href="./index.html" aria-label="Ciclovias POA — início">
+            <img
+              class="brand-logo"
+              src="./public/images/ciclovias-poa-logo.png"
+              alt="Ciclovias POA — ciclista e Usina do Gasômetro de Porto Alegre"
+            />
+          </a>
         </div>
         <nav class="page-nav" aria-label="Navegação principal">
           <a class="page-nav-link" href="./index.html">Mapa</a>
@@ -95,22 +100,30 @@
 
       <section class="dashboard-kpis" aria-label="Resumo dos dados filtrados">
         <article class="dashboard-kpi">
-          <span class="kpi-icon" aria-hidden="true">⌗</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon></svg>
+          </span>
           <span id="chartKpiZones" class="kpi-value">—</span>
           <span class="kpi-label">Zonas na análise</span>
         </article>
         <article class="dashboard-kpi">
-          <span class="kpi-icon kpi-icon-green" aria-hidden="true">↗</span>
+          <span class="kpi-icon kpi-icon-green" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          </span>
           <span id="chartKpiAccidents" class="kpi-value">—</span>
           <span class="kpi-label">Acidentes registrados</span>
         </article>
         <article class="dashboard-kpi">
-          <span class="kpi-icon kpi-icon-gold" aria-hidden="true">◎</span>
+          <span class="kpi-icon kpi-icon-gold" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          </span>
           <span id="chartKpiPopulation" class="kpi-value">—</span>
           <span class="kpi-label">População estimada</span>
         </article>
         <article class="dashboard-kpi">
-          <span class="kpi-icon kpi-icon-blue" aria-hidden="true">⌂</span>
+          <span class="kpi-icon kpi-icon-blue" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          </span>
           <span id="chartKpiNeighborhoods" class="kpi-value">—</span>
           <span class="kpi-label">Bairros representados</span>
         </article>
@@ -158,7 +171,13 @@
 
       <footer class="dashboard-footer">
         <span>Fonte: amostra fictícia para demonstração.</span>
-        <span id="chartFooterNote">Resultados reais serão conectados quando a etapa de ML estiver pronta.</span>
+        <div class="dashboard-footer-right">
+          <span id="chartFooterNote">Resultados reais serão conectados quando a etapa de ML estiver pronta.</span>
+          <button type="button" class="replay-intro-button" data-replay-splash>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            <span>Rever abertura</span>
+          </button>
+        </div>
       </footer>
     </main>
   </body>

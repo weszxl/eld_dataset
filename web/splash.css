@@ -1,0 +1,257 @@
+/* Splash screen de abertura — Ciclovias POA */
+
+html.splash-pending,
+html.splash-active {
+  overflow: hidden;
+}
+
+html.splash-pending body::before {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: radial-gradient(ellipse at center, #f1f0ea 0%, #e7e6df 60%, #dfded6 100%);
+  content: "";
+}
+
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #f1f0ea 0%, #e7e6df 60%, #dfded6 100%);
+  opacity: 1;
+  transition: opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.splash-screen.is-leaving {
+  opacity: 0;
+  transform: scale(1.018);
+  pointer-events: none;
+}
+
+.splash-stage {
+  position: relative;
+  display: flex;
+  width: min(94vw, 1140px);
+  max-height: 82vh;
+  align-items: center;
+  justify-content: center;
+}
+
+.splash-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 82vh;
+  object-fit: contain;
+  border-radius: 14px;
+  opacity: 0;
+  transition: opacity 380ms ease;
+  /* Integra suavemente as bordas do vídeo 16:9 ao fundo claro em qualquer proporção de tela */
+  -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 5%,
+      #000 95%,
+      transparent 100%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 5%,
+      #000 95%,
+      transparent 100%
+    );
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 5%,
+      #000 95%,
+      transparent 100%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 5%,
+      #000 95%,
+      transparent 100%
+    );
+  mask-composite: intersect;
+}
+
+.splash-video.is-ready {
+  opacity: 1;
+}
+
+.splash-meta {
+  position: absolute;
+  bottom: 28px;
+  left: 32px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #4b5e71;
+  font-family: "DM Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0;
+  animation: splashFadeIn 600ms ease 250ms forwards;
+}
+
+.splash-meta-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #223b54;
+}
+
+.splash-controls {
+  position: absolute;
+  right: 32px;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 2;
+  opacity: 0;
+  animation: splashFadeIn 500ms ease 200ms forwards;
+}
+
+.splash-btn {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 15px;
+  color: #1f364d;
+  background: rgb(255 255 255 / 72%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgb(26 47 68 / 14%);
+  border-radius: 999px;
+  box-shadow: 0 4px 16px rgb(17 34 51 / 8%);
+  cursor: pointer;
+  font-family: "DM Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  gap: 7px;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease,
+    transform 160ms ease, box-shadow 160ms ease;
+}
+
+.splash-btn svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+}
+
+.splash-btn:hover {
+  color: #fff;
+  background: #1f364d;
+  border-color: #1f364d;
+  box-shadow: 0 8px 22px rgb(17 34 51 / 18%);
+  transform: translateY(-1px);
+}
+
+.splash-btn:focus-visible {
+  outline: 2px solid #223b54;
+  outline-offset: 3px;
+}
+
+.splash-btn-skip {
+  padding-right: 13px;
+}
+
+.splash-kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  color: inherit;
+  background: rgb(26 47 68 / 8%);
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+}
+
+.splash-btn:hover .splash-kbd {
+  background: rgb(255 255 255 / 18%);
+  opacity: 1;
+}
+
+.splash-progress-track {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: rgb(26 47 68 / 10%);
+}
+
+.splash-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #456888, #1a2f44);
+  transition: width 140ms linear;
+}
+
+@keyframes splashFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-screen {
+    transition: opacity 220ms ease;
+  }
+
+  .splash-screen.is-leaving {
+    transform: none;
+  }
+
+  .splash-meta,
+  .splash-controls {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+@media (max-width: 680px) {
+  .splash-stage {
+    width: 100vw;
+  }
+
+  .splash-meta {
+    top: 20px;
+    bottom: auto;
+    left: 20px;
+    font-size: 10px;
+  }
+
+  .splash-controls {
+    right: 16px;
+    bottom: 20px;
+    left: 16px;
+    justify-content: space-between;
+  }
+
+  .splash-kbd {
+    display: none;
+  }
+}

@@ -22,6 +22,8 @@ biblioteca Leaflet também precisam de conexão com a internet.
 
 ## O que já funciona
 
+- Logo oficial em PNG transparente e identidade visual em azul-marinho alinhadas à marca em todas as páginas.
+- Splash screen em vídeo na abertura do site com controle de som, botão para pular (`Esc`) e opção para rever no rodapé.
 - Mapa navegável que colore somente os trechos de rua, sem preencher os
   hexágonos.
 - Botão no mapa para alternar entre ruas coloridas e hexágonos preenchidos.
@@ -80,11 +82,14 @@ da ML.
 
 ## Estrutura
 
-- `index.html` — estrutura da página.
-- `styles.css` — aparência e comportamento responsivo.
+- `index.html` — estrutura da página principal.
+- `styles.css` — sistema visual compartilhado, aparência e comportamento responsivo.
+- `splash.css` e `splash.js` — splash screen de abertura em vídeo com controles de som e atalho para pular.
 - `app.js` — carregamento dos dados, filtros, mapa de ruas e detalhes.
 - `../src/pipeline/export_web_roads.py` — recorte das ruas pelos hexágonos e
   exportação do GeoJSON usado pela aplicação.
 - `graficos.html`, `charts.css` e `charts.js` — painel interativo com dados fictícios.
 - `regioes.html`, `regions.css` e `regions.js` — prévia fictícia do ranking e do mapa de regiões.
-- `public/data/` — GeoJSONs consumidos pelo site.
+- `modelos.html`, `modelos.css` e `modelos.js` — painel de experimentos de clusterização e explicabilidade.
+- `public/images/` e `public/videos/` — logo oficial e vídeo de abertura da splash screen.
+- `public/data/` — GeoJSONs e resumos consumidos pelo site.

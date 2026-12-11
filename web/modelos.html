@@ -8,20 +8,25 @@
       content="Acompanhe experimentos de clusterização, perfis dos grupos e explicações dos modelos para Porto Alegre."
     />
     <title>Modelos e clusters | Ciclovias POA</title>
-    <link rel="stylesheet" href="./styles.css" />
-    <link rel="stylesheet" href="./charts.css" />
-    <link rel="stylesheet" href="./modelos.css" />
+    <link rel="icon" type="image/png" href="./public/images/ciclovias-poa-logo.png" />
+    <link rel="stylesheet" href="./styles.css?v=brand-pro-v2" />
+    <link rel="stylesheet" href="./charts.css?v=brand-pro-v2" />
+    <link rel="stylesheet" href="./modelos.css?v=brand-pro-v2" />
+    <link rel="stylesheet" href="./splash.css?v=brand-pro-v2" />
+    <script src="./splash.js?v=brand-pro-v2"></script>
     <script src="./modelos.js" defer></script>
   </head>
   <body class="charts-page models-page">
     <main class="dashboard-shell">
       <header class="dashboard-header">
         <div class="brand">
-          <div class="brand-mark" aria-hidden="true">+</div>
-          <div>
-            <p class="eyebrow">Porto Alegre · Mobilidade</p>
-            <h1>Ciclovias POA</h1>
-          </div>
+          <a class="brand-home" href="./index.html" aria-label="Ciclovias POA — início">
+            <img
+              class="brand-logo"
+              src="./public/images/ciclovias-poa-logo.png"
+              alt="Ciclovias POA — ciclista e Usina do Gasômetro de Porto Alegre"
+            />
+          </a>
         </div>
         <nav class="page-nav" aria-label="Navegação principal">
           <a class="page-nav-link" href="./index.html">Mapa</a>
@@ -235,7 +240,13 @@ python -m src.ml.export_mlflow_summary --tracking-uri sqlite:///mlflow.db</code>
 
       <footer class="dashboard-footer">
         <span>Fonte dos dados indicada no status do painel.</span>
-        <a href="../docs/estrategia_ml_mlflow.md">Estratégia de ML e MLflow</a>
+        <div class="dashboard-footer-right">
+          <a href="../docs/estrategia_ml_mlflow.md">Estratégia de ML e MLflow</a>
+          <button type="button" class="replay-intro-button" data-replay-splash>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            <span>Rever abertura</span>
+          </button>
+        </div>
       </footer>
     </main>
   </body>
