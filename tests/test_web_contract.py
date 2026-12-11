@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import json
 import math
 import unittest
@@ -13,6 +14,9 @@ WEB_GEOJSON = GOLD / "tabela_mestra_zonas_poa.geojson"
 FINAL_ML_GEOJSON = GOLD / "mapa_prioridade_poa.geojson"
 WEB_ROADS_GEOJSON = ROOT / "web" / "public" / "data" / "ruas_por_hexagono_poa.geojson"
 MODELS_JSON = ROOT / "web" / "public" / "data" / "modelos.json"
+DEMO_MODELS_JSON = ROOT / "web" / "public" / "data" / "demo" / "modelos.json"
+REGION_CATALOG_JSON = ROOT / "web" / "public" / "data" / "demo" / "regioes.json"
+REGION_CLUSTERS_CSV = ROOT / "web" / "daods-mocados" / "clusters_zonas_poa.csv"
 
 REQUIRED_WEB_PROPERTIES = {
     "id_zona",
@@ -158,35 +162,65 @@ class TestWebRoadsGeoJSONContract(unittest.TestCase):
 
 
 class TestModelsPageContract(unittest.TestCase):
-    def test_demo_json_uses_supported_schema_and_finite_values(self) -> None:
-        payload = json.loads(MODELS_JSON.read_text(encoding="utf-8"), parse_constant=_reject_non_standard_json)
+    def test_export_and_demo_json_use_supported_schema_and_finite_values(self) -> None:
+        for path, expected_source in ((MODELS_JSON, "mlflow"), (DEMO_MODELS_JSON, "demo")):
+            with self.subTest(path=path):
+                payload = json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_non_standard_json)
+                self.assertEqual(payload["schema_version"], 1)
+                self.assertEqual(payload["source"], expected_source)
+                self.assertTrue(payload["experiments"])
+                for experiment in payload["experiments"]:
+                    for run in experiment["runs"]:
+                        for metric in run["metrics"].values():
+                            self.assertTrue(math.isfinite(metric))
+                        for cluster in run["clusters"]:
+                            for value in cluster["profile"].values():
+                                self.assertTrue(math.isfinite(value))
 
-        self.assertEqual(payload["schema_version"], 1)
-        self.assertEqual(payload["source"], "demo")
-        self.assertEqual(
-            {experiment["name"] for experiment in payload["experiments"]},
-            {
-                "01_clusterizacao_pilares",
-                "02_assertividade_externa_risco",
-                "03_rf_explicativo_clusters",
-            },
-        )
-        for experiment in payload["experiments"]:
-            for run in experiment["runs"]:
-                for metric in run["metrics"].values():
-                    self.assertTrue(math.isfinite(metric))
-                for cluster in run["clusters"]:
-                    for value in cluster["profile"].values():
-                        self.assertTrue(math.isfinite(value))
+    def test_region_catalog_covers_every_cluster_label_in_csv(self) -> None:
+        catalog = json.loads(REGION_CATALOG_JSON.read_text(encoding="utf-8"))
+        with REGION_CLUSTERS_CSV.open(encoding="utf-8", newline="") as csv_file:
+            assignments = list(csv.DictReader(csv_file))
+        catalog_ids = {cluster["id"] for cluster in catalog["clusters"]}
+        csv_ids = {row["Cluster"] for row in assignments}
+        self.assertEqual(catalog["source"], "demo")
+        self.assertEqual(catalog_ids, csv_ids)
+        self.assertEqual(len(assignments), len({row["id_zona"] for row in assignments}))
+
+    def test_map_pages_share_sources_and_region_view_modes(self) -> None:
+        data_config = (ROOT / "web" / "data-config.js").read_text(encoding="utf-8")
+        self.assertIn("mapa_prioridade_poa.geojson", data_config)
+        self.assertIn("tabela_mestra_zonas_poa.geojson", data_config)
+        self.assertIn("ruas_por_hexagono_poa.geojson", data_config)
+        for page in ("index.html", "regioes.html"):
+            html = (ROOT / "web" / page).read_text(encoding="utf-8")
+            self.assertIn('src="./data-config.js', html)
+            self.assertIn('class="map-base-options', html)
+
+        index_html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+        regions_html = (ROOT / "web" / "regioes.html").read_text(encoding="utf-8")
+        for control_id in ("baseSatellite", "baseStreets"):
+            self.assertIn(f'id="{control_id}"', index_html)
+        for control_id in ("regionBaseSatellite", "regionBaseStreets"):
+            self.assertIn(f'id="{control_id}"', regions_html)
+        self.assertIn('id="regionBaseSatellite"', regions_html)
+        self.assertIn('id="regionMapModeToggle"', regions_html)
+        self.assertIn('id="hideUnclusteredZones"', regions_html)
+        self.assertNotIn('id="regionRoadsToggle"', regions_html)
+        self.assertIn('class="region-map-legend"', regions_html)
 
     def test_every_page_links_to_models_and_marks_one_current_page(self) -> None:
         pages = ("index.html", "graficos.html", "regioes.html", "modelos.html")
         for page in pages:
             html = (ROOT / "web" / page).read_text(encoding="utf-8")
             self.assertIn('href="./modelos.html"', html)
+            self.assertIn('src="./site-config.js', html)
+            self.assertIn('data-feature="models"', html)
             self.assertEqual(html.count('aria-current="page"'), 1, page)
         models_html = (ROOT / "web" / "modelos.html").read_text(encoding="utf-8")
-        self.assertIn('href="./modelos.html" aria-current="page"', models_html)
+        self.assertIn('href="./modelos.html" aria-current="page" data-feature="models"', models_html)
+        site_config = (ROOT / "web" / "site-config.js").read_text(encoding="utf-8")
+        self.assertIn("showModelsPage: false", site_config)
 
 
 if __name__ == "__main__":

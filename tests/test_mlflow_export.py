@@ -1,16 +1,56 @@
 from __future__ import annotations
 
 import json
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from src.ml.export_mlflow_summary import build_summary
+from src.ml.export_mlflow_summary import build_sqlite_summary, build_summary
 
 
 class TestMlflowSummaryExport(unittest.TestCase):
+    def test_exports_approved_runs_from_local_sqlite_without_private_tags(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            database_path = Path(temporary_directory) / "tracking.db"
+            with sqlite3.connect(database_path) as connection:
+                connection.executescript(
+                    """
+                    CREATE TABLE experiments (
+                        experiment_id INTEGER, name TEXT, lifecycle_stage TEXT
+                    );
+                    CREATE TABLE runs (
+                        run_uuid TEXT, experiment_id INTEGER, name TEXT, status TEXT,
+                        start_time INTEGER, end_time INTEGER, lifecycle_stage TEXT
+                    );
+                    CREATE TABLE params (run_uuid TEXT, key TEXT, value TEXT);
+                    CREATE TABLE metrics (run_uuid TEXT, key TEXT, value REAL, timestamp INTEGER);
+                    CREATE TABLE tags (run_uuid TEXT, key TEXT, value TEXT);
+                    INSERT INTO experiments VALUES (0, 'Default', 'active');
+                    INSERT INTO experiments VALUES (1, 'Projeto_2_Segmentacao_Cicloviaria_POA', 'active');
+                    INSERT INTO runs VALUES ('run-1', 1, 'KMeans K5', 'FINISHED', 1760000000000, 1760000100000, 'active');
+                    INSERT INTO runs VALUES ('run-2', 1, 'KMeans K5 failed', 'FAILED', 1760000200000, 1760000300000, 'active');
+                    INSERT INTO params VALUES ('run-1', 'algoritmo', 'KMeans');
+                    INSERT INTO params VALUES ('run-1', 'n_clusters', '5');
+                    INSERT INTO metrics VALUES ('run-1', 'silhouette', 0.22, 1760000001000);
+                    INSERT INTO metrics VALUES ('run-1', 'inertia', 15444.5, 1760000002000);
+                    INSERT INTO tags VALUES ('run-1', 'mlflow.source.name', 'private-source');
+                    """
+                )
+
+            result = build_sqlite_summary(f"sqlite:///{database_path}")
+
+        self.assertEqual(result["source"], "mlflow")
+        self.assertEqual([item["name"] for item in result["experiments"]], ["Projeto_2_Segmentacao_Cicloviaria_POA"])
+        runs = result["experiments"][0]["runs"]
+        self.assertEqual([run["status"] for run in runs], ["FINISHED", "FAILED"])
+        self.assertEqual(runs[0]["params"]["algoritmo"], "KMeans")
+        self.assertEqual(runs[0]["metrics"], {"silhouette": 0.22, "inertia": 15444.5})
+        self.assertEqual(runs[0]["clusters"], [])
+        self.assertNotIn("private-source", json.dumps(result))
+
     def test_exports_runs_metrics_and_only_approved_cluster_fields(self) -> None:
         cluster_artifact = {
             "clusters": [

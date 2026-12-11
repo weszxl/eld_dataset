@@ -1,8 +1,5 @@
-const DATA_SOURCES = [
-  "./public/data/mapa_prioridade_poa.geojson",
-  "./public/data/tabela_mestra_zonas_poa.geojson",
-];
-const ROADS_SOURCE = "./public/data/ruas_por_hexagono_poa.geojson";
+const DATA_SOURCES = window.POA_DATA_CONFIG.zones;
+const ROADS_SOURCE = window.POA_DATA_CONFIG.roads;
 const BASE_MAPS = {
   satellite: {
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
@@ -67,7 +64,8 @@ const elements = {
   noRoadFilter: document.getElementById("noRoadFilter"),
   resetFilters: document.getElementById("resetFilters"),
   mapModeToggle: document.getElementById("mapModeToggle"),
-  baseMapToggle: document.getElementById("baseMapToggle"),
+  baseSatellite: document.getElementById("baseSatellite"),
+  baseStreets: document.getElementById("baseStreets"),
   metricLabel: document.getElementById("metricLabel"),
   mapAttribution: document.getElementById("mapAttribution"),
   kpiZones: document.getElementById("kpiZones"),
@@ -724,18 +722,18 @@ async function startApp() {
       ]),
     );
     baseMapLayers[activeBaseMap].addTo(map);
-    elements.baseMapToggle.addEventListener("click", () => {
+    const setBaseMap = (name) => {
+      if (activeBaseMap === name) return;
       map.removeLayer(baseMapLayers[activeBaseMap]);
-      activeBaseMap = activeBaseMap === "satellite" ? "streets" : "satellite";
+      activeBaseMap = name;
       baseMapLayers[activeBaseMap].addTo(map);
-      elements.baseMapToggle.textContent =
-        activeBaseMap === "satellite" ? "Ver mapa de ruas" : "Ver satélite";
-      elements.baseMapToggle.setAttribute("aria-pressed", String(activeBaseMap === "satellite"));
-      elements.baseMapToggle.setAttribute(
-        "aria-label",
-        activeBaseMap === "satellite" ? "Alternar para o mapa de ruas" : "Alternar para o mapa de satélite",
-      );
-    });
+      elements.baseSatellite.setAttribute("aria-pressed", String(activeBaseMap === "satellite"));
+      elements.baseStreets.setAttribute("aria-pressed", String(activeBaseMap === "streets"));
+      elements.baseSatellite.classList.toggle("is-active", activeBaseMap === "satellite");
+      elements.baseStreets.classList.toggle("is-active", activeBaseMap === "streets");
+    };
+    elements.baseSatellite.addEventListener("click", () => setBaseMap("satellite"));
+    elements.baseStreets.addEventListener("click", () => setBaseMap("streets"));
     map.fitBounds(cityBounds, { padding: [28, 28] });
     map.setMinZoom(map.getBoundsZoom(cityBounds, false, L.point(28, 28)));
     map.on("resize", () => {

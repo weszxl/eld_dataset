@@ -1,8 +1,12 @@
-const DATA_SOURCE = "./public/data/modelos.json";
+const DATA_SOURCES = [
+  "./public/data/modelos.json",
+  "./public/data/demo/modelos.json",
+];
 const EXPERIMENT_LABELS = {
   "01_clusterizacao_pilares": "Clusterização dos pilares",
   "02_assertividade_externa_risco": "Validação externa de risco",
   "03_rf_explicativo_clusters": "RF explicativo dos clusters",
+  "Projeto_2_Segmentacao_Cicloviaria_POA": "Segmentação cicloviária de Porto Alegre",
 };
 const EXPERIMENT_ORDER = Object.keys(EXPERIMENT_LABELS);
 const PILLAR_LABELS = {
@@ -58,7 +62,7 @@ function getRuns() {
 }
 
 function getAlgorithm(run) {
-  return run.params.algorithm || run.params.model || "Não informado";
+  return run.params.algorithm || run.params.algoritmo || run.params.model || "Não informado";
 }
 
 function formatDate(value, includeTime = false) {
@@ -109,7 +113,7 @@ function renderRuns(runs) {
   if (!runs.length) {
     const row = makeElement("tr");
     const cell = makeElement("td", "empty-table-cell", "Nenhuma execução registrada para os experimentos.");
-    cell.colSpan = 6;
+    cell.colSpan = 7;
     row.append(cell);
     elements.runsTable.append(row);
     return;
@@ -124,15 +128,17 @@ function renderRuns(runs) {
 
     const paramsCell = makeElement("td");
     const params = Object.entries(run.params)
-      .filter(([key]) => key !== "algorithm" && key !== "model")
+      .filter(([key]) => !["algorithm", "algoritmo", "model"].includes(key))
       .map(([key, value]) => `${key}=${value}`);
     paramsCell.append(makeElement("span", "run-params", `${getAlgorithm(run)}${params.length ? ` · ${params.join(" · ")}` : ""}`));
 
     const metrics = run.metrics || {};
+    const valueFor = (keys) => metricText(keys.map((key) => metrics[key]).find((value) => value != null));
     const cells = [
-      metricText(metrics.silhouette_score),
-      metricText(metrics.davies_bouldin_score),
-      metricText(metrics.calinski_harabasz_score),
+      valueFor(["silhouette_score", "silhouette"]),
+      valueFor(["davies_bouldin_score", "davies_bouldin"]),
+      valueFor(["calinski_harabasz_score", "calinski_harabasz"]),
+      valueFor(["inertia"]),
     ].map((value) => makeElement("td", "", value));
     const statusCell = makeElement("td");
     const status = makeElement("span", `run-status ${run.status === "FAILED" ? "is-failed" : run.status === "RUNNING" ? "is-running" : ""}`, statusLabel(run.status));
@@ -241,7 +247,7 @@ function showLoadError(error) {
   elements.runsTable.replaceChildren();
   const row = makeElement("tr");
   const cell = makeElement("td", "", "Não foi possível ler o arquivo de resumo.");
-  cell.colSpan = 6;
+  cell.colSpan = 7;
   row.append(cell);
   elements.runsTable.append(row);
   elements.clusterProfiles.replaceChildren(makeElement("p", "empty-state", "Perfis indisponíveis."));
@@ -249,14 +255,16 @@ function showLoadError(error) {
 }
 
 async function loadSummary() {
-  const response = await fetch(DATA_SOURCE);
-  if (!response.ok) throw new Error(`O servidor respondeu ${response.status} ao abrir ${DATA_SOURCE}.`);
-  const payload = await response.json();
-  if (
-    payload.schema_version !== 1
-    || !["demo", "mlflow"].includes(payload.source)
-    || !Array.isArray(payload.experiments)
-  ) {
+  let payload;
+  for (const source of DATA_SOURCES) {
+    const response = await fetch(source);
+    if (response.status === 404) continue;
+    if (!response.ok) throw new Error(`O servidor respondeu ${response.status} ao abrir ${source}.`);
+    payload = await response.json();
+    break;
+  }
+  if (!payload) throw new Error(`Nenhum resumo foi encontrado: ${DATA_SOURCES.join(", ")}.`);
+  if (payload.schema_version !== 1 || !["demo", "mlflow"].includes(payload.source) || !Array.isArray(payload.experiments)) {
     throw new Error("O arquivo não corresponde ao contrato de resumo de modelos v1.");
   }
   summary = payload;

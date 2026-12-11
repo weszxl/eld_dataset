@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Prévia demonstrativa do ranking de regiões, aguardando os resultados da etapa de ML."
+      content="Visualize os clusters por zona e explore sua distribuição no mapa de Porto Alegre."
     />
     <title>Regiões | Ciclovias POA</title>
     <link
@@ -14,18 +14,20 @@
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
       crossorigin=""
     />
-    <link rel="stylesheet" href="./styles.css?v=brand-pro-v5" />
+    <link rel="stylesheet" href="./styles.css?v=brand-pro-v7" />
     <link rel="stylesheet" href="./charts.css?v=brand-pro-v5" />
-    <link rel="stylesheet" href="./regions.css?v=brand-pro-v5" />
+    <link rel="stylesheet" href="./regions.css?v=brand-pro-v8" />
     <link rel="stylesheet" href="./splash.css?v=brand-pro-v5" />
     <script src="./splash.js?v=brand-pro-v5"></script>
+    <script src="./site-config.js?v=hide-models-v2" defer></script>
+    <script src="./data-config.js?v=data-sources-v1" defer></script>
     <script
       src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
       integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
       crossorigin=""
       defer
     ></script>
-    <script src="./regions.js" defer></script>
+    <script src="./regions.js?v=hex-hover-v3" defer></script>
   </head>
   <body class="regions-page">
     <header class="site-topbar">
@@ -41,7 +43,7 @@
           <a class="page-nav-link" href="./index.html">Mapa</a>
           <a class="page-nav-link" href="./graficos.html">Gráficos</a>
           <a class="page-nav-link is-active" href="./regioes.html" aria-current="page">Regiões</a>
-          <a class="page-nav-link" href="./modelos.html">Modelos</a>
+          <a class="page-nav-link" href="./modelos.html" data-feature="models">Modelos</a>
         </nav>
       </div>
       <button type="button" class="topbar-replay-btn" data-replay-splash>
@@ -52,30 +54,32 @@
     <main class="app-shell">
       <aside class="sidebar regions-sidebar">
         <p class="intro">
-          Prévia da apresentação das regiões e do ranking que serão gerados pela etapa de ML.
+          Explore os clusters por zona e sua distribuição no território de Porto Alegre.
         </p>
         <section id="regionDataStatus" class="data-status" aria-live="polite">
           <span class="status-dot"></span>
-          <span>Demonstração com dados fictícios · aguardando dados da ML</span>
+          <span>Carregando os rótulos de cluster…</span>
         </section>
 
         <section class="region-summary" aria-labelledby="regionSummaryTitle">
           <div class="section-heading">
-            <h2 id="regionSummaryTitle">Ranking das regiões</h2>
+            <h2 id="regionSummaryTitle">Clusters encontrados</h2>
             <span id="regionSummaryCaption" class="section-note"></span>
           </div>
           <p class="control-hint">
-            Exemplos fictícios de como os resultados da ML serão apresentados. Scores, nomes e
-            quantidades abaixo não são resultados calculados nem representam dados reais.
+            As atribuições e contagens vêm do CSV do projeto. Nomes e descrições são ilustrativos;
+            zonas sem rótulo aparecem em cinza.
           </p>
+          <label class="region-toggle" for="hideUnclusteredZones">
+            <input id="hideUnclusteredZones" type="checkbox" />
+            <span class="toggle-ui" aria-hidden="true"></span>
+            <span>Ocultar zonas sem cluster</span>
+          </label>
           <ol id="regionList" class="region-list"></ol>
         </section>
 
         <footer class="sidebar-footer region-footer">
-          <span class="legend-swatch legend-priority"></span>
-          <span>Exemplos</span>
-          <div id="regionLegend" class="region-legend"></div>
-          <p id="regionMethod">Prévia estática · aguardando regiões da ML.</p>
+          <p id="regionMethod">Aguardando os rótulos de cluster.</p>
           <div class="sidebar-footer-actions">
             <button type="button" class="replay-intro-button" data-replay-splash>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
@@ -87,22 +91,30 @@
 
       <section class="map-panel" aria-label="Mapa de regiões de Porto Alegre">
         <div id="regionMap"></div>
-        <button
-          id="regionBaseMapToggle"
-          class="map-base-toggle"
-          type="button"
-          aria-pressed="true"
-          aria-label="Alternar para o mapa de ruas"
-        >
-          Ver mapa de ruas
-        </button>
+        <div class="region-map-controls">
+          <div class="map-base-options" role="group" aria-label="Mapa-base">
+            <button id="regionBaseSatellite" class="map-base-option is-active" type="button" aria-pressed="true">
+              Satélite
+            </button>
+            <button id="regionBaseStreets" class="map-base-option" type="button" aria-pressed="false">
+              Mapa de ruas
+            </button>
+          </div>
+          <button id="regionMapModeToggle" class="region-roads-toggle" type="button" aria-pressed="false">
+            Ver hexágonos
+          </button>
+        </div>
+        <section class="region-map-legend" aria-label="Legenda dos clusters">
+          <strong>Legenda</strong>
+          <div id="regionLegend" class="region-legend"></div>
+        </section>
         <div id="regionLoadError" class="load-error hidden" role="alert">
           <h2>Não foi possível carregar os dados das regiões</h2>
           <p id="regionLoadErrorMessage"></p>
           <p>Confira se o servidor foi iniciado na pasta correta. Veja as instruções em <code>web/README.md</code>.</p>
         </div>
-        <div class="map-attribution">Mapa-base ilustrativo · as regiões serão exibidas após a etapa de ML</div>
-        <div id="regionMapHint" class="region-map-hint">Visualização do território sem agrupamentos reais</div>
+        <div id="regionMapAttribution" class="map-attribution">Ruas coloridas pelo cluster da zona · Dados do projeto</div>
+        <div id="regionMapHint" class="region-map-hint">Rótulos do CSV · nomes de região ilustrativos</div>
       </section>
     </main>
   </body>

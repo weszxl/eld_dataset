@@ -41,15 +41,21 @@ biblioteca Leaflet também precisam de conexão com a internet.
 - Indicadores resumidos e lista das 20 zonas viáveis com maiores valores da
   métrica selecionada.
 - Painel de gráficos em `graficos.html`, com filtros e visualizações interativas
-  alimentadas por uma amostra fictícia. Os resultados reais serão conectados
-  quando a etapa de ML estiver pronta.
-- Painel de regiões em `regioes.html`, com uma prévia estática e fictícia do
-  ranking e da legenda. A página não calcula agrupamentos nem scores; essas
-  informações deverão vir dos resultados da etapa de ML. O mapa mostra somente
-  os contornos das zonas, sem atribuir regiões.
+  alimentadas pela fixture demonstrativa em `public/data/demo/graficos.js`.
+- Painel de regiões em `regioes.html`, que pinta as zonas com os rótulos do CSV
+  `daods-mocados/clusters_zonas_poa.csv`. As contagens são calculadas a partir
+  do CSV e das geometrias Gold; nomes e descrições dos clusters são
+  ilustrativos, não interpretações validadas. A legenda fica sobre o mapa; os
+  controles oferecem o mesmo mapa-base e os mesmos modos de ruas/hexágonos do
+  mapa principal. Os modos são exclusivos: ruas não aparecem junto dos polígonos.
+  O filtro “Ocultar zonas sem cluster” funciona nos dois modos.
+- Painel de modelos em `modelos.html`, que lê primeiro o resumo exportado em
+  `public/data/modelos.json` e usa `public/data/demo/modelos.json` como fallback.
+  O link está oculto temporariamente e pode ser reativado em `site-config.js`.
 
-As telas de gráficos e regiões identificam explicitamente os dados de
-demonstração, que não representam medições nem resultados do modelo.
+As fixtures demonstrativas ficam organizadas em `public/data/demo/`. A página
+de regiões distingue os rótulos importados dos nomes ilustrativos. O painel de
+modelos identifica a origem `demo` ou `mlflow` no status.
 
 ## Dados utilizados
 
@@ -61,6 +67,12 @@ O mapa principal usa os dados das zonas nesta ordem:
 
 Além disso, precisa de `public/data/ruas_por_hexagono_poa.geojson`, com os
 trechos recortados pelos hexágonos e associados à respectiva zona.
+
+Os caminhos consumidos pelas páginas de mapa ficam centralizados em
+`web/data-config.js`. `dataset_zonas_poa.csv` é a tabela sem geometria; os mapas
+consomem `tabela_mestra_zonas_poa.geojson`, gerado junto com o CSV e o GPKG pelo
+pipeline de agregação. A legenda compacta de clusters fica no canto inferior
+esquerdo do mapa de regiões.
 
 Para atualizar o Dataset Gold copiado para o site, execute na raiz:
 
@@ -74,11 +86,49 @@ Para gerar ou atualizar a camada de ruas recortada pelas zonas, execute na raiz:
 python -m src.pipeline.export_web_roads
 ```
 
+Quando mudar a malha ou os dados limpos, regenere e publique nesta ordem:
+
+```bash
+python -m src.pipeline.build_grid
+python -m src.pipeline.aggregate_pillars
+cp data/4_gold/tabela_mestra_zonas_poa.geojson web/public/data/tabela_mestra_zonas_poa.geojson
+python -m src.pipeline.export_web_roads
+```
+
+Se os IDs de zona mudarem, atualize também
+`web/daods-mocados/clusters_zonas_poa.csv` com as colunas `id_zona,Cluster`.
+Os candidatos de GeoJSON e demais arquivos de entrada do mapa são configurados
+em um só lugar, `web/data-config.js`.
+
 Quando a etapa de ML gerar o GeoJSON final, copie-o para
 `web/public/data/mapa_prioridade_poa.geojson`. O mapa principal passará a
-preferir automaticamente esse arquivo. As páginas de gráficos e regiões usam
-dados de demonstração independentes até que sejam conectadas às saídas finais
-da ML.
+preferir automaticamente esse arquivo.
+
+### Regiões, modelos e dados demonstrativos
+
+- `web/daods-mocados/clusters_zonas_poa.csv` contém os rótulos por `id_zona`
+  usados no mapa de regiões. Zonas ausentes no CSV aparecem sem cluster.
+- `web/public/data/demo/regioes.json` guarda nomes, descrições e cores
+  ilustrativos associados aos IDs de cluster.
+- `web/public/data/demo/graficos.js` guarda o gerador determinístico da amostra
+  fictícia usada pelo painel de gráficos.
+- `web/public/data/demo/modelos.json` preserva os runs e perfis fictícios como
+  fallback; não substitui um resumo real exportado.
+- `data/daods-mocados/mlflow_cicloviaria.db` é o banco local de tracking. Ele
+  fica fora de `web/` para não ser servido como arquivo público.
+
+Para atualizar os dados da página de modelos a partir desse banco, execute na
+raiz do repositório:
+
+```bash
+python -m src.ml.export_mlflow_summary \
+  --tracking-uri sqlite:///data/daods-mocados/mlflow_cicloviaria.db
+```
+
+O exportador grava somente os experimentos, parâmetros e métricas suportados
+em `web/public/data/modelos.json`. O browser não acessa o banco SQLite. Para
+voltar à demonstração, remova o resumo gerado; a página então carrega a fixture
+em `public/data/demo/modelos.json`.
 
 ## Estrutura
 
@@ -86,10 +136,12 @@ da ML.
 - `styles.css` — sistema visual compartilhado, aparência e comportamento responsivo.
 - `splash.css` e `splash.js` — splash screen de abertura em vídeo com controles de som e atalho para pular.
 - `app.js` — carregamento dos dados, filtros, mapa de ruas e detalhes.
+- `data-config.js` — caminhos compartilhados das zonas, ruas e clusters.
+- `site-config.js` — flags de visibilidade das páginas; `showModelsPage` pode ser ativada novamente.
 - `../src/pipeline/export_web_roads.py` — recorte das ruas pelos hexágonos e
   exportação do GeoJSON usado pela aplicação.
-- `graficos.html`, `charts.css` e `charts.js` — painel interativo com dados fictícios.
-- `regioes.html`, `regions.css` e `regions.js` — prévia fictícia do ranking e do mapa de regiões.
+- `graficos.html`, `charts.css` e `charts.js` — painel interativo; a amostra fictícia fica em `public/data/demo/graficos.js`.
+- `regioes.html`, `regions.css` e `regions.js` — mapa de clusters com rótulos CSV e catálogo ilustrativo.
 - `modelos.html`, `modelos.css` e `modelos.js` — painel de experimentos de clusterização e explicabilidade.
 - `public/videos/` — vídeo de abertura da splash screen.
-- `public/data/` — GeoJSONs e resumos consumidos pelo site.
+- `public/data/` — GeoJSONs, resumo do MLflow e fixtures demonstrativas consumidas pelo site.

@@ -8,11 +8,12 @@
       content="Acompanhe experimentos de clusterização, perfis dos grupos e explicações dos modelos para Porto Alegre."
     />
     <title>Modelos e clusters | Ciclovias POA</title>
-    <link rel="stylesheet" href="./styles.css?v=brand-pro-v5" />
+    <link rel="stylesheet" href="./styles.css?v=brand-pro-v7" />
     <link rel="stylesheet" href="./charts.css?v=brand-pro-v5" />
     <link rel="stylesheet" href="./modelos.css?v=brand-pro-v5" />
     <link rel="stylesheet" href="./splash.css?v=brand-pro-v5" />
     <script src="./splash.js?v=brand-pro-v5"></script>
+    <script src="./site-config.js?v=hide-models-v2" defer></script>
     <script src="./modelos.js" defer></script>
   </head>
   <body class="charts-page models-page">
@@ -29,7 +30,7 @@
           <a class="page-nav-link" href="./index.html">Mapa</a>
           <a class="page-nav-link" href="./graficos.html">Gráficos</a>
           <a class="page-nav-link" href="./regioes.html">Regiões</a>
-          <a class="page-nav-link is-active" href="./modelos.html" aria-current="page">Modelos</a>
+          <a class="page-nav-link is-active" href="./modelos.html" aria-current="page" data-feature="models">Modelos</a>
         </nav>
       </div>
       <button type="button" class="topbar-replay-btn" data-replay-splash>
@@ -161,11 +162,12 @@
                 <th scope="col">Silhouette</th>
                 <th scope="col">Davies–Bouldin</th>
                 <th scope="col">Calinski–Harabasz</th>
+                <th scope="col">Inércia</th>
                 <th scope="col">Estado</th>
               </tr>
             </thead>
             <tbody id="modelsRunsTable">
-              <tr><td colspan="6">Carregando execuções…</td></tr>
+              <tr><td colspan="7">Carregando execuções…</td></tr>
             </tbody>
           </table>
         </div>

@@ -5,15 +5,18 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 SCHEMA_VERSION = 1
 EXPERIMENT_NAMES = (
-    "01_clusterizacao_pilares",
-    "02_assertividade_externa_risco",
-    "03_rf_explicativo_clusters",
+        "01_clusterizacao_pilares",
+        "02_assertividade_externa_risco",
+        "03_rf_explicativo_clusters",
+        "Projeto_2_Segmentacao_Cicloviaria_POA",
 )
 PUBLIC_SUMMARY_ARTIFACT = "web_summary.json"
 
@@ -123,6 +126,73 @@ def build_summary(client: Any) -> dict[str, Any]:
     }
 
 
+def build_sqlite_summary(tracking_uri: str) -> dict[str, Any]:
+    """Build a browser-safe summary directly from a local SQLite tracking store."""
+    prefix = "sqlite:///"
+    if not tracking_uri.startswith(prefix):
+        raise ValueError("The SQLite fallback requires a sqlite:/// tracking URI.")
+
+    raw_path = unquote(tracking_uri[len(prefix):].split("?", 1)[0])
+    database_path = Path(raw_path)
+    if not database_path.is_absolute():
+        database_path = Path.cwd() / database_path
+    sqlite_uri = f"file:{database_path.resolve().as_posix()}?mode=ro"
+    placeholders = ",".join("?" for _ in EXPERIMENT_NAMES)
+
+    with sqlite3.connect(sqlite_uri, uri=True) as connection:
+        connection.row_factory = sqlite3.Row
+        experiment_rows = connection.execute(
+            f"SELECT experiment_id, name FROM experiments "
+            f"WHERE name IN ({placeholders}) AND lifecycle_stage = 'active' "
+            "ORDER BY experiment_id",
+            EXPERIMENT_NAMES,
+        ).fetchall()
+        experiments = []
+        for experiment in experiment_rows:
+            run_rows = connection.execute(
+                "SELECT run_uuid, name, status, start_time, end_time FROM runs "
+                "WHERE experiment_id = ? AND lifecycle_stage = 'active' "
+                "ORDER BY start_time",
+                (experiment["experiment_id"],),
+            ).fetchall()
+            runs = []
+            for run in run_rows:
+                run_id = str(run["run_uuid"])
+                params = connection.execute(
+                    "SELECT key, value FROM params WHERE run_uuid = ? ORDER BY key",
+                    (run_id,),
+                ).fetchall()
+                metric_rows = connection.execute(
+                    "SELECT key, value FROM metrics WHERE run_uuid = ? ORDER BY timestamp",
+                    (run_id,),
+                ).fetchall()
+                metrics = {
+                    row["key"]: number
+                    for row in metric_rows
+                    if (number := _finite_number(row["value"])) is not None
+                }
+                runs.append(
+                    {
+                        "run_id": run_id,
+                        "name": run["name"] or run_id,
+                        "status": run["status"],
+                        "start_time": _iso_timestamp(run["start_time"]),
+                        "end_time": _iso_timestamp(run["end_time"]),
+                        "params": {row["key"]: str(row["value"]) for row in params},
+                        "metrics": metrics,
+                        "clusters": [],
+                    }
+                )
+            experiments.append({"name": experiment["name"], "runs": runs})
+
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "source": "mlflow",
+        "generated_at": datetime.now(UTC).isoformat(),
+        "experiments": experiments,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -141,11 +211,16 @@ def main() -> None:
     try:
         from mlflow.tracking import MlflowClient
     except ImportError as error:
-        parser.error("MLflow is optional; install it with `python -m pip install mlflow` to export real runs.")
-        raise error
+        if not args.tracking_uri or not args.tracking_uri.startswith("sqlite:///"):
+            parser.error(
+                "MLflow is optional; install it with `python -m pip install mlflow` "
+                "or pass a local sqlite:/// tracking URI."
+            )
+        payload = build_sqlite_summary(args.tracking_uri)
+    else:
+        client = MlflowClient(tracking_uri=args.tracking_uri)
+        payload = build_summary(client)
 
-    client = MlflowClient(tracking_uri=args.tracking_uri)
-    payload = build_summary(client)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
