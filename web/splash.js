@@ -1,10 +1,11 @@
 (() => {
   const SESSION_KEY = "ciclovias_poa_splash_seen";
+  const INTERNAL_NAV_KEY = "ciclovias_poa_internal_nav";
   const VIDEO_SRC = "./public/videos/ciclovias-poa-intro.mp4";
-  const PLAYBACK_RATE = 2.15;
+  const PLAYBACK_RATE = 1.85;
   const END_HOLD_MS = 260;
   const FADE_DURATION_MS = 480;
-  const SAFETY_TIMEOUT_MS = 8500;
+  const SAFETY_TIMEOUT_MS = 9500;
 
   const ICON_MUTED = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>`;
   const ICON_SOUND = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
@@ -15,31 +16,31 @@
     return path === "/" || path.endsWith("/") || path.endsWith("/index.html");
   }
 
-  function getNavigationType() {
-    try {
-      const entries = performance.getEntriesByType("navigation");
-      if (entries && entries.length > 0) return entries[0].type;
-    } catch {
-      // Fallback silencioso
-    }
-    return "navigate";
-  }
-
   function hasForcedQuery() {
     const params = new URLSearchParams(window.location.search);
     return params.get("intro") === "1" || params.get("splash") === "1";
   }
 
-  function shouldShowSplash() {
-    if (hasForcedQuery()) return true;
+  function consumeInternalNavFlag() {
     try {
-      const alreadySeen = sessionStorage.getItem(SESSION_KEY) === "1";
-      if (!alreadySeen) return true;
-      if (isHomePage() && getNavigationType() === "reload") return true;
+      const flag = sessionStorage.getItem(INTERNAL_NAV_KEY) === "1";
+      sessionStorage.removeItem(INTERNAL_NAV_KEY);
+      return flag;
     } catch {
-      return isHomePage();
+      return false;
     }
-    return false;
+  }
+
+  function shouldShowSplash() {
+    const cameFromInternalNav = consumeInternalNavFlag();
+    if (hasForcedQuery()) return true;
+    if (cameFromInternalNav) return false;
+    if (isHomePage()) return true;
+    try {
+      return sessionStorage.getItem(SESSION_KEY) !== "1";
+    } catch {
+      return true;
+    }
   }
 
   function markSplashSeen() {
@@ -65,7 +66,7 @@
     }
   }
 
-  function mountSplash({ manual = false } = {}) {
+  function mountSplash() {
     if (activeOverlay) return;
 
     const root = document.documentElement;
@@ -80,12 +81,10 @@
     overlay.setAttribute("aria-label", "Abertura Ciclovias POA");
 
     overlay.innerHTML = `
-      <div class="splash-stage">
+      <div class="splash-stage" title="Clique para ativar o som">
         <video
           class="splash-video"
           src="${VIDEO_SRC}"
-          autoplay
-          muted
           playsinline
           preload="auto"
           aria-label="Animação de abertura Ciclovias POA"
@@ -96,9 +95,9 @@
         <span>Porto Alegre · Inteligência Cicloviária</span>
       </div>
       <div class="splash-controls">
-        <button type="button" class="splash-btn splash-btn-sound" aria-pressed="false" aria-label="Ativar som da abertura">
-          ${ICON_MUTED}
-          <span>Ativar som</span>
+        <button type="button" class="splash-btn splash-btn-sound" aria-pressed="true" aria-label="Silenciar abertura">
+          ${ICON_SOUND}
+          <span>Som ativo</span>
         </button>
         <button type="button" class="splash-btn splash-btn-skip" aria-label="Pular introdução">
           <span>Pular intro</span>
@@ -111,12 +110,43 @@
       </div>
     `;
 
+    const stage = overlay.querySelector(".splash-stage");
     const video = overlay.querySelector(".splash-video");
     const soundButton = overlay.querySelector(".splash-btn-sound");
     const skipButton = overlay.querySelector(".splash-btn-skip");
     const progressFill = overlay.querySelector(".splash-progress-fill");
 
     let dismissed = false;
+
+    function applyPlaybackRate() {
+      video.defaultPlaybackRate = PLAYBACK_RATE;
+      video.playbackRate = PLAYBACK_RATE;
+      if ("preservesPitch" in video) video.preservesPitch = true;
+    }
+
+    function updateSoundButton(needsUserGesture = false) {
+      const isMuted = video.muted;
+      soundButton.classList.toggle("is-attention", isMuted && needsUserGesture);
+      soundButton.setAttribute("aria-pressed", String(!isMuted));
+      soundButton.setAttribute(
+        "aria-label",
+        isMuted ? "Ativar som da abertura" : "Silenciar abertura",
+      );
+      soundButton.innerHTML = `${isMuted ? ICON_MUTED : ICON_SOUND}<span>${
+        isMuted ? (needsUserGesture ? "Clique para ativar som" : "Ativar som") : "Som ativo"
+      }</span>`;
+    }
+
+    function enableSound() {
+      if (!video.muted) return;
+      video.muted = false;
+      video.volume = 1;
+      applyPlaybackRate();
+      if (video.paused) {
+        video.play().catch(() => {});
+      }
+      updateSoundButton(false);
+    }
 
     function handleKeydown(event) {
       if (event.key === "Escape" || event.key === "Enter" || event.key === " ") {
@@ -149,47 +179,33 @@
       }, FADE_DURATION_MS);
     }
 
-    function updateSoundButton() {
-      const isMuted = video.muted;
-      soundButton.setAttribute("aria-pressed", String(!isMuted));
-      soundButton.setAttribute(
-        "aria-label",
-        isMuted ? "Ativar som da abertura" : "Silenciar abertura",
-      );
-      soundButton.innerHTML = `${isMuted ? ICON_MUTED : ICON_SOUND}<span>${
-        isMuted ? "Ativar som" : "Som ativo"
-      }</span>`;
-    }
-
-    soundButton.addEventListener("click", () => {
-      video.muted = !video.muted;
-      if (!video.muted && video.paused) {
-        video.play().catch(() => {});
+    soundButton.addEventListener("click", (event) => {
+      event.stopPropagation();
+      if (video.muted) {
+        enableSound();
+      } else {
+        video.muted = true;
+        updateSoundButton(false);
       }
-      updateSoundButton();
     });
 
-    skipButton.addEventListener("click", () => dismiss());
-    window.addEventListener("keydown", handleKeydown);
+    stage.addEventListener("click", () => {
+      if (video.muted) {
+        enableSound();
+      }
+    });
 
-    function applyPlaybackRate() {
-      video.defaultPlaybackRate = PLAYBACK_RATE;
-      video.playbackRate = PLAYBACK_RATE;
-    }
+    skipButton.addEventListener("click", (event) => {
+      event.stopPropagation();
+      dismiss();
+    });
+    window.addEventListener("keydown", handleKeydown);
 
     applyPlaybackRate();
 
     video.addEventListener("loadedmetadata", applyPlaybackRate);
-
-    video.addEventListener("loadeddata", () => {
-      applyPlaybackRate();
-      video.classList.add("is-ready");
-    });
-
-    video.addEventListener("playing", () => {
-      applyPlaybackRate();
-      video.classList.add("is-ready");
-    });
+    video.addEventListener("loadeddata", applyPlaybackRate);
+    video.addEventListener("playing", applyPlaybackRate);
 
     video.addEventListener("timeupdate", () => {
       if (video.duration && Number.isFinite(video.duration)) {
@@ -210,48 +226,68 @@
     document.body.append(overlay);
     activeOverlay = overlay;
 
-    // Força muted para garantir autoplay em todos os navegadores; se manual, tenta com som e faz fallback
-    video.muted = !manual;
-    const playPromise = video.play();
-    if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch(() => {
-        video.muted = true;
-        updateSoundButton();
-        video.play().catch(() => {
-          dismissTimer = window.setTimeout(() => dismiss(), 1400);
+    // Tenta iniciar com som primeiro; se a política do navegador bloquear autoplay com áudio,
+    // inicia no modo silencioso sem travar a animação e destaca o botão para ativar o som com 1 clique.
+    video.muted = false;
+    video.volume = 1;
+    const playWithSound = video.play();
+    if (playWithSound && typeof playWithSound.then === "function") {
+      playWithSound
+        .then(() => {
+          applyPlaybackRate();
+          updateSoundButton(false);
+        })
+        .catch(() => {
+          video.muted = true;
+          updateSoundButton(true);
+          video
+            .play()
+            .then(() => applyPlaybackRate())
+            .catch(() => {
+              dismissTimer = window.setTimeout(() => dismiss(), 1400);
+            });
         });
-      });
+    } else {
+      updateSoundButton(false);
     }
-    updateSoundButton();
 
     safetyTimer = window.setTimeout(() => dismiss(), SAFETY_TIMEOUT_MS);
   }
 
-  function bindReplayTriggers() {
+  function bindNavigationAndReplay() {
+    document.querySelectorAll("a[href^='./']").forEach((link) => {
+      link.addEventListener("click", () => {
+        try {
+          sessionStorage.setItem(INTERNAL_NAV_KEY, "1");
+        } catch {
+          // Ignora
+        }
+      });
+    });
+
     document.querySelectorAll("[data-replay-splash]").forEach((trigger) => {
       trigger.addEventListener("click", () => {
-        mountSplash({ manual: true });
+        mountSplash();
       });
     });
   }
 
-  // Decide imediatamente (antes do DOMContentLoaded) para evitar qualquer flash do conteúdo
   const willShow = shouldShowSplash();
   if (willShow) {
     document.documentElement.classList.add("splash-pending");
   }
 
   window.CicloviasSplash = {
-    replay: () => mountSplash({ manual: true }),
+    replay: () => mountSplash(),
   };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => {
-      bindReplayTriggers();
-      if (willShow) mountSplash({ manual: false });
+      bindNavigationAndReplay();
+      if (willShow) mountSplash();
     });
   } else {
-    bindReplayTriggers();
-    if (willShow) mountSplash({ manual: false });
+    bindNavigationAndReplay();
+    if (willShow) mountSplash();
   }
 })();

@@ -8,32 +8,35 @@
       content="Explore gráficos interativos sobre mobilidade, acidentes e indicadores por zona em Porto Alegre."
     />
     <title>Gráficos | Ciclovias POA</title>
-    <link rel="stylesheet" href="./styles.css?v=brand-pro-v4" />
-    <link rel="stylesheet" href="./charts.css?v=brand-pro-v4" />
-    <link rel="stylesheet" href="./splash.css?v=brand-pro-v4" />
-    <script src="./splash.js?v=brand-pro-v4"></script>
+    <link rel="stylesheet" href="./styles.css?v=brand-pro-v5" />
+    <link rel="stylesheet" href="./charts.css?v=brand-pro-v5" />
+    <link rel="stylesheet" href="./splash.css?v=brand-pro-v5" />
+    <script src="./splash.js?v=brand-pro-v5"></script>
     <script src="./charts.js" defer></script>
   </head>
   <body class="charts-page">
-    <main class="dashboard-shell">
-      <header class="dashboard-header">
-        <div class="brand">
-          <a class="brand-home" href="./index.html" aria-label="Ciclovias POA — início">
-            <span class="brand-accent" aria-hidden="true"></span>
-            <span class="brand-text">
-              <span class="brand-title">Ciclovias POA</span>
-              <span class="brand-subtitle">Porto Alegre · Mobilidade</span>
-            </span>
-          </a>
-        </div>
+    <header class="site-topbar">
+      <div class="site-topbar-left">
+        <a class="brand-home" href="./index.html" aria-label="Ciclovias POA — início">
+          <span class="brand-accent" aria-hidden="true"></span>
+          <span class="brand-text">
+            <span class="brand-title">Ciclovias POA</span>
+            <span class="brand-subtitle">Porto Alegre · Mobilidade</span>
+          </span>
+        </a>
         <nav class="page-nav" aria-label="Navegação principal">
           <a class="page-nav-link" href="./index.html">Mapa</a>
           <a class="page-nav-link is-active" href="./graficos.html" aria-current="page">Gráficos</a>
           <a class="page-nav-link" href="./regioes.html">Regiões</a>
           <a class="page-nav-link" href="./modelos.html">Modelos</a>
         </nav>
-      </header>
-
+      </div>
+      <button type="button" class="topbar-replay-btn" data-replay-splash>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+        <span>Rever abertura</span>
+      </button>
+    </header>
+    <main class="dashboard-shell">
       <section class="dashboard-intro">
         <div>
           <p class="eyebrow">Painel de análise</p>

@@ -67,12 +67,64 @@ select {
   font: inherit;
 }
 
+.site-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 600;
+  display: flex;
+  min-height: 62px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  background: rgb(255 255 255 / 96%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 4px rgb(15 31 47 / 4%);
+  gap: 16px;
+}
+
+.site-topbar-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 26px;
+}
+
+.topbar-replay-btn {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  color: var(--ink-secondary);
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color 140ms ease, background 140ms ease, border-color 140ms ease;
+}
+
+.topbar-replay-btn:hover {
+  color: var(--navy-900);
+  background: var(--accent-tint);
+  border-color: var(--accent-tint-strong);
+}
+
+.topbar-replay-btn:focus-visible {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 2px;
+}
+
 .app-shell {
   display: grid;
-  grid-template-columns: 396px minmax(0, 1fr);
+  grid-template-columns: 388px minmax(0, 1fr);
   width: 100%;
-  height: 100vh;
-  min-height: 640px;
+  height: calc(100vh - 62px);
+  min-height: 580px;
   padding: 14px;
   gap: 14px;
   background:
@@ -168,9 +220,9 @@ select {
 }
 
 .page-nav {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-top: 16px;
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0;
   padding: 4px;
   background: var(--surface-subtle);
   border: 1px solid var(--line);
@@ -183,7 +235,7 @@ select {
   min-height: 34px;
   align-items: center;
   justify-content: center;
-  padding: 0 12px;
+  padding: 0 15px;
   color: var(--ink-secondary);
   border-radius: 8px;
   font-size: 12px;
@@ -235,7 +287,7 @@ h1 {
 }
 
 .intro {
-  margin: 16px 0 14px;
+  margin: 0 0 14px;
   color: var(--ink-secondary);
   font-size: 13px;
   line-height: 1.58;
@@ -865,9 +917,38 @@ h1 {
     min-width: 360px;
   }
 
+  .site-topbar {
+    position: static;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .site-topbar-left {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .site-topbar .page-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .site-topbar .page-nav-link {
+    min-height: 32px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+
+  .topbar-replay-btn {
+    display: none;
+  }
+
   .app-shell {
     height: auto;
-    min-height: 100vh;
+    min-height: calc(100vh - 104px);
     grid-template-columns: 1fr;
     grid-template-rows: auto minmax(56vh, 1fr);
     padding: 8px;

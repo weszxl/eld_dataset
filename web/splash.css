@@ -42,6 +42,7 @@ html.splash-pending body::before {
   max-height: 82vh;
   align-items: center;
   justify-content: center;
+  cursor: pointer;
 }
 
 .splash-video {
@@ -51,8 +52,7 @@ html.splash-pending body::before {
   max-height: 82vh;
   object-fit: contain;
   border-radius: 14px;
-  opacity: 0;
-  transition: opacity 380ms ease;
+  opacity: 1;
   /* Integra suavemente as bordas do vídeo 16:9 ao fundo claro em qualquer proporção de tela */
   -webkit-mask-image: linear-gradient(
       to right,
@@ -86,10 +86,6 @@ html.splash-pending body::before {
   mask-composite: intersect;
 }
 
-.splash-video.is-ready {
-  opacity: 1;
-}
-
 .splash-meta {
   position: absolute;
   bottom: 28px;
@@ -103,8 +99,6 @@ html.splash-pending body::before {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  opacity: 0;
-  animation: splashFadeIn 600ms ease 250ms forwards;
 }
 
 .splash-meta-dot {
@@ -122,8 +116,6 @@ html.splash-pending body::before {
   align-items: center;
   gap: 10px;
   z-index: 2;
-  opacity: 0;
-  animation: splashFadeIn 500ms ease 200ms forwards;
 }
 
 .splash-btn {
@@ -133,12 +125,12 @@ html.splash-pending body::before {
   justify-content: center;
   padding: 0 15px;
   color: #1f364d;
-  background: rgb(255 255 255 / 72%);
+  background: rgb(255 255 255 / 78%);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgb(26 47 68 / 14%);
+  border: 1px solid rgb(26 47 68 / 16%);
   border-radius: 999px;
-  box-shadow: 0 4px 16px rgb(17 34 51 / 8%);
+  box-shadow: 0 4px 16px rgb(17 34 51 / 9%);
   cursor: pointer;
   font-family: "DM Sans", sans-serif;
   font-size: 12px;
@@ -160,6 +152,18 @@ html.splash-pending body::before {
   border-color: #1f364d;
   box-shadow: 0 8px 22px rgb(17 34 51 / 18%);
   transform: translateY(-1px);
+}
+
+.splash-btn-sound.is-attention {
+  color: #fff;
+  background: #223b54;
+  border-color: #223b54;
+  animation: splashPulse 1.8s ease-in-out infinite;
+}
+
+.splash-btn-sound.is-attention:hover {
+  background: #162b3f;
+  border-color: #162b3f;
 }
 
 .splash-btn:focus-visible {
@@ -202,17 +206,16 @@ html.splash-pending body::before {
   width: 0%;
   height: 100%;
   background: linear-gradient(90deg, #456888, #1a2f44);
-  transition: width 140ms linear;
+  transition: width 120ms linear;
 }
 
-@keyframes splashFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
+@keyframes splashPulse {
+  0%,
+  100% {
+    box-shadow: 0 4px 16px rgb(22 43 63 / 22%), 0 0 0 0 rgb(34 59 84 / 32%);
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  50% {
+    box-shadow: 0 4px 16px rgb(22 43 63 / 22%), 0 0 0 8px rgb(34 59 84 / 0%);
   }
 }
 
@@ -225,10 +228,8 @@ html.splash-pending body::before {
     transform: none;
   }
 
-  .splash-meta,
-  .splash-controls {
+  .splash-btn-sound.is-attention {
     animation: none;
-    opacity: 1;
   }
 }
 
