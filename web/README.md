@@ -22,8 +22,8 @@ biblioteca Leaflet também precisam de conexão com a internet.
 
 ## O que já funciona
 
-- Logo oficial em PNG transparente e identidade visual em azul-marinho alinhadas à marca em todas as páginas.
-- Splash screen em vídeo na abertura do site com controle de som, botão para pular (`Esc`) e opção para rever no rodapé.
+- Identidade visual em azul-marinho com cabeçalho tipográfico limpo e consistente em todas as páginas.
+- Splash screen em vídeo acelerado na abertura do site com controle de som, botão para pular (`Esc`) e opção para rever no rodapé.
 - Mapa navegável que colore somente os trechos de rua, sem preencher os
   hexágonos.
 - Botão no mapa para alternar entre ruas coloridas e hexágonos preenchidos.
@@ -91,5 +91,5 @@ da ML.
 - `graficos.html`, `charts.css` e `charts.js` — painel interativo com dados fictícios.
 - `regioes.html`, `regions.css` e `regions.js` — prévia fictícia do ranking e do mapa de regiões.
 - `modelos.html`, `modelos.css` e `modelos.js` — painel de experimentos de clusterização e explicabilidade.
-- `public/images/` e `public/videos/` — logo oficial e vídeo de abertura da splash screen.
+- `public/videos/` — vídeo de abertura da splash screen.
 - `public/data/` — GeoJSONs e resumos consumidos pelo site.

@@ -164,7 +164,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0 0 26px;
-  padding: 20px 22px;
+  padding: 22px 24px;
   list-style: none;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -174,11 +174,11 @@
 
 .project-stages li {
   position: relative;
-  display: grid;
-  grid-template-columns: 16px minmax(0, 1fr);
-  align-content: start;
-  padding: 0 16px 0 0;
-  gap: 5px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0 18px 0 0;
+  gap: 10px;
 }
 
 .project-stages li::before {
@@ -200,10 +200,11 @@
 }
 
 .stage-marker {
+  position: relative;
   z-index: 1;
   width: 14px;
   height: 14px;
-  margin-top: 1px;
+  flex: 0 0 14px;
   background: #dce4ee;
   border: 3px solid var(--surface);
   border-radius: 50%;
@@ -222,7 +223,6 @@
 
 .project-stages li > div {
   display: grid;
-  grid-column: 2;
   gap: 4px;
 }
 
@@ -240,8 +240,7 @@
 }
 
 .stage-state {
-  grid-column: 2;
-  margin-top: 3px;
+  margin-top: -2px;
   color: var(--accent-mid);
   font-size: 11px;
   font-weight: 700;
@@ -763,13 +762,21 @@
 
   .project-stages {
     grid-template-columns: minmax(0, 1fr);
-    padding: 16px;
+    padding: 18px 16px;
     gap: 16px;
   }
 
   .project-stages li {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
     min-height: 46px;
     padding-right: 0;
+    gap: 4px 10px;
+  }
+
+  .project-stages li > div,
+  .project-stages .stage-state {
+    grid-column: 2;
   }
 
   .project-stages li::before,

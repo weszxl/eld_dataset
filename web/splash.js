@@ -1,10 +1,10 @@
 (() => {
   const SESSION_KEY = "ciclovias_poa_splash_seen";
   const VIDEO_SRC = "./public/videos/ciclovias-poa-intro.mp4";
-  const POSTER_SRC = "./public/images/ciclovias-poa-logo.png";
-  const END_HOLD_MS = 380;
-  const FADE_DURATION_MS = 620;
-  const SAFETY_TIMEOUT_MS = 14000;
+  const PLAYBACK_RATE = 2.15;
+  const END_HOLD_MS = 260;
+  const FADE_DURATION_MS = 480;
+  const SAFETY_TIMEOUT_MS = 8500;
 
   const ICON_MUTED = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>`;
   const ICON_SOUND = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
@@ -84,7 +84,6 @@
         <video
           class="splash-video"
           src="${VIDEO_SRC}"
-          poster="${POSTER_SRC}"
           autoplay
           muted
           playsinline
@@ -173,11 +172,22 @@
     skipButton.addEventListener("click", () => dismiss());
     window.addEventListener("keydown", handleKeydown);
 
+    function applyPlaybackRate() {
+      video.defaultPlaybackRate = PLAYBACK_RATE;
+      video.playbackRate = PLAYBACK_RATE;
+    }
+
+    applyPlaybackRate();
+
+    video.addEventListener("loadedmetadata", applyPlaybackRate);
+
     video.addEventListener("loadeddata", () => {
+      applyPlaybackRate();
       video.classList.add("is-ready");
     });
 
     video.addEventListener("playing", () => {
+      applyPlaybackRate();
       video.classList.add("is-ready");
     });
 

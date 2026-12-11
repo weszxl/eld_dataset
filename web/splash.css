@@ -9,7 +9,7 @@ html.splash-pending body::before {
   position: fixed;
   inset: 0;
   z-index: 9998;
-  background: radial-gradient(ellipse at center, #f1f0ea 0%, #e7e6df 60%, #dfded6 100%);
+  background: radial-gradient(ellipse at center, #ecebe4 0%, #e4e2d9 58%, #dbd9ce 100%);
   content: "";
 }
 
@@ -22,10 +22,10 @@ html.splash-pending body::before {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: radial-gradient(ellipse at center, #f1f0ea 0%, #e7e6df 60%, #dfded6 100%);
+  background: radial-gradient(ellipse at center, #ecebe4 0%, #e4e2d9 58%, #dbd9ce 100%);
   opacity: 1;
-  transition: opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 
@@ -57,30 +57,30 @@ html.splash-pending body::before {
   -webkit-mask-image: linear-gradient(
       to right,
       transparent 0%,
-      #000 5%,
-      #000 95%,
+      #000 10%,
+      #000 90%,
       transparent 100%
     ),
     linear-gradient(
       to bottom,
       transparent 0%,
-      #000 5%,
-      #000 95%,
+      #000 9%,
+      #000 91%,
       transparent 100%
     );
   -webkit-mask-composite: source-in;
   mask-image: linear-gradient(
       to right,
       transparent 0%,
-      #000 5%,
-      #000 95%,
+      #000 10%,
+      #000 90%,
       transparent 100%
     ),
     linear-gradient(
       to bottom,
       transparent 0%,
-      #000 5%,
-      #000 95%,
+      #000 9%,
+      #000 91%,
       transparent 100%
     );
   mask-composite: intersect;
