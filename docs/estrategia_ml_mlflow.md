@@ -33,7 +33,7 @@ No mundo real não existe uma coluna oficial da prefeitura com a nota pronta jun
 1. **Etapa 1 — Não Supervisionada (`src/ml/clustering.py`):**
    - **KDE / DBSCAN** nos `1.549` pontos de acidentes (`limpo_03`) → identifica os focos históricos reais (`is_hotspot_acidentes`).
    - **Clusterização (`K-Means`, `HDBSCAN` ou `GMM`)** sobre as `2.249` zonas `viavel_ml` com **todos os 6 pilares padronizados** → descobre os perfis reais de Porto Alegre (`cluster_id` e `perfil_zona`), garantindo que nenhum pilar domine sozinho.
-   - **Saída intermediária:** `data/4_gold/dataset_zonas_clusterizado.gpkg`.
+   - **Saída intermediária:** `data/4_gold/zonas_clusterizadas.csv` (unida por `id_zona` com `dataset_zonas_poa.gpkg`).
 
 2. **Etapa 2 — Supervisionada com Random Forest (`src/ml/train_mlflow.py`):**
    - Usa o `cluster_id` como variável alvo (`y`) em um `RandomForestClassifier` para:

@@ -174,7 +174,7 @@ def aggregate_pilar1_cruzamentos(grid: gpd.GeoDataFrame) -> pd.DataFrame:
     neighbors: dict[int, set[int]] = defaultdict(set)
     node_coords: dict[int, tuple[float, float]] = {}
 
-    for u, v, geom in zip(cruz["u"], cruz["v"], cruz.geometry):
+    for u, v, geom in zip(cruz["u"], cruz["v"], cruz.geometry, strict=True):
         if geom is None or geom.is_empty:
             continue
         u_int, v_int = int(u), int(v)
@@ -220,7 +220,7 @@ def aggregate_pilar1_vias_e_declividade(grid: gpd.GeoDataFrame) -> pd.DataFrame:
     inc = pd.read_csv(RAW / "inclinacao_por_rua_poa_limpo.csv")
     inc_exact: dict[str, list[float]] = defaultdict(list)
     inc_token: dict[str, list[float]] = defaultdict(list)
-    for nome, val in zip(inc["nome_rua"], inc["inclinacao_media_pct"]):
+    for nome, val in zip(inc["nome_rua"], inc["inclinacao_media_pct"], strict=True):
         full_k = _norm_text(nome)
         if full_k:
             inc_exact[full_k].append(float(val))

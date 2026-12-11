@@ -1,5 +1,8 @@
 # Priorização de Ciclovias — Porto Alegre (RS)
 
+[![CI — Qualidade e Contrato de Dados](https://github.com/weszxl/eld_dataset/actions/workflows/ci.yml/badge.svg)](https://github.com/weszxl/eld_dataset/actions/workflows/ci.yml)
+![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
+
 Pipeline de Engenharia de Dados geoespacial, modelagem de Machine Learning (com rastreamento de assertividade no MLflow) e plataforma web interativa para priorização de novas ciclovias alimentadoras em Porto Alegre, integrando **6 pilares urbanos** em uma malha hexagonal terrestre (`R = 250 m`).
 
 ---
@@ -29,28 +32,37 @@ Antes de desenvolver ou abrir uma PR, consulte os contratos oficiais do projeto:
 ```text
 eld_dataset/
 ├── docs/                          # Contratos oficiais, arquitetura e estratégia ML/MLflow
+│   └── archive_eda/               # Notas metodológicas históricas da limpeza dos pilares
 ├── data/
 │   ├── 1_raw/                     # (Ignorado no Git) Fontes brutas originais
-│   ├── 2_processing/              # (Ignorado no Git) Malha base (malha_hex_250m_poa.gpkg)
+│   ├── 2_processing/              # (Ignorado no Git) Malha base e CSVs intermediários de EDA
 │   ├── 3_done/                    # (Ignorado no Git) Camadas limpas por pilar
-│   └── 4_gold/                    # (Versionado no Git) Dataset Gold consolidado e GeoJSON final
+│   └── 4_gold/                    # (Versionado no Git) Dataset Gold, clusters e GeoJSON final
 │       ├── dataset_zonas_poa.gpkg
 │       ├── dataset_zonas_poa.csv
-│       └── tabela_mestra_zonas_poa.geojson
+│       ├── tabela_mestra_zonas_poa.geojson
+│       └── zonas_clusterizadas.csv
 ├── notebooks/
 │   ├── eda/                       # Notebooks exploratórios e limpeza por pilar
-│   └── ml_experiments/            # EDA do Gold e protótipos de ML
+│   └── ml_experiments/            # EDA do Gold (01_eda_gold.ipynb) e protótipos de ML
+├── reports/
+│   └── clusterizacao/             # Tabelas comparativas e perfis das tentativas de clusterização
 ├── src/
 │   ├── pipeline/                  # DUPLA 1: malha hexagonal, agregação dos pilares e preview web
 │   │   ├── build_grid.py
 │   │   ├── aggregate_pillars.py
 │   │   └── preview_map.py
-│   └── ml/                        # DUPLA 2: clusterização, treino/assertividade MLflow e exportação
+│   ├── ml/                        # DUPLA 2: clusterização, assertividade MLflow e exportação
+│   │   └── clustering.py
+│   └── coleta_legada/             # Scripts e geojsons auxiliares da fase inicial de coleta
 ├── web/                           # DUPLA 3: aplicação web (pasta isolada)
 │   └── public/data/               # Recebe o GeoJSON final (mapa_prioridade_poa.geojson)
-├── tests/                         # Testes automatizados de contrato e integridade espacial
+├── tests/                         # Testes automatizados (malha, dataset Gold, unitários e Web)
 │   ├── test_grid.py
-│   └── test_dataset.py
+│   ├── test_dataset.py
+│   ├── test_pipeline_unit.py
+│   └── test_web_contract.py
+├── pyproject.toml                 # Configuração oficial do linter (ruff)
 ├── requirements.txt
 └── README.md
 ```
@@ -107,38 +119,25 @@ python -m src.pipeline.build_grid
 python -m src.pipeline.aggregate_pillars
 ```
 
-### Instalação MLFlow
-
+### Rodar experimentos de ML e acompanhar no MLflow *(Dupla 2)*
 ```bash
-pip install mlflow
-```
+# Instalar MLflow 2.x (compatível com SQLAlchemy 2.0)
+pip install "mlflow>=2.18,<3" "SQLAlchemy>=2.0,<2.1"
 
-### Executar o experimento
-
-```bash
+# Executar clusterização registrando no MLflow
 python -m src.ml.clustering --mlflow
-```
-### Iniciar a interface do MLFlow
 
-```bash
+# Abrir interface visual do MLflow em http://127.0.0.1:5000
 mlflow ui --backend-store-uri sqlite:///mlflow.db
 ```
-
-### Acessar o MLFLow no navegador
-http://127.0.0.1:5000
 
 ### Rodar testes automatizados e verificação de código
 ```bash
-# Testes de contrato e integridade espacial (malha + dataset Gold)
+# Testes de contrato, unitários e integridade espacial
 python -m unittest discover -s tests -v
 
-# Linter
+# Linter (regras definidas em pyproject.toml)
 ruff check src/pipeline/ src/ml/ tests/
-```
-
-### Acompanhar experimentos de ML no MLflow *(Dupla 2)*
-```bash
-mlflow ui --backend-store-uri sqlite:///mlflow.db
 ```
 
 ---

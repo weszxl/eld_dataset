@@ -1,0 +1,13 @@
+[project]
+name = "eld-dataset-poa"
+version = "0.1.0"
+description = "Pipeline geoespacial, ML/MLflow e plataforma web para priorização de ciclovias em Porto Alegre"
+requires-python = ">=3.12"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+exclude = ["data/", "mlruns/", "notebooks/", "src/coleta_legada/", "web/"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "BLE", "LOG", "S110"]

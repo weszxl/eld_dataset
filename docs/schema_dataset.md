@@ -123,5 +123,5 @@ Todas as camadas espaciais são reprojetadas para **`EPSG:31982`** antes de qual
 | 1 | Malha Base | `src/pipeline/build_grid.py` | `data/2_processing/malha_hex_250m_poa.gpkg` | `EPSG:31982` | ✅ Pronto | `aggregate_pillars.py` |
 | 2 | **Dataset Gold (Entrada Não Supervisionado)** | `src/pipeline/aggregate_pillars.py` | `data/4_gold/dataset_zonas_poa.gpkg` / `.csv` | `EPSG:31982` | ✅ Pronto | Dupla 2 (`clustering.py` + EDA) |
 | 2b | Preview Web (Grupos A+B) | `src/pipeline/aggregate_pillars.py` | `data/4_gold/tabela_mestra_zonas_poa.geojson` | `EPSG:4326` | ✅ Pronto | Dupla 3 (início paralelo do site) |
-| 3 | **Dataset Clusterizado (Entrada Supervisionado)** | `src/ml/clustering.py` | `data/4_gold/dataset_zonas_clusterizado.gpkg` | `EPSG:31982` | 🔜 Próximo | Dupla 2 (`train_mlflow.py`) |
+| 3 | **Dataset Clusterizado (Entrada Supervisionado)** | `src/ml/clustering.py` | `data/4_gold/zonas_clusterizadas.csv` | Tabular (`id_zona`) | ✅ Pronto (v1) | Dupla 2 (`train_mlflow.py`) |
 | 4 | **Mapa Final Web (Grupos A+B+C)** | `src/ml/predict.py` | `data/4_gold/mapa_prioridade_poa.geojson` *(+ `web/public/data/`)* | `EPSG:4326` | 🔜 Próximo | Dupla 3 (`web/`) |

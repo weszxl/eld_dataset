@@ -67,7 +67,7 @@ eld_dataset/
     • Versão WGS84 provisória p/ Web já disponível: tabela_mestra_zonas_poa.geojson
          │  python -m src.ml.clustering  (KDE/DBSCAN + Clusterização sobre todos os pilares)
          ▼
-[3] data/4_gold/dataset_zonas_clusterizado.gpkg  (PRÓXIMO — + is_hotspot_acidentes, cluster_id, perfil_zona)
+[3] data/4_gold/zonas_clusterizadas.csv  (PRONTO v1 — + kde_acidentes, is_hotspot_acidentes, cluster_id, perfil_zona)
     • Entrada do Supervisionado (Random Forest + validação MLflow)
          │  python -m src.ml.train_mlflow  ->  python -m src.ml.predict
          ▼
@@ -104,12 +104,12 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db
 | :---: | :---: | :--- | :--- | :--- |
 | **1** | Dados | `feat/pipeline-dados` | Ajustar `.gitignore` (`/data/`, `mlruns/`), commitar estrutura, suporte a ajustes opcionais (Trensurb/Catamarã, imputação espacial de declividade) e manter testes verdes | `main` organizada + Gold distribuído |
 | **2** | Dados/EDA | `feat/eda-gold` | EDA do Gold (`2.249` `viavel_ml`): correlações, assimetrias (`log1p`), validação visual dos mapas por pilar e lista fechada de transformações para o ML | `notebooks/ml_experiments/01_eda_gold.ipynb` + gráficos p/ relatório |
-| **3** | ML | `feat/ml-clustering` | KDE/DBSCAN nos `1.549` acidentes (`is_hotspot_acidentes`) + Clusterização de todos os pilares (`K-Means`/`HDBSCAN`/`GMM`) + nomeação de `perfil_zona` | `src/ml/clustering.py` + `dataset_zonas_clusterizado.gpkg` |
+| **3** | ML | `feat/ml-clustering` | KDE/DBSCAN nos `1.549` acidentes (`is_hotspot_acidentes`) + Clusterização de todos os pilares (`K-Means`/`HDBSCAN`/`GMM`) + nomeação de `perfil_zona` | `src/ml/clustering.py` + `data/4_gold/zonas_clusterizadas.csv` |
 | **4** | ML | `feat/ml-mlflow` | Instalar `mlflow`, rodar os **3 experimentos de assertividade** no MLflow, gerar `Feature Importance`/SHAP (`principais_motivos`), `score_prioridade` e exportar GeoJSON final | `src/ml/train_mlflow.py`, `src/ml/predict.py`, `tests/test_ml.py` + `mapa_prioridade_poa.geojson` |
 | **5** | Web | `feat/web-mapa` | Estruturar app em `web/` (começando já com `tabela_mestra_zonas_poa.geojson`), mapa de calor por prioridade, camada de morros inviáveis/ciclovias e tooltip detalhado | Mapa interativo funcional em `web/` |
 | **6** | Web | `feat/web-dashboard` | Filtros (bairro, nível, `km_ciclovias == 0`, ocultar rurais), KPIs, ranking Top 20 clicável (`centroide_lat/lon`), troca final do GeoJSON, `README.md` e apresentação | Dashboard completo + demo e slides |
 
-**Sincronização:** todos os 6 começam hoje sem bloqueio → **Marco 1:** Pessoas 2+3 entregam `dataset_zonas_clusterizado.gpkg` para Pessoa 4 rodar MLflow/exportação → **Marco 2:** Pessoas 5+6 trocam o GeoJSON no site pelo `mapa_prioridade_poa.geojson` final.
+**Sincronização:** todos os 6 começam hoje sem bloqueio → **Marco 1:** Pessoas 2+3 entregam `data/4_gold/zonas_clusterizadas.csv` para Pessoa 4 rodar MLflow/exportação → **Marco 2:** Pessoas 5+6 trocam o GeoJSON no site pelo `mapa_prioridade_poa.geojson` final.
 
 ---
 

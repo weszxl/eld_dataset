@@ -110,7 +110,7 @@ def generate_hex_grid(
         y_offset = (dy / 2.0) if (col % 2 == 1) else 0.0
         for row in range(rows):
             cy = y0 + row * dy + y_offset
-            coords = list(zip(cx + cos_a, cy + sin_a))
+            coords = list(zip(cx + cos_a, cy + sin_a, strict=True))
             hexagons.append(Polygon(coords))
 
     return gpd.GeoDataFrame({"geometry": hexagons}, crs=CRS_METRIC)
