@@ -1,4 +1,4 @@
-name: CI — Qualidade e Contrato de Dados
+name: Testes de qualidade
 
 on:
   push:

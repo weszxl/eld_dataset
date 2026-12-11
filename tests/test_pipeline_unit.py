@@ -8,6 +8,8 @@ import unittest
 from pathlib import Path
 
 import geopandas as gpd
+import numpy as np
+import pandas as pd
 from shapely import GeometryCollection, LineString, Point, Polygon
 
 from src.pipeline.aggregate_pillars import (
@@ -16,6 +18,7 @@ from src.pipeline.aggregate_pillars import (
     _nearest_distance_m,
     _norm_text,
     _peso_fluxo_via,
+    impute_slope_idw,
 )
 from src.pipeline.build_grid import _extract_polygonal, generate_hex_grid
 from src.pipeline.preview_map import build_preview_html
@@ -107,6 +110,43 @@ class TestAggregatePillarsUnit(unittest.TestCase):
         dists = _nearest_distance_m(grid.geometry.centroid, pts.iloc[[0]])
         self.assertAlmostEqual(float(dists[0]), 0.0, delta=0.1)
         self.assertAlmostEqual(float(dists[1]), 200.0, delta=0.1)
+
+    def test_impute_slope_idw_e_fallbacks(self) -> None:
+        # 5 hexágonos sintéticos: 2 medidos próximos, 1 ausente no meio (IDW),
+        # 1 ausente isolado (> 1km -> mediana_bairro) e 1 sem vias (permanece NaN)
+        polys = [
+            Polygon([(0, 0), (100, 0), (100, 100), (0, 100)]),
+            Polygon([(200, 0), (300, 0), (300, 100), (200, 100)]),
+            Polygon([(100, 0), (200, 0), (200, 100), (100, 100)]),
+            Polygon([(5000, 0), (5100, 0), (5100, 100), (5000, 100)]),
+            Polygon([(6000, 0), (6100, 0), (6100, 100), (6000, 100)]),
+        ]
+        grid = gpd.GeoDataFrame(
+            {
+                "id_zona": [f"POA_000{i}" for i in range(1, 6)],
+                "bairro_referencia": ["Centro", "Centro", "Centro", "Centro", "Ilha"],
+                "geometry": polys,
+            },
+            crs=CRS_METRIC,
+        )
+        slope = pd.Series([2.0, 6.0, np.nan, np.nan, np.nan])
+        has_roads = pd.Series([True, True, True, True, False])
+
+        imp, orig = impute_slope_idw(grid, slope, has_roads, k=6, max_radius_m=1000.0)
+        # Originais preservados intactos
+        self.assertEqual(imp[0], 2.0)
+        self.assertEqual(imp[1], 6.0)
+        self.assertEqual(orig[0], "original")
+        self.assertEqual(orig[1], "original")
+        # Ponto equidistante entre 2.0 e 6.0 -> média exata 4.0 via IDW
+        self.assertAlmostEqual(float(imp[2]), 4.0, delta=1e-2)
+        self.assertEqual(orig[2], "idw")
+        # Ponto isolado (> 1km) cai no fallback mediana do bairro (mediana de [2, 6, 4] = 4.0)
+        self.assertAlmostEqual(float(imp[3]), 4.0, delta=1e-2)
+        self.assertEqual(orig[3], "mediana_bairro")
+        # Zona sem vias permanece NaN com origem 'sem_vias'
+        self.assertTrue(np.isnan(imp[4]))
+        self.assertEqual(orig[4], "sem_vias")
 
 
 class TestPreviewMapUnit(unittest.TestCase):

@@ -46,7 +46,8 @@ METRIC_CATALOG: list[tuple[str, str]] = [
     ("comercios_por_km2_bairro", "Comércios / km² no Bairro (Pilar 5)"),
     ("km_ciclovias_existentes", "Ciclovias Existentes km (Pilar 1/6)"),
     ("distancia_ciclovia_km", "Distância até Ciclovia km (Pilar 6)"),
-    ("declividade_media_pct", "Declividade Média % (Pilar 4/5)"),
+    ("declividade_media_pct_imputada", "Declividade Média Imputada % — IDW (Pilar 4/5)"),
+    ("declividade_media_pct", "Declividade Média Original % (Pilar 4/5)"),
     ("pct_area_verde", "% Área Verde (Pilar 4)"),
 ]
 

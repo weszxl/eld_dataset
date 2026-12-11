@@ -46,9 +46,9 @@ Todas as camadas espaciais são reprojetadas para **`EPSG:31982`** antes de qual
 
 ---
 
-## 3. Schema Oficial Exato (42 Colunas do Dataset Gold + 7 Colunas do Grupo C)
+## 3. Schema Oficial Exato (44 Colunas do Dataset Gold + 7 Colunas do Grupo C)
 
-### Grupo A — Identificação, Geometria e Filtros Rígidos (13 colunas, já geradas)
+### Grupo A — Identificação, Geometria e Filtros Rígidos (15 colunas, já geradas)
 
 | # | Coluna | Tipo | Nulos (`viavel_ml`) | Descrição e Uso |
 | :-: | :--- | :--- | :---: | :--- |
@@ -57,8 +57,10 @@ Todas as camadas espaciais são reprojetadas para **`EPSG:31982`** antes de qual
 | 3 | `area_km2` | `float` | `0%` | Área terrestre real da célula recortada em km² (`0,00815` a `0,16238`). |
 | 4 | `area_hex_pct` | `float` | `0%` | Fração preservada em relação a um hexágono cheio (`0,05` a `1,00`). |
 | 5 | `is_rural` | `bool` | `0%` | `True` se `> 50%` da célula está em setores rurais (`361` células no extremo sul). |
-| 6 | `declividade_media_pct` | `float` | `16,4%` (`368`) | Inclinação média ponderada pelo comprimento das vias (%). `NaN` onde só há vias sem nome no OSM. |
-| 7 | `inviavel_relevo` | `bool` | `0%` | **Filtro rígido:** `True` quando `declividade_media_pct > 8.0` (`41` células). |
+| 6 | `declividade_media_pct` | `float` | `16,4%` (`368`) | Inclinação média medida ponderada pelo comprimento das vias (%). `NaN` onde só há vias sem nome no OSM. |
+| 7 | `declividade_media_pct_imputada` | `float` | **`0%`** | Declividade pronta para ML: preserva `declividade_media_pct` medida e imputa ausentes com vias via **IDW espacial (`k=6`, `1.000 m` em `EPSG:31982`)** + fallback mediana do bairro (`NaN` apenas onde `extensao_viaria_metros == 0`). |
+| 8 | `declividade_origem` | `str` | `0%` | Rastreabilidade da declividade: `original`, `idw`, `mediana_bairro`, `mediana_global` ou `sem_vias`. |
+| 9 | `inviavel_relevo` | `bool` | `0%` | **Filtro rígido:** `True` quando `declividade_media_pct > 8.0` (`41` células — baseado apenas em declividade medida). |
 | 8 | `extensao_viaria_metros` | `float` | `0%` | Extensão total de vias (`limpo_07`) na célula (`0.0` em `876` células sem ruas). |
 | 9 | `viavel_ml` | `bool` | `0%` | **Filtro oficial do ML:** `True` quando `extensao_viaria_metros > 0` e `not inviavel_relevo` (`2.249` células). |
 | 10 | `km_ciclovias_existentes` | `float` | `0%` | Extensão (km) de ciclovias/ciclofaixas já existentes na célula (`0.0` = déficit total). |

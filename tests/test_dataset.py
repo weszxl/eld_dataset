@@ -20,6 +20,7 @@ REQUIRED_NON_NULL = [
     "area_km2",
     "area_hex_pct",
     "is_rural",
+    "declividade_origem",
     "inviavel_relevo",
     "extensao_viaria_metros",
     "viavel_ml",
@@ -106,6 +107,18 @@ class TestDatasetGoldPOA(unittest.TestCase):
         # Coordenadas WGS84 dentro de Porto Alegre
         self.assertTrue(self.gdf["centroide_lat"].between(-30.30, -29.90).all())
         self.assertTrue(self.gdf["centroide_lon"].between(-51.35, -51.00).all())
+        # Imputação IDW: 0 nulos dentro de viavel_ml e valores originais preservados
+        viav = self.gdf.loc[self.gdf["viavel_ml"]]
+        self.assertEqual(int(viav["declividade_media_pct_imputada"].isna().sum()), 0)
+        orig_mask = self.gdf["declividade_media_pct"].notna()
+        self.assertTrue(
+            (
+                self.gdf.loc[orig_mask, "declividade_media_pct_imputada"]
+                == self.gdf.loc[orig_mask, "declividade_media_pct"]
+            ).all()
+        )
+        valid_origens = {"original", "idw", "mediana_bairro", "mediana_global", "sem_vias"}
+        self.assertTrue(set(self.gdf["declividade_origem"].unique()).issubset(valid_origens))
 
     def test_saidas_csv_e_geojson_consistentes(self) -> None:
         self.assertTrue(CSV_PATH.exists())
