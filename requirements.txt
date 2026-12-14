@@ -57,6 +57,7 @@ ruff==0.17.6
 scikit-learn==1.9.1
 scipy==1.18.1
 seaborn==0.13.2
+shap==0.54.1
 shapely==2.2.0
 stack-data==0.6.3
 threadpoolctl==3.8.0
