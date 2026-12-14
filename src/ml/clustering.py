@@ -1,8 +1,5 @@
 """
 
-Uso (da raiz do projeto, com a .venv ativada):
-
-
 Entrada : data/4_gold/dataset_zonas_poa.csv
 Saídas  : reports/clusterizacao/<tentativa>_*.csv   (sempre; guarda cada tentativa)
           data/4_gold/zonas_clusterizadas.csv       (só com --oficial)
@@ -101,7 +98,11 @@ def montar_features(sem: list[str], com: list[str]) -> list[str]:
 def carregar(caminho: Path = ENTRADA) -> pd.DataFrame:
     """Lê o Gold e devolve só as 2.249 zonas viáveis para ML."""
     df = pd.read_csv(caminho)
-    return df[df["viavel_ml"]].reset_index(drop=True)
+    df = df[df["viavel_ml"]].reset_index(drop=True)
+    # Gold v2: usa a declividade já preenchida 
+    if "declividade_media_pct_imputada" in df.columns:
+        df["declividade_media_pct"] = df["declividade_media_pct_imputada"]
+    return df
 
 
 # --------------------------------------------------------------------------

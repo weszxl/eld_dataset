@@ -1,0 +1,5 @@
+cluster_id,n_zonas,risco,vulnerabilidade,deficit,demanda,acidentes_medios,declividade_media,km_ciclovia_medio,criticidade,perfil_zona
+0,798,0.58,-0.44,-0.46,0.88,1.76,2.86,0.06,0.5599999999999999,Alto Risco Viário
+1,457,-0.54,0.13,0.66,-0.89,0.01,1.72,0.0,-0.64,Crítica: Alta Vulnerabilidade + Déficit
+2,759,-0.4,0.36,-0.09,-0.22,0.14,3.62,0.01,-0.35000000000000003,Baixa / Atendida
+3,235,0.35,0.07,0.56,-0.56,0.12,1.5,0.01,0.41999999999999993,Moderada
