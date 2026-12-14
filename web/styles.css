@@ -652,7 +652,7 @@ h1 {
 
 .sidebar-footer {
   display: grid;
-  grid-template-columns: 8px auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   margin-top: auto;
   padding-top: 14px;
