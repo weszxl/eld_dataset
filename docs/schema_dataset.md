@@ -61,46 +61,46 @@ Todas as camadas espaciais são reprojetadas para **`EPSG:31982`** antes de qual
 | 7 | `declividade_media_pct_imputada` | `float` | **`0%`** | Declividade pronta para ML: preserva `declividade_media_pct` medida e imputa ausentes com vias via **IDW espacial (`k=6`, `1.000 m` em `EPSG:31982`)** + fallback mediana do bairro (`NaN` apenas onde `extensao_viaria_metros == 0`). |
 | 8 | `declividade_origem` | `str` | `0%` | Rastreabilidade da declividade: `original`, `idw`, `mediana_bairro`, `mediana_global` ou `sem_vias`. |
 | 9 | `inviavel_relevo` | `bool` | `0%` | **Filtro rígido:** `True` quando `declividade_media_pct > 8.0` (`41` células — baseado apenas em declividade medida). |
-| 8 | `extensao_viaria_metros` | `float` | `0%` | Extensão total de vias (`limpo_07`) na célula (`0.0` em `876` células sem ruas). |
-| 9 | `viavel_ml` | `bool` | `0%` | **Filtro oficial do ML:** `True` quando `extensao_viaria_metros > 0` e `not inviavel_relevo` (`2.249` células). |
-| 10 | `km_ciclovias_existentes` | `float` | `0%` | Extensão (km) de ciclovias/ciclofaixas já existentes na célula (`0.0` = déficit total). |
-| 11 | `centroide_lat` | `float` | `0%` | Latitude do centroide em `EPSG:4326` (centralização/zoom no mapa Web). |
-| 12 | `centroide_lon` | `float` | `0%` | Longitude do centroide em `EPSG:4326` (centralização/zoom no mapa Web). |
-| 13 | `geometry` | `MultiPolygon` | `0%` | Geometria terrestre (`EPSG:31982` no GPKG; `EPSG:4326` no GeoJSON Web). |
+| 10 | `extensao_viaria_metros` | `float` | `0%` | Extensão total de vias (`limpo_07`) na célula (`0.0` em `876` células sem ruas). |
+| 11 | `viavel_ml` | `bool` | `0%` | **Filtro oficial do ML:** `True` quando `extensao_viaria_metros > 0` e `not inviavel_relevo` (`2.249` células). |
+| 12 | `km_ciclovias_existentes` | `float` | `0%` | Extensão (km) de ciclovias/ciclofaixas já existentes na célula (`0.0` = déficit total). |
+| 13 | `centroide_lat` | `float` | `0%` | Latitude do centroide em `EPSG:4326` (centralização/zoom no mapa Web). |
+| 14 | `centroide_lon` | `float` | `0%` | Longitude do centroide em `EPSG:4326` (centralização/zoom no mapa Web). |
+| 15 | `geometry` | `MultiPolygon` | `0%` | Geometria terrestre (`EPSG:31982` no GPKG; `EPSG:4326` no GeoJSON Web). |
 
 ### Grupo B — Variáveis de Entrada do Modelo / Features (29 colunas, já geradas)
 
 | # | Coluna | Tipo | Pilar | Nulos (`viavel_ml`) | Descrição |
 | :-: | :--- | :--- | :---: | :---: | :--- |
-| 14 | `qtd_acidentes_ciclistas` | `int` | 1 | `0%` | Contagem de sinistros envolvendo ciclistas (`limpo_03`, soma `1.549`). |
-| 15 | `indice_gravidade_total` | `int` | 1 | `0%` | Soma de `feridos * 1 + fatais * 5` na zona (soma `1.640`). |
-| 16 | `qtd_feridos_ciclistas` | `int` | 1 | `0%` | Total de feridos nos sinistros da zona (soma `1.500`). |
-| 17 | `qtd_fatais_ciclistas` | `int` | 1 | `0%` | Total de vítimas fatais na zona (soma `28`). |
-| 18 | `velocidade_media_vias_kmh` | `float` | 1 | `0%` | Média ponderada pelo comprimento da velocidade máxima (`limpo_06`). |
-| 19 | `qtd_cruzamentos` | `int` | 1 | `0%` | Contagem de interseções viárias únicas (`u/v` grau `>= 3`, soma `28.424`). |
-| 20 | `densidade_cruzamentos_km2` | `float` | 1 | `0%` | `qtd_cruzamentos / area_km2`. |
-| 21 | `score_fluxo_motorizado` | `float` | 1 | `2,9%` (`66`) | Média ponderada (`1–4`) da hierarquia das vias motorizadas (`NaN` se só caminhos de pedestre/ciclovia). |
-| 22 | `qtd_paradas_terminais_tp` | `int` | 3 | `0%` | Total de paradas de transporte público na célula (`5.845` alocadas, já inclui os terminais). |
-| 23 | `qtd_terminais_tp` | `int` | 3 | `0%` | Subconjunto de paradas marcadas como terminal (`TB`/`TC`/`TN`, soma `219`). |
-| 24 | `distancia_ciclovia_km` | `float` | 6 | `0%` | Distância euclidiana (km) até a ciclovia existente mais próxima (`0.0` se já contém). |
-| 25 | `populacao_total` | `float` | 2 | `0%` | População residente estimada por interpolação areal (IBGE 2022, soma `1.329.874`). |
-| 26 | `densidade_hab_km2` | `float` | 2 | `0%` | `populacao_total / area_km2` (aplicar `log1p()` no ML por assimetria extrema). |
-| 27 | `renda_mediana_resp` | `float` | 2 | `0,2%` (`5`) | Média ponderada de `V06006` (rendimento mediano mensal dos responsáveis **com rendimento positivo**). |
-| 28 | `pct_area_fcu` | `float` | 2 | `0%` | Percentual (`0–100`) da célula sobreposta a Favelas e Comunidades Urbanas (`is_fcu`). |
-| 29 | `pct_idosos` | `float` | 2 | `1,1%` (`25`) | Percentual (`0–100`) de moradores 60+. **Mantido separado da renda** (em POA, idosos concentram-se em bairros mais ricos). |
-| 30 | `indice_vulnerabilidade_social` | `float` | 2 | `0,2%` (`5`) | Índice (`0–1`): `0.7 * percentil_invertido(renda_mediana_resp) + 0.3 * (pct_area_fcu / 100)`. *(Sem PcD por ausência na base agregada IBGE.)* |
-| 31 | `qtd_escolas` | `int` | 2 | `0%` | Escolas georreferenciadas na célula (`808` alocadas; `33` públicas sem GPS ficaram fora). |
-| 32 | `qtd_saude_sus` | `int` | 2 | `0%` | Unidades de saúde SUS/públicas ativas (CNES, `183/183`). |
-| 33 | `qtd_assistencia` | `int` | 2 | `0%` | Equipamentos de assistência social: CRAS, CREAS, Centro POP (`35/35`). |
-| 34 | `qtd_lazer_comercio` | `int` | 5 | `0%` | POIs de `Lazer` e `Comércio` (`832/832`, sem duplicar Saúde/Educação). |
-| 35 | `qtd_polos_geradores` | `int` | 2/5 | `0%` | Soma exata: `qtd_escolas + qtd_saude_sus + qtd_assistencia + qtd_lazer_comercio` (`1.858`). |
-| 36 | `dist_ubs_m` | `float` | 2 | `0%` | Distância (m) do centroide até a UBS mais próxima (`TP_UNIDADE == '2'`). |
-| 37 | `dist_hosp_urg_m` | `float` | 2 | `0%` | Distância (m) até o Hospital/UPA/Pronto-Socorro SUS mais próximo. |
-| 38 | `dist_esc_pub_m` | `float` | 2 | `0%` | Distância (m) até a escola pública georreferenciada mais próxima. |
-| 39 | `n_esc_pub_2km` | `int` | 2 | `0%` | Contagem de escolas públicas em raio ciclável de `2 km` do centroide. |
-| 40 | `dist_assist_m` | `float` | 2 | `0%` | Distância (m) até o CRAS/CREAS/Centro POP mais próximo. |
-| 41 | `comercios_por_km2_bairro` | `float` | 5 | `0%` | Densidade comercial do bairro (`total_por_bairro.csv / area_bairro_km2`, `94/94` bairros). |
-| 42 | `pct_area_verde` | `float` | 4 | `0%` | Percentual (`0–100`) de cobertura de áreas verdes dissolvidas (`todas_areas_verdes_poa.csv`). |
+| 16 | `qtd_acidentes_ciclistas` | `int` | 1 | `0%` | Contagem de sinistros envolvendo ciclistas (`limpo_03`, soma `1.549`). |
+| 17 | `indice_gravidade_total` | `int` | 1 | `0%` | Soma de `feridos * 1 + fatais * 5` na zona (soma `1.640`). |
+| 18 | `qtd_feridos_ciclistas` | `int` | 1 | `0%` | Total de feridos nos sinistros da zona (soma `1.500`). |
+| 19 | `qtd_fatais_ciclistas` | `int` | 1 | `0%` | Total de vítimas fatais na zona (soma `28`). |
+| 20 | `velocidade_media_vias_kmh` | `float` | 1 | `0%` | Média ponderada pelo comprimento da velocidade máxima (`limpo_06`). |
+| 21 | `qtd_cruzamentos` | `int` | 1 | `0%` | Contagem de interseções viárias únicas (`u/v` grau `>= 3`, soma `28.424`). |
+| 22 | `densidade_cruzamentos_km2` | `float` | 1 | `0%` | `qtd_cruzamentos / area_km2`. |
+| 23 | `score_fluxo_motorizado` | `float` | 1 | `2,9%` (`66`) | Média ponderada (`1–4`) da hierarquia das vias motorizadas (`NaN` se só caminhos de pedestre/ciclovia). |
+| 24 | `qtd_paradas_terminais_tp` | `int` | 3 | `0%` | Total de paradas de transporte público na célula (`5.845` alocadas, já inclui os terminais). |
+| 25 | `qtd_terminais_tp` | `int` | 3 | `0%` | Subconjunto de paradas marcadas como terminal (`TB`/`TC`/`TN`, soma `219`). |
+| 26 | `distancia_ciclovia_km` | `float` | 6 | `0%` | Distância euclidiana (km) até a ciclovia existente mais próxima (`0.0` se já contém). |
+| 27 | `populacao_total` | `float` | 2 | `0%` | População residente estimada por interpolação areal (IBGE 2022, soma `1.329.874`). |
+| 28 | `densidade_hab_km2` | `float` | 2 | `0%` | `populacao_total / area_km2` (aplicar `log1p()` no ML por assimetria extrema). |
+| 29 | `renda_mediana_resp` | `float` | 2 | `0,2%` (`5`) | Média ponderada de `V06006` (rendimento mediano mensal dos responsáveis **com rendimento positivo**). |
+| 30 | `pct_area_fcu` | `float` | 2 | `0%` | Percentual (`0–100`) da célula sobreposta a Favelas e Comunidades Urbanas (`is_fcu`). |
+| 31 | `pct_idosos` | `float` | 2 | `1,1%` (`25`) | Percentual (`0–100`) de moradores 60+. **Mantido separado da renda** (em POA, idosos concentram-se em bairros mais ricos). |
+| 32 | `indice_vulnerabilidade_social` | `float` | 2 | `0,2%` (`5`) | Índice (`0–1`): `0.7 * percentil_invertido(renda_mediana_resp) + 0.3 * (pct_area_fcu / 100)`. *(Sem PcD por ausência na base agregada IBGE.)* |
+| 33 | `qtd_escolas` | `int` | 2 | `0%` | Escolas georreferenciadas na célula (`808` alocadas; `33` públicas sem GPS ficaram fora). |
+| 34 | `qtd_saude_sus` | `int` | 2 | `0%` | Unidades de saúde SUS/públicas ativas (CNES, `183/183`). |
+| 35 | `qtd_assistencia` | `int` | 2 | `0%` | Equipamentos de assistência social: CRAS, CREAS, Centro POP (`35/35`). |
+| 36 | `qtd_lazer_comercio` | `int` | 5 | `0%` | POIs de `Lazer` e `Comércio` (`832/832`, sem duplicar Saúde/Educação). |
+| 37 | `qtd_polos_geradores` | `int` | 2/5 | `0%` | Soma exata: `qtd_escolas + qtd_saude_sus + qtd_assistencia + qtd_lazer_comercio` (`1.858`). |
+| 38 | `dist_ubs_m` | `float` | 2 | `0%` | Distância (m) do centroide até a UBS mais próxima (`TP_UNIDADE == '2'`). |
+| 39 | `dist_hosp_urg_m` | `float` | 2 | `0%` | Distância (m) até o Hospital/UPA/Pronto-Socorro SUS mais próximo. |
+| 40 | `dist_esc_pub_m` | `float` | 2 | `0%` | Distância (m) até a escola pública georreferenciada mais próxima. |
+| 41 | `n_esc_pub_2km` | `int` | 2 | `0%` | Contagem de escolas públicas em raio ciclável de `2 km` do centroide. |
+| 42 | `dist_assist_m` | `float` | 2 | `0%` | Distância (m) até o CRAS/CREAS/Centro POP mais próximo. |
+| 43 | `comercios_por_km2_bairro` | `float` | 5 | `0%` | Densidade comercial do bairro (`total_por_bairro.csv / area_bairro_km2`, `94/94` bairros). |
+| 44 | `pct_area_verde` | `float` | 4 | `0%` | Percentual (`0–100`) de cobertura de áreas verdes dissolvidas (`todas_areas_verdes_poa.csv`). |
 
 > **Nota sobre `score_demanda_ciclista` (Pilar 7):** fora do contrato v1 por inexistência de base aberta direta (Strava Metro é restrito a prefeituras; não há pesquisa OD nem 156 georreferenciado no projeto).
 
@@ -108,7 +108,7 @@ Todas as camadas espaciais são reprojetadas para **`EPSG:31982`** antes de qual
 
 | Coluna | Tipo | Origem | Descrição e Uso na Plataforma Web |
 | :--- | :--- | :--- | :--- |
-| `is_hotspot_acidentes` | `bool` | KDE / DBSCAN (`clustering.py`) | `True` se a célula está em foco quente histórico de sinistros (`limpo_03`). |
+| `is_hotspot_acidentes` | `bool` | KDE / DBSCAN (`clustering.py`) | `True` se a célula está em foco quente histórico de sinistros (KDE/DBSCAN sobre centroides ponderados por `qtd_acidentes_ciclistas`). |
 | `cluster_id` | `int` | Clusterização (`clustering.py`) | ID do perfil descoberto integrando todos os pilares (`-1` para zonas `viavel_ml == False`). |
 | `perfil_zona` | `str` | Clusterização (`clustering.py`) | Rótulo legível do perfil (ex.: *"Crítica: Alta Vulnerabilidade + Déficit"*, *"Inviável - Relevo"*, *"Sem Malha Viária"*). |
 | `prob_cluster_critico_rf` | `float` | Random Forest (`train_mlflow.py`) | Probabilidade (`0–1`) prevista pelo Random Forest de pertencer aos clusters prioritários (`0.0` se inviável). |
@@ -123,7 +123,7 @@ Todas as camadas espaciais são reprojetadas para **`EPSG:31982`** antes de qual
 | # | Dataset | Script Gerador | Caminho | CRS | Status | Quem Consome |
 | :-: | :--- | :--- | :--- | :---: | :---: | :--- |
 | 1 | Malha Base | `src/pipeline/build_grid.py` | `data/2_processing/malha_hex_250m_poa.gpkg` | `EPSG:31982` | ✅ Pronto | `aggregate_pillars.py` |
-| 2 | **Dataset Gold (Entrada Não Supervisionado)** | `src/pipeline/aggregate_pillars.py` | `data/4_gold/dataset_zonas_poa.gpkg` / `.csv` | `EPSG:31982` | ✅ Pronto | Dupla 2 (`clustering.py` + EDA) |
-| 2b | Preview Web (Grupos A+B) | `src/pipeline/aggregate_pillars.py` | `data/4_gold/tabela_mestra_zonas_poa.geojson` | `EPSG:4326` | ✅ Pronto | Dupla 3 (início paralelo do site) |
-| 3 | **Dataset Clusterizado (Entrada Supervisionado)** | `src/ml/clustering.py` | `data/4_gold/zonas_clusterizadas.csv` | Tabular (`id_zona`) | ✅ Pronto (v1) | Dupla 2 (`train_mlflow.py`) |
+| 2 | **Dataset Gold v2 (Entrada Não Supervisionado)** | `src/pipeline/aggregate_pillars.py` | `data/4_gold/dataset_zonas_poa.gpkg` / `.csv` | `EPSG:31982` | ✅ Pronto (v2) | Dupla 2 (`clustering.py`, `eval_assertividade.py` + EDA) |
+| 2b | GeoJSON Gold v2 Web (Grupos A+B) | `src/pipeline/aggregate_pillars.py` | `data/4_gold/tabela_mestra_zonas_poa.geojson` *(sincronizado em `web/public/data/`)* | `EPSG:4326` | ✅ Pronto (v2) | Dupla 3 (`web/`) |
+| 3 | **Dataset Clusterizado (Entrada Supervisionado)** | `src/ml/clustering.py` | `data/4_gold/zonas_clusterizadas.csv` | Tabular (`id_zona`) | 🔄 v1 pronta / v2 pendente | Dupla 2 (`train_mlflow.py`) |
 | 4 | **Mapa Final Web (Grupos A+B+C)** | `src/ml/predict.py` | `data/4_gold/mapa_prioridade_poa.geojson` *(+ `web/public/data/`)* | `EPSG:4326` | 🔜 Próximo | Dupla 3 (`web/`) |
