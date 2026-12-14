@@ -32,7 +32,7 @@ Lista ortogonal fechada em `notebooks/ml_experiments/01_eda_gold.ipynb` (reduzid
 No mundo real não existe uma coluna oficial da prefeitura com a nota pronta juntando os 6 pilares. Por isso a modelagem funciona em **duas etapas complementares**:
 
 1. **Etapa 1 — Não Supervisionada (`src/ml/clustering.py`):**
-   - **KDE / DBSCAN** sobre os centroides ponderados por `qtd_acidentes_ciclistas` (aproximação autônoma que não depende de `data/3_done/limpo_03`, transparente na apresentação) → identifica os focos históricos reais (`is_hotspot_acidentes` e `kde_acidentes`).
+   - **KDE / DBSCAN** sobre os centroides ponderados por `qtd_acidentes_ciclistas` (aproximação autônoma que não depende de `data/3_done/limpo_03`) → identifica os focos históricos reais (`is_hotspot_acidentes` e `kde_acidentes`).
    - **Clusterização (`K-Means`, `HDBSCAN` ou `GMM`)** sobre as `2.249` zonas `viavel_ml` com **as `18` features ortogonais (`SELECTED_FEATURES`) dos 6 pilares** → descobre os perfis reais de Porto Alegre (`cluster_id` e `perfil_zona`), garantindo que nenhum pilar domine sozinho.
    - **Saída intermediária:** `data/4_gold/zonas_clusterizadas.csv` (unida por `id_zona` com `dataset_zonas_poa.gpkg`).
 
@@ -53,15 +53,13 @@ No mundo real não existe uma coluna oficial da prefeitura com a nota pronta jun
 
 ## 3. Plano de Experimentos e Assertividade no MLflow
 
-Adicionar `mlflow` ao `requirements.txt` e configurar o tracking local com SQLite (`mlflow.set_tracking_uri("sqlite:///mlflow.db")`). Manter **3 experimentos separados** no MLflow para que a defesa na banca seja irrefutável:
+O tracking local no MLflow usa SQLite (`mlflow.set_tracking_uri("sqlite:///mlflow.db")`) e é dividido em **3 experimentos separados**, cada um validando uma camada distinta do pipeline:
 
 | Experimento MLflow | O que testa | Validação | Métricas Logadas | Artefatos Logados |
 | :--- | :--- | :--- | :--- | :--- |
 | **`01_clusterizacao_pilares`** | `K-Means` (`k=3..6`), `GMM`, `HDBSCAN` × `StandardScaler`/`RobustScaler` | Qualidade interna dos clusters | `silhouette_score`, `davies_bouldin_score`, `calinski_harabasz_score`, `n_clusters`, `min_cluster_size` | Gráfico do cotovelo, perfil médio (heatmap dos centroides por pilar), mapa de clusters |
 | **`02_assertividade_externa_risco`** | `RandomForest` vs. `GradientBoosting` vs. `LogisticRegression` prevendo **`is_hotspot_acidentes`** (Classificação) ou **`log1p(indice_gravidade_total)`** (Regressão) **SEM colunas de acidentes em `X`** | **`GroupKFold(n_splits=5)` agrupado por `bairro_referencia`** *(validação espacial real!)* | Classificação: `roc_auc`, `pr_auc`, `f1`, `recall`, `precision` · Regressão: `rmse`, `mae`, `r2`, `spearman` | Curva ROC/PR, Matriz de Confusão, Feature Importance, modelo salvo |
 | **`03_rf_explicativo_clusters`** | `RandomForestClassifier` (tuning de `n_estimators`, `max_depth`, `min_samples_leaf`, `class_weight='balanced'`) com **`y = cluster_id`** | `StratifiedKFold(n_splits=5)` | `f1_macro`, `balanced_accuracy`, `roc_auc_ovr` | Matriz de Confusão, gráfico `Feature Importance` / SHAP summary, modelo final registrado |
-
-> **Como defender na banca:** o **Experimento 2** prova a **assertividade real** do conjunto de features urbanas contra dados reais da EPTC (sem vazamento, validado em bairros que o modelo nunca viu no treino); o **Experimento 1** prova a separação matemática dos perfis integrando todos os 6 pilares; e o **Experimento 3** gera a explicabilidade por hexágono e o ranking final para a plataforma Web.
 
 ---
 
@@ -110,7 +108,7 @@ Registro objetivo dos resultados medidos em cada ciclo, dos problemas identifica
 | 1 | **`368` `NaN` em `declividade_media_pct` dentro de `viavel_ml`** *(não eram zeros perdidos)* | `344` hexágonos só possuem vias sem `name` no OSM (`path`/`service`/`track`) e `24` têm vias ausentes no CSV (ex.: `Avenida Dique`, becos `< 80 m`). `876` outros `NaN` são áreas sem vias (`viavel_ml == False`, ex.: várzea do Sarandi e pista do Aeroporto). | **Dupla 1** | ✅ **Resolvido no Gold v2 (PR `#24`):** `impute_slope_idw()` em `aggregate_pillars.py` criou `declividade_media_pct_imputada` (**0 nulos** em `viavel_ml`: `1.881 original`, `328 idw` com `k=6, 1.000 m`, `40 mediana_bairro`) + `declividade_origem`, já adotada em `clustering.py` (PR `#28`), `eval_assertividade.py` e `train_mlflow.py` (PR `#29`). |
 | 2 | **Colinearidade / dupla contagem de pilares na modelagem** | Na v1, `qtd_acidentes`/`indice_gravidade` e `renda`/`pct_area_fcu`/`indice_vulnerabilidade_social` repetiam os mesmos eixos. | **Dupla 1 + Dupla 2** | 🔄 **Parcialmente aplicado:** lista ortogonal (`27 → 18` `SELECTED_FEATURES`, max `\|ρ\| = 0,82` via Spearman) fechada na `01_eda_gold.ipynb` e aplicada no **Experimento 3 (`train_mlflow.py`, PR `#29`)**; na clusterização (`PR #28`), o teste `v2idw_sem_redundancia` revelou um efeito colateral geográfico documentado abaixo. |
 | 3 | **Bug lógico de demanda em `nomear_perfis()` (`clustering.py`)** | A docstring promete `deficit` *"em lugar com demanda"*, mas o código omite `_demanda` no cálculo de `_deficit` e na escolha do rótulo `"Crítica"`. | **Dupla 2** (`clustering.py`) | ⚠️ **Ainda aberto em `clustering.py` / mitigado em `train_mlflow.py` e `predict.py`:** `zonas_clusterizadas.csv` permanece na v1 (PR `#28` não rodou `--oficial`); PR `#29` adicionou guarda `ALERTA CRÍTICO` e trava anti-rural no scoring. |
-| 4 | **Recorte territorial do `Arquipélago` (`376/377` hexágonos com `extensao_viaria_metros = 0`)** | Extração do grafo ciclável OSM (`limpo_06`/`limpo_07`) excluiu a ponte da BR-290/Freeway e desconectou as ilhas (`6.414` moradores). | **Documentação** | ✅ **Fechado:** mantido como recorte metodológico oficial (inexistência de travessia cicloviária pela ponte da Freeway), registrado para transparência na banca. |
+| 4 | **Recorte territorial do `Arquipélago` (`376/377` hexágonos com `extensao_viaria_metros = 0`)** | Extração do grafo ciclável OSM (`limpo_06`/`limpo_07`) excluiu a ponte da BR-290/Freeway e desconectou as ilhas (`6.414` moradores). | **Documentação** | ✅ **Fechado:** mantido como recorte metodológico oficial (inexistência de travessia cicloviária pela ponte da Freeway). |
 
 ### Auditoria Técnica dos PRs `#28`, `#29` e `#30` (Achados Documentados)
 
@@ -130,7 +128,7 @@ Evidência direta medida na tentativa `reports/clusterizacao/v2idw_sem_redundanc
 | **Sinistros com ciclistas (total no cluster)** | `4` | `105` (`26×` maior) |
 | **Distância média até ciclovia existente** | `5,45 km` | `1,57 km` |
 
-> **Leitura para a banca:** descrever o Extremo Sul como *"Rural / Baixa Cobertura Territorial"* é factual; rotulá-lo como **`"Crítica"`** acima de Restinga e Lomba do Pinheiro inverte o investimento público e contamina o treinamento supervisionado caso entre no `zonas_clusterizadas.csv` oficial.
+> **Impacto no modelo:** descrever o Extremo Sul como *"Rural / Baixa Cobertura Territorial"* é factual; rotulá-lo como **`"Crítica"`** acima de Restinga e Lomba do Pinheiro inverte a priorização urbana e contamina o treinamento supervisionado caso entre no `zonas_clusterizadas.csv` oficial.
 
 #### Achado 2 — Armadilha de otimizar apenas o `Silhouette` na clusterização
 A comparação entre as duas tentativas do PR `#28` (ambas sobre o Gold v2 com IDW) mostrou um aprendizado metodológico importante:
