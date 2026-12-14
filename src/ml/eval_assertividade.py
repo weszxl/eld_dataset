@@ -79,7 +79,7 @@ FEATURE_COLS: list[str] = [
     "qtd_paradas_terminais_tp",
     "qtd_terminais_tp",
     # Pilar 4 — Relevo e meio ambiente
-    "declividade_media_pct",
+    "declividade_media_pct_imputada",
     "pct_area_verde",
     # Pilar 5/6 — Polos, comércio e conectividade
     "qtd_polos_geradores",
@@ -316,6 +316,7 @@ def evaluate_classifiers(df: pd.DataFrame) -> dict[str, dict[str, float]]:
             mlflow.sklearn.log_model(
                 sk_model=final_pipe,
                 artifact_path="model",
+                serialization_format="cloudpickle",
                 input_example=X_float.head(3),
                 registered_model_name=registry_name,
             )
@@ -397,6 +398,7 @@ def evaluate_regressor(df: pd.DataFrame) -> dict[str, float]:
         mlflow.sklearn.log_model(
             sk_model=final_pipe,
             artifact_path="model",
+            serialization_format="cloudpickle",
             input_example=X_float.head(3),
         )
 
