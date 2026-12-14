@@ -21,9 +21,8 @@ Pipeline de Engenharia de Dados geoespacial, modelagem de Machine Learning (com 
 Antes de desenvolver ou abrir uma PR, consulte os contratos oficiais do projeto:
 
 * [`docs/arquitetura_e_fluxo.md`](docs/arquitetura_e_fluxo.md) — arquitetura do monorepo, linhagem dos 4 datasets, divisão das 6 tarefas, regras travadas e contrato Web.
-* [`docs/schema_dataset.md`](docs/schema_dataset.md) — dicionário oficial das `42` colunas do Dataset Gold + `7` colunas do Grupo C, fontes e regras de agregação.
-* [`docs/estrategia_ml_mlflow.md`](docs/estrategia_ml_mlflow.md) — pré-processamento, fluxo de ML (sem *data leakage*) e plano dos 3 experimentos no MLflow.
-* [`docs/gem_instrucoes.md`](docs/gem_instrucoes.md) — configuração do Gemini Gem compartilhado do grupo.
+* [`docs/schema_dataset.md`](docs/schema_dataset.md) — dicionário oficial das `44` colunas do Dataset Gold v2 + `7` colunas do Grupo C, fontes e regras de agregação.
+* [`docs/estrategia_ml_mlflow.md`](docs/estrategia_ml_mlflow.md) — pré-processamento, `18` `SELECTED_FEATURES`, fluxo de ML (sem *data leakage*) e histórico v1 → v2 no MLflow.
 
 ---
 
@@ -139,8 +138,9 @@ python -m src.pipeline.aggregate_pillars
 # Instalar MLflow 2.x (compatível com SQLAlchemy 2.0)
 pip install "mlflow>=2.18,<3" "SQLAlchemy>=2.0,<2.1"
 
-# Executar clusterização registrando no MLflow
+# Executar clusterização (Exp. 1) e validação externa de assertividade (Exp. 2) no MLflow
 python -m src.ml.clustering --mlflow
+python -m src.ml.eval_assertividade
 
 # Abrir interface visual do MLflow em http://127.0.0.1:5000
 mlflow ui --backend-store-uri sqlite:///mlflow.db
