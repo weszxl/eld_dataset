@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Visualize os clusters por zona e explore sua distribuição no mapa de Porto Alegre."
+      content="Explore os clusters e indicadores do modelo de prioridade cicloviária por zona em Porto Alegre."
     />
     <title>Regiões | Ciclovias POA</title>
     <link
@@ -16,7 +16,7 @@
     />
     <link rel="stylesheet" href="./styles.css?v=brand-pro-v7" />
     <link rel="stylesheet" href="./charts.css?v=charts-ui-v2" />
-    <link rel="stylesheet" href="./regions.css?v=region-controls-v2" />
+    <link rel="stylesheet" href="./regions.css?v=priority-clusters-v4" />
     <link rel="stylesheet" href="./splash.css?v=brand-pro-v5" />
     <script src="./splash.js?v=brand-pro-v5"></script>
     <script src="./ui-copy.js?v=ui-copy-v1" defer></script>
@@ -28,7 +28,7 @@
       crossorigin=""
       defer
     ></script>
-    <script src="./regions.js?v=region-controls-v2" defer></script>
+    <script src="./regions.js?v=priority-clusters-v4" defer></script>
   </head>
   <body class="regions-page">
     <header class="site-topbar">
@@ -72,6 +72,28 @@
             <span data-ui-copy="regions.hideUnassigned"></span>
           </label>
           <ol id="regionList" class="region-list"></ol>
+          <section class="region-insight-card" aria-live="polite">
+            <div class="region-insight-heading">
+              <span class="region-insight-eyebrow" data-ui-copy="regions.selectedInsight"></span>
+              <span id="regionInsightBadge" class="region-insight-badge">—</span>
+            </div>
+            <h3 id="regionInsightTitle" data-ui-copy="regions.selectCluster"></h3>
+            <p id="regionInsightDescription" data-ui-copy="regions.selectClusterHint"></p>
+            <div class="region-insight-metrics">
+              <div>
+                <span data-ui-copy="regions.averagePriority"></span>
+                <strong id="regionInsightPriority">—</strong>
+              </div>
+              <div>
+                <span data-ui-copy="regions.accidents"></span>
+                <strong id="regionInsightAccidents">—</strong>
+              </div>
+              <div>
+                <span data-ui-copy="regions.highPriorityZones"></span>
+                <strong id="regionInsightHighPriority">—</strong>
+              </div>
+            </div>
+          </section>
         </section>
 
         <footer class="sidebar-footer region-footer">
