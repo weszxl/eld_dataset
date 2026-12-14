@@ -84,16 +84,16 @@ Na etapa de exportação (`src/ml/predict.py`):
 
 ## 5. Decisões Fechadas e em Aberto para a Dupla 2
 
-- ✅ **Fechada na `01_eda_gold.ipynb`:** manter `indice_vulnerabilidade_social` (removendo `renda_mediana_resp` e `pct_area_fcu` da matriz de clusterização/RF para evitar peso triplicado) e usar `declividade_media_pct_imputada` (Gold v2).
-- 🔜 **Escolha final de `k` (`3, 4, 5 ou 6`) e algoritmo de clusterização** na rodada v2 (guiada pelo Experimento 1 no MLflow + leitura urbana no mapa de POA).
-- 🔜 **Confirmar pesos entre `prob_cluster_critico_rf` e déficit cicloviário** no `score_prioridade`, validando no mapa se bairros periféricos vulneráveis + eixos críticos de segurança aparecem equilibrados no Top 20 (sem áreas rurais vazias).
-- 🔜 **Expandir `tests/test_ml.py`** (já ativo para anti-leakage e pré-processamento) quando `predict.py` for implementado, validando `3.166` linhas preservadas, `0` nulos no Grupo C, `score_prioridade` em `[0, 100]` e todas as `41` zonas `inviavel_relevo` marcadas como `"Inviável - Relevo"`.
+- ✅ **Fechada na `01_eda_gold.ipynb` (PR `#24`):** manter `indice_vulnerabilidade_social` (removendo `renda_mediana_resp` e `pct_area_fcu` da matriz supervisionada para evitar peso triplicado) e usar `declividade_media_pct_imputada` (Gold v2).
+- ✅ **Fechada no PR `#29` (`train_mlflow.py`, `predict.py`, `tests/test_ml.py`):** fórmula de `score_prioridade` validada (`55%` RF + `25%` risco viário + `20%` déficit ponderado por densidade com saturação em `2 km`), guarda anti-rural ativa, motivos SHAP contextuais e suíte expandida (`30/30` testes verdes cobrindo o GeoJSON final `mapa_prioridade_poa.geojson`).
+- 🔜 **Fechar a clusterização v2 oficial (`src/ml/clustering.py --oficial`):** corrigir o bug de demanda em `nomear_perfis()` e escolher a configuração de features/`k` validando **tanto `Silhouette` quanto a separação geográfica real dos bairros** antes de atualizar `data/4_gold/zonas_clusterizadas.csv`.
+- 🔜 **Regenerar o GeoJSON final sobre a clusterização v2:** após `zonas_clusterizadas.csv` v2 ser publicado, reexecutar `python -m src.ml.train_mlflow` e `python -m src.ml.predict` para atualizar `mapa_prioridade_poa.geojson` (em `data/4_gold/` e `web/public/data/`).
 
 ---
 
-## 6. Histórico de Iterações e Melhorias (v1 → v2)
+## 6. Histórico de Iterações, Auditoria Técnica e Melhorias (v1 → v2)
 
-Registro objetivo dos resultados medidos em cada ciclo e dos ajustes retroalimentados entre **Dupla 2 (ML)** e **Dupla 1 (Dados)**.
+Registro objetivo dos resultados medidos em cada ciclo, dos problemas identificados na auditoria dos dados/modelos e das mitigações já aplicadas ou pendentes entre **Dupla 1 (Dados)**, **Dupla 2 (ML)** e **Dupla 3 (Web)**.
 
 ### Iteração v1 — Baseline Validado (Concluída)
 
@@ -103,17 +103,49 @@ Registro objetivo dos resultados medidos em cada ciclo e dos ajustes retroalimen
 | **Assertividade Externa (MLflow Exp. 2)** | `src/ml/eval_assertividade.py` (`02_assertividade_externa_risco`, MLflow `2.22.5`) | `RandomForestClassifier`: **`ROC-AUC = 0,8948 ± 0,0152`**, **`PR-AUC = 0,5819`** (`4,2×` acaso), **`Recall @ Top 20% = 66,8%`** (em bairros inéditos) vs. `GradientBoosting` (`0,8860`), `LogisticRegression` (`0,8854`) e `RandomForestRegressor` (`R² = 0,4469`, `Spearman = 0,5957`) | **Classificação com `RandomForestClassifier`** confirmada como motor vencedor; **todos os 6 pilares** apareceram no Top 12 de *Feature Importance*; `181` zonas de risco latente identificadas. Modelo registrado como `poa_ciclovias_risco_rf v1`. |
 | **Clusterização v1 (MLflow Exp. 1)** | `src/ml/clustering.py` → `data/4_gold/zonas_clusterizadas.csv` | `K-Means (k=4)`: `Silhouette = 0,176`, `448` hotspots KDE/DBSCAN. Separou bem **Cluster `0` (`Alto Risco Viário`, `697` zonas, `84%` da gravidade)** e **Cluster `3` (`Crítica: Alta Vulnerabilidade + Déficit`, `341` zonas, `1.091` hab/hex, `31,9%` FCU)** | Perfis críticos fiéis à geografia real de Porto Alegre, mas revelou **4 gargalos** claros para a v2. |
 
-### Gargalos Identificados na v1 → Ações da Iteração v2 (Em andamento)
+### Gargalos Identificados na v1 → Status na Iteração v2
 
-| # | Gargalo encontrado na v1 | Evidência concreta | Responsável | Status e Correção na v2 |
+| # | Gargalo encontrado na v1 | Evidência concreta | Responsável | Status atual (pós-PRs `#24`–`#30`) |
 | :-: | :--- | :--- | :---: | :--- |
-| 1 | **`368` `NaN` em `declividade_media_pct` dentro de `viavel_ml`** *(não eram zeros perdidos)* | `344` hexágonos só possuem vias sem `name` no OSM (`path`/`service`/`track`) e `24` têm vias ausentes no CSV (ex.: `Avenida Dique`, becos `< 80 m`). `876` outros `NaN` são áreas sem vias (`viavel_ml == False`, ex.: várzea do Sarandi e pista do Aeroporto). | **Dupla 1** | ✅ **Resolvido no Gold v2 (PR #24):** `impute_slope_idw()` em `aggregate_pillars.py` criou `declividade_media_pct_imputada` (**0 nulos** em `viavel_ml`: `1.881 original`, `328 idw` com `k=6, 1.000 m`, `40 mediana_bairro`) + `declividade_origem`, validado na `01_eda_gold.ipynb` e por testes unitários. |
-| 2 | **Colinearidade / dupla contagem de pilares na clusterização** | Nos reports de `clustering.py`, apenas remover duplicatas de acidentes (`sem_acid_dup`) elevou o `Silhouette` de `0,176` para `0,211` (`k=3`) e `0,179` (`k=4`). `renda` + `pct_area_fcu` + `indice_vulnerabilidade_social` estavam triplicando o peso de vulnerabilidade. | **Dupla 1 + Dupla 2** | 🔄 **Lista fechada na EDA v2 (`27 → 18` `SELECTED_FEATURES`, max `\|ρ\| = 0,82` via Spearman);** falta aplicar a nova lista no `clustering.py` e no `eval_assertividade.py`. |
-| 3 | **Rótulos invertidos entre Cluster `1` e Cluster `2`** | O **Cluster `1`** (Extremo Sul/rural: Boa Vista do Sul, Lageado, Lami — apenas `40` hab/hex e `0%` hotspots) recebeu `"Moderada"` porque a distância à ciclovia (`6,14 km`) inflou `deficit`, enquanto o **Cluster `2`** (transição urbana com `196` hab/hex) ficou como `"Baixa / Atendida"`. | **Dupla 2** (`clustering.py`) | 🔜 **Pendente:** ajustar `nomear_perfis()` para ponderar déficit pela demanda real, garantindo que zonas rurais de baixa densidade não fiquem acima de bairros urbanos residenciais. |
+| 1 | **`368` `NaN` em `declividade_media_pct` dentro de `viavel_ml`** *(não eram zeros perdidos)* | `344` hexágonos só possuem vias sem `name` no OSM (`path`/`service`/`track`) e `24` têm vias ausentes no CSV (ex.: `Avenida Dique`, becos `< 80 m`). `876` outros `NaN` são áreas sem vias (`viavel_ml == False`, ex.: várzea do Sarandi e pista do Aeroporto). | **Dupla 1** | ✅ **Resolvido no Gold v2 (PR `#24`):** `impute_slope_idw()` em `aggregate_pillars.py` criou `declividade_media_pct_imputada` (**0 nulos** em `viavel_ml`: `1.881 original`, `328 idw` com `k=6, 1.000 m`, `40 mediana_bairro`) + `declividade_origem`, já adotada em `clustering.py` (PR `#28`), `eval_assertividade.py` e `train_mlflow.py` (PR `#29`). |
+| 2 | **Colinearidade / dupla contagem de pilares na modelagem** | Na v1, `qtd_acidentes`/`indice_gravidade` e `renda`/`pct_area_fcu`/`indice_vulnerabilidade_social` repetiam os mesmos eixos. | **Dupla 1 + Dupla 2** | 🔄 **Parcialmente aplicado:** lista ortogonal (`27 → 18` `SELECTED_FEATURES`, max `\|ρ\| = 0,82` via Spearman) fechada na `01_eda_gold.ipynb` e aplicada no **Experimento 3 (`train_mlflow.py`, PR `#29`)**; na clusterização (`PR #28`), o teste `v2idw_sem_redundancia` revelou um efeito colateral geográfico documentado abaixo. |
+| 3 | **Bug lógico de demanda em `nomear_perfis()` (`clustering.py`)** | A docstring promete `deficit` *"em lugar com demanda"*, mas o código omite `_demanda` no cálculo de `_deficit` e na escolha do rótulo `"Crítica"`. | **Dupla 2** (`clustering.py`) | ⚠️ **Ainda aberto em `clustering.py` / mitigado em `train_mlflow.py` e `predict.py`:** `zonas_clusterizadas.csv` permanece na v1 (PR `#28` não rodou `--oficial`); PR `#29` adicionou guarda `ALERTA CRÍTICO` e trava anti-rural no scoring. |
 | 4 | **Recorte territorial do `Arquipélago` (`376/377` hexágonos com `extensao_viaria_metros = 0`)** | Extração do grafo ciclável OSM (`limpo_06`/`limpo_07`) excluiu a ponte da BR-290/Freeway e desconectou as ilhas (`6.414` moradores). | **Documentação** | ✅ **Fechado:** mantido como recorte metodológico oficial (inexistência de travessia cicloviária pela ponte da Freeway), registrado para transparência na banca. |
 
-### Próximo Marco (Fechamento v2)
-- Com o **Gold v2** e a **EDA v2** já na `main`:
-  1. Reexecutar `src/ml/eval_assertividade.py` sobre o Gold v2 (`declividade_media_pct_imputada` + features sem redundância) para comparar **v1 vs. v2** no MLflow.
-  2. Corrigir `nomear_perfis()` e reexecutar `src/ml/clustering.py --mlflow --oficial` com `SELECTED_FEATURES` para gerar `data/4_gold/zonas_clusterizadas.csv` **v2**.
-  3. Rodar `src/ml/train_mlflow.py` (`03_rf_explicativo_clusters`) e `src/ml/predict.py` para exportar o **`mapa_prioridade_poa.geojson`** definitivo para `web/public/data/`.
+### Auditoria Técnica dos PRs `#28`, `#29` e `#30` (Achados Documentados)
+
+#### Achado 1 — Por que a omissão de `demanda` em `nomear_perfis()` contradiz o objetivo do projeto
+Em `src/ml/clustering.py`, a variável `_demanda` combina **densidade populacional + paradas de transporte público + polos geradores (escolas, saúde SUS, assistência e comércio)** — ou seja, traduz exatamente a diretriz de **ciclovia alimentadora ligando moradias a escolas, UBS e transporte**. Porém, como `_deficit` considera apenas distância à ciclovia (`distancia_ciclovia_km`) e o rótulo `"Crítica"` usa `vulnerabilidade + deficit` sem ponderar por `_demanda`, áreas rurais vazias a `> 5 km` da rede cicloviária vencem o rótulo de prioridade máxima.
+
+Evidência direta medida na tentativa `reports/clusterizacao/v2idw_sem_redundancia_zonas.csv` (PR `#28`):
+
+| Média por hexágono | Cluster `1` — Extremo Sul Rural *(rotulado `"Crítica"`)* | Cluster `2` — Periferia Urbana *(rotulado `"Baixa / Atendida"`)* |
+| :--- | :---: | :---: |
+| **Principais bairros** | Lageado, Boa Vista do Sul, Lami, Extrema | Lomba do Pinheiro, Restinga, Vila Nova, Agronomia |
+| **Zonas / População total** | `457` zonas · `19.258` hab (`42` hab/hex) | `759` zonas · `343.690` hab (`453` hab/hex — `11×` maior) |
+| **Paradas de ônibus / hex** | `0,19` | `1,34` (`7×` maior) |
+| **Polos geradores / hex** *(escolas, UBS, CRAS, comércio)* | `0,01` *(1 a cada 100 hexágonos)* | `0,32` (`32×` maior) |
+| **Escolas públicas em raio ciclável (`2 km`)** | `1,1` escola | `8,2` escolas (`7,5×` maior) |
+| **Distância média até UBS / Escola pública** | `2,6 km` / `2,3 km` | `894 m` / `758 m` *(distância ciclável)* |
+| **Sinistros com ciclistas (total no cluster)** | `4` | `105` (`26×` maior) |
+| **Distância média até ciclovia existente** | `5,45 km` | `1,57 km` |
+
+> **Leitura para a banca:** descrever o Extremo Sul como *"Rural / Baixa Cobertura Territorial"* é factual; rotulá-lo como **`"Crítica"`** acima de Restinga e Lomba do Pinheiro inverte o investimento público e contamina o treinamento supervisionado caso entre no `zonas_clusterizadas.csv` oficial.
+
+#### Achado 2 — Armadilha de otimizar apenas o `Silhouette` na clusterização
+A comparação entre as duas tentativas do PR `#28` (ambas sobre o Gold v2 com IDW) mostrou um aprendizado metodológico importante:
+- **`v2idw_sem_redundancia` (`k=4`):** aumentou o `Silhouette` em `+0,002` (`0,179 → 0,181`) e melhorou o `Davies-Bouldin` (`1,77 → 1,68`), **mas gastou 2 dos 4 clusters apenas subdividindo o Extremo Sul rural** (Cluster `1` = `457` zonas rurais + Cluster `3` = `235` zonas rurais) e diluiu a periferia vulnerável densa dentro de um único cluster genérico (`759` zonas).
+- **`v2idw_baseline` (`k=4`):** manteve o `Silhouette` praticamente idêntico (`0,179`), mas **separou fielmente os 4 perfis reais de Porto Alegre**: *Alto Risco Viário* (`770 mil` hab, `1.317` acidentes), *Periferia Densa Vulnerável* (`369 mil` hab, `32,4%` FCU — Lomba do Pinheiro, Restinga, Mário Quintana), *Transição Urbana* (`137 mil` hab) e *Extremo Sul / Rural* (`21 mil` hab).
+- **Regra prática registrada:** a seleção da clusterização `--oficial` v2 deve sempre combinar **métrica interna (`Silhouette`/DB)** + **auditoria geográfica/demográfica por bairro**, garantindo separação clara entre periferia urbana densa e área rural.
+
+#### Achado 3 — Mitigações já ativas no pipeline supervisionado e Web (PR `#29`)
+Mesmo antes do fechamento da clusterização v2 oficial, o PR `#29` blindou a entrega final (`data/4_gold/mapa_prioridade_poa.geojson` e `web/public/data/mapa_prioridade_poa.geojson`):
+- **Guarda de auditoria (`train_mlflow.py` + `tests/test_ml.py`):** dispara `ALERTA CRÍTICO` automático se algum cluster rural de baixa população receber rótulo prioritário.
+- **Scoring anti-rural (`predict.py`):** `score_prioridade` combina `55%` probabilidade do RF + `25%` risco viário real + `20%` déficit cicloviário **ponderado pela densidade populacional** (distância saturada em `2,0 km`), mantendo a zona rural de maior nota em `16,4` e garantindo um Top 10 100% urbano (`Santa Rosa de Lima`, `Cristo Redentor`, `Ipanema`, `Independência`, `Sarandi`).
+- **Cobertura de testes:** `30/30` testes verdes no CI (`0` *skipped*) e `ruff check` sem erros.
+
+#### Achado 4 — Pendências registradas para o fechamento final do projeto
+1. **Clusterização v2 oficial (`src/ml/clustering.py`):** corrigir `nomear_perfis()` incluindo `_demanda`, definir a tentativa v2 validada geograficamente, rodar com `--oficial` (atualizando `data/4_gold/zonas_clusterizadas.csv`) e adicionar teste unitário para `nomear_perfis()` em `tests/test_ml.py`.
+2. **Reexecução final dos Experimentos 2 e 3 no MLflow:** rodar `eval_assertividade.py` (comparativo v1 → v2) e reexecutar `train_mlflow.py` + `predict.py` sobre o `zonas_clusterizadas.csv` v2 para atualizar `mapa_prioridade_poa.geojson`.
+3. **Desconexão de mocks remanescentes na Web (`web/`):** o mapa principal (`index.html`) já lê o `mapa_prioridade_poa.geojson` oficial, mas `regioes.html` ainda lê o CSV provisório (`web/dados-mockados/clusters_zonas_poa.csv`, `1.865` zonas / `5` clusters + rótulos ilustrativos) e `graficos.html` ainda lê a fixture `public/data/demo/graficos.js`.
+4. **Higiene do PR `#30`:** os arquivos auxiliares `notebooks/ml_experiments/ml_dataset` e `notebooks/ml_experiments/pca_df` foram salvos sem extensão `.csv` dentro de `notebooks/ml_experiments/` (não são consumidos pelos scripts oficiais de ML nem pelo site) e podem ser removidos ou padronizados em uma limpeza final.
