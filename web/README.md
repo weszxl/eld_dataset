@@ -23,11 +23,11 @@ biblioteca Leaflet também precisam de conexão com a internet.
 ## O que já funciona
 
 - Identidade visual em azul-marinho com cabeçalho tipográfico limpo e consistente em todas as páginas.
-- Splash screen em vídeo acelerado na abertura do site com controle de som, botão para pular (`Esc`) e opção para rever no rodapé.
+- Splash screen em vídeo acelerado na abertura do site com controle de som e botão para pular (`Esc`).
 - Mapa navegável que colore somente os trechos de rua, sem preencher os
   hexágonos.
 - Botão no mapa para alternar entre ruas coloridas e hexágonos preenchidos.
-- Botão para alternar o mapa-base entre imagens de satélite e mapa de ruas.
+- Botão único que indica o mapa-base ativo (satélite ou rua) e alterna o modo.
 - Clique em uma rua ou na região do hexágono para consultar seus indicadores.
 - Ao passar o mouse sobre a região de um hexágono, mesmo fora das ruas, os
   trechos daquele hexágono e de até seis vizinhos se elevam sem mudar de cor.
@@ -40,26 +40,41 @@ biblioteca Leaflet também precisam de conexão com a internet.
   disponível.
 - Indicadores resumidos e lista das 20 zonas viáveis com maiores valores da
   métrica selecionada.
-- Painel de gráficos em `graficos.html`, com filtros e visualizações interativas
-  alimentadas pela fixture demonstrativa em `public/data/demo/graficos.js`.
+- Painel de gráficos em `graficos.html`, alimentado pelos GeoJSONs do projeto,
+  com indicadores de ciclovias, população, acidentes, viabilidade, declividade
+  e comparações por bairro. Um filtro por bairro atualiza todos os indicadores.
+  A seção de gráfico personalizado permite escolher os eixos X/Y e o tipo
+  (dispersão, linhas ou barras por faixa). Os dados disponíveis são agregados
+  por zona e não formam uma série temporal.
 - Painel de regiões em `regioes.html`, que pinta as zonas com os rótulos do CSV
   `dados-mockados/clusters_zonas_poa.csv`. As contagens são calculadas a partir
-  do CSV e das geometrias Gold; nomes e descrições dos clusters são
-  ilustrativos, não interpretações validadas. A legenda fica sobre o mapa; os
-  controles oferecem o mesmo mapa-base e os mesmos modos de ruas/hexágonos do
-  mapa principal. Os modos são exclusivos: ruas não aparecem junto dos polígonos.
-  O filtro “Ocultar zonas sem cluster” funciona nos dois modos.
+  do CSV e das geometrias Gold. Cores azul, amarelo, verde, vermelho e roxo
+  distinguem visualmente os grupos; a legenda associa cada cor ao ID. A seleção
+  de um cluster destaca suas zonas e reduz o contraste das demais. A legenda
+  fica na lateral; os controles
+  oferecem o mesmo mapa-base e os mesmos modos de ruas/hexágonos do mapa
+  principal. Os modos são exclusivos: ruas não aparecem junto dos polígonos. O filtro
+  “Ocultar zonas sem cluster” funciona nos dois modos.
 - Painel de modelos em `modelos.html`, que lê primeiro o resumo exportado em
   `public/data/modelos.json` e usa `public/data/demo/modelos.json` como fallback.
   O link está oculto temporariamente e pode ser reativado em `site-config.js`.
 
-As fixtures demonstrativas ficam organizadas em `public/data/demo/`. A página
-de regiões distingue os rótulos importados dos nomes ilustrativos. O painel de
-modelos identifica a origem `demo` ou `mlflow` no status.
+Os textos da interface e os nomes das métricas ficam centralizados em
+`web/ui-copy.js`. Os IDs de cluster exibidos no mapa vêm dos rótulos do CSV.
+
+Para adicionar um gráfico à página web, inclua uma definição em
+`CHART_CATALOG`, no começo de `web/charts.js`, e cadastre seus textos em
+`web/ui-copy.js`. Os tipos reutilizáveis são `ranked-bar` (soma de uma métrica
+por bairro), `stacked-bar` (séries somadas por bairro), `binned-bar` (contagens
+por faixas numéricas) e `summary-table` (tabela ordenada por métrica). A página
+cria o cartão e renderiza a definição automaticamente; por exemplo, um novo
+`ranked-bar` precisa apenas de `id`, `title`, `description`, `metric`, `unit`,
+`digits`, `color` e `limit`. Use campos que existam no GeoJSON Gold e evite
+gráficos temporais enquanto os dados não tiverem datas.
 
 ## Dados utilizados
 
-O mapa principal usa os dados das zonas nesta ordem:
+O mapa principal e o painel de gráficos usam os dados das zonas nesta ordem:
 
 1. `public/data/mapa_prioridade_poa.geojson` — saída final da etapa de ML.
 2. `public/data/tabela_mestra_zonas_poa.geojson` — Dataset Gold, disponível
@@ -71,8 +86,8 @@ trechos recortados pelos hexágonos e associados à respectiva zona.
 Os caminhos consumidos pelas páginas de mapa ficam centralizados em
 `web/data-config.js`. `dataset_zonas_poa.csv` é a tabela sem geometria; os mapas
 consomem `tabela_mestra_zonas_poa.geojson`, gerado junto com o CSV e o GPKG pelo
-pipeline de agregação. A legenda compacta de clusters fica no canto inferior
-esquerdo do mapa de regiões.
+pipeline de agregação. A legenda de clusters fica na lateral da página de
+regiões.
 
 Para atualizar o Dataset Gold copiado para o site, execute na raiz:
 
@@ -108,10 +123,9 @@ preferir automaticamente esse arquivo.
 
 - `web/dados-mockados/clusters_zonas_poa.csv` contém os rótulos por `id_zona`
   usados no mapa de regiões. Zonas ausentes no CSV aparecem sem cluster.
-- `web/public/data/demo/regioes.json` guarda nomes, descrições e cores
-  ilustrativos associados aos IDs de cluster.
-- `web/public/data/demo/graficos.js` guarda o gerador determinístico da amostra
-  fictícia usada pelo painel de gráficos.
+- `web/public/data/region_clusters.json` guarda as cores associadas aos IDs de
+  cluster.
+- `web/ui-copy.js` centraliza textos de interface e rótulos das métricas.
 - `web/public/data/demo/modelos.json` preserva os runs e perfis fictícios como
   fallback; não substitui um resumo real exportado.
 - `data/daods-mocados/mlflow_cicloviaria.db` é o banco local de tracking. Ele
@@ -140,8 +154,8 @@ em `public/data/demo/modelos.json`.
 - `site-config.js` — flags de visibilidade das páginas; `showModelsPage` pode ser ativada novamente.
 - `../src/pipeline/export_web_roads.py` — recorte das ruas pelos hexágonos e
   exportação do GeoJSON usado pela aplicação.
-- `graficos.html`, `charts.css` e `charts.js` — painel interativo; a amostra fictícia fica em `public/data/demo/graficos.js`.
-- `regioes.html`, `regions.css` e `regions.js` — mapa de clusters com rótulos CSV e catálogo ilustrativo.
+- `graficos.html`, `charts.css` e `charts.js` — painel interativo alimentado pelos GeoJSONs.
+- `regioes.html`, `regions.css` e `regions.js` — mapa de clusters com rótulos CSV e catálogo de cores.
 - `modelos.html`, `modelos.css` e `modelos.js` — painel de experimentos de clusterização e explicabilidade.
 - `public/videos/` — vídeo de abertura da splash screen.
 - `public/data/` — GeoJSONs, resumo do MLflow e fixtures demonstrativas consumidas pelo site.

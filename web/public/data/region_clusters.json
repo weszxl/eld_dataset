@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "source": "project",
+  "clusters": [
+    {
+      "id": "0",
+      "name": "Cluster 0",
+      "description": "",
+      "color": "#0072B2",
+      "color_name": "Azul"
+    },
+    {
+      "id": "1",
+      "name": "Cluster 1",
+      "description": "",
+      "color": "#E69F00",
+      "color_name": "Amarelo"
+    },
+    {
+      "id": "2",
+      "name": "Cluster 2",
+      "description": "",
+      "color": "#009E73",
+      "color_name": "Verde"
+    },
+    {
+      "id": "3",
+      "name": "Cluster 3",
+      "description": "",
+      "color": "#D55E00",
+      "color_name": "Vermelho"
+    },
+    {
+      "id": "4",
+      "name": "Cluster 4",
+      "description": "",
+      "color": "#CC79A7",
+      "color_name": "Roxo"
+    }
+  ]
+}

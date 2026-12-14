@@ -15,106 +15,87 @@
       crossorigin=""
     />
     <link rel="stylesheet" href="./styles.css?v=brand-pro-v7" />
-    <link rel="stylesheet" href="./charts.css?v=brand-pro-v5" />
-    <link rel="stylesheet" href="./regions.css?v=brand-pro-v8" />
+    <link rel="stylesheet" href="./charts.css?v=charts-ui-v2" />
+    <link rel="stylesheet" href="./regions.css?v=region-controls-v2" />
     <link rel="stylesheet" href="./splash.css?v=brand-pro-v5" />
     <script src="./splash.js?v=brand-pro-v5"></script>
+    <script src="./ui-copy.js?v=ui-copy-v1" defer></script>
     <script src="./site-config.js?v=hide-models-v2" defer></script>
-    <script src="./data-config.js?v=data-sources-v1" defer></script>
+    <script src="./data-config.js?v=data-sources-v2" defer></script>
     <script
       src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
       integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
       crossorigin=""
       defer
     ></script>
-    <script src="./regions.js?v=hex-hover-v3" defer></script>
+    <script src="./regions.js?v=region-controls-v2" defer></script>
   </head>
   <body class="regions-page">
     <header class="site-topbar">
       <div class="site-topbar-left">
-        <a class="brand-home" href="./index.html" aria-label="Ciclovias POA — início">
+        <a class="brand-home" href="./index.html" data-ui-copy-aria="shared.homeLabel">
           <span class="brand-accent" aria-hidden="true"></span>
           <span class="brand-text">
-            <span class="brand-title">Ciclovias POA</span>
-            <span class="brand-subtitle">Porto Alegre · Mobilidade</span>
+            <span class="brand-title" data-ui-copy="shared.brandTitle"></span>
+            <span class="brand-subtitle" data-ui-copy="shared.brandSubtitle"></span>
           </span>
         </a>
-        <nav class="page-nav" aria-label="Navegação principal">
-          <a class="page-nav-link" href="./index.html">Mapa</a>
-          <a class="page-nav-link" href="./graficos.html">Gráficos</a>
-          <a class="page-nav-link is-active" href="./regioes.html" aria-current="page">Regiões</a>
-          <a class="page-nav-link" href="./modelos.html" data-feature="models">Modelos</a>
+        <nav class="page-nav" data-ui-copy-aria="shared.navLabel">
+          <a class="page-nav-link" href="./index.html" data-ui-copy="shared.navMap"></a>
+          <a class="page-nav-link" href="./graficos.html" data-ui-copy="shared.navCharts"></a>
+          <a class="page-nav-link is-active" href="./regioes.html" aria-current="page" data-ui-copy="shared.navRegions"></a>
+          <a class="page-nav-link" href="./modelos.html" data-feature="models" data-ui-copy="shared.navModels"></a>
         </nav>
       </div>
-      <button type="button" class="topbar-replay-btn" data-replay-splash>
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-        <span>Rever abertura</span>
-      </button>
     </header>
     <main class="app-shell">
       <aside class="sidebar regions-sidebar">
-        <p class="intro">
-          Explore os clusters por zona e sua distribuição no território de Porto Alegre.
-        </p>
+        <p class="intro" data-ui-copy="regions.intro"></p>
         <section id="regionDataStatus" class="data-status" aria-live="polite">
           <span class="status-dot"></span>
-          <span>Carregando os rótulos de cluster…</span>
+          <span data-ui-copy="regions.loading"></span>
         </section>
 
         <section class="region-summary" aria-labelledby="regionSummaryTitle">
           <div class="section-heading">
-            <h2 id="regionSummaryTitle">Clusters encontrados</h2>
+            <h2 id="regionSummaryTitle" data-ui-copy="regions.summaryTitle"></h2>
             <span id="regionSummaryCaption" class="section-note"></span>
           </div>
-          <p class="control-hint">
-            As atribuições e contagens vêm do CSV do projeto. Nomes e descrições são ilustrativos;
-            zonas sem rótulo aparecem em cinza.
-          </p>
+          <p class="control-hint" data-ui-copy="regions.summaryHint"></p>
+          <section class="region-map-legend region-sidebar-legend" data-ui-copy-aria="regions.legend">
+            <strong data-ui-copy="regions.legend"></strong>
+            <div id="regionLegend" class="region-legend"></div>
+          </section>
           <label class="region-toggle" for="hideUnclusteredZones">
             <input id="hideUnclusteredZones" type="checkbox" />
             <span class="toggle-ui" aria-hidden="true"></span>
-            <span>Ocultar zonas sem cluster</span>
+            <span data-ui-copy="regions.hideUnassigned"></span>
           </label>
           <ol id="regionList" class="region-list"></ol>
         </section>
 
         <footer class="sidebar-footer region-footer">
-          <p id="regionMethod">Aguardando os rótulos de cluster.</p>
-          <div class="sidebar-footer-actions">
-            <button type="button" class="replay-intro-button" data-replay-splash>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-              <span>Rever abertura</span>
-            </button>
-          </div>
+          <p id="regionMethod" data-ui-copy="regions.waiting"></p>
         </footer>
       </aside>
 
-      <section class="map-panel" aria-label="Mapa de regiões de Porto Alegre">
+      <section class="map-panel" data-ui-copy-aria="regions.mapLabel">
         <div id="regionMap"></div>
         <div class="region-map-controls">
-          <div class="map-base-options" role="group" aria-label="Mapa-base">
-            <button id="regionBaseSatellite" class="map-base-option is-active" type="button" aria-pressed="true">
-              Satélite
-            </button>
-            <button id="regionBaseStreets" class="map-base-option" type="button" aria-pressed="false">
-              Mapa de ruas
-            </button>
-          </div>
+          <button id="regionBaseToggle" class="region-base-toggle" type="button" aria-pressed="true">
+            <span data-ui-copy="shared.mapBaseSatellite"></span>
+          </button>
           <button id="regionMapModeToggle" class="region-roads-toggle" type="button" aria-pressed="false">
-            Ver hexágonos
+            <span data-ui-copy="regions.mapModeHexagons"></span>
           </button>
         </div>
-        <section class="region-map-legend" aria-label="Legenda dos clusters">
-          <strong>Legenda</strong>
-          <div id="regionLegend" class="region-legend"></div>
-        </section>
         <div id="regionLoadError" class="load-error hidden" role="alert">
-          <h2>Não foi possível carregar os dados das regiões</h2>
+          <h2 data-ui-copy="regions.loadErrorTitle"></h2>
           <p id="regionLoadErrorMessage"></p>
-          <p>Confira se o servidor foi iniciado na pasta correta. Veja as instruções em <code>web/README.md</code>.</p>
+          <p data-ui-copy="regions.serverHelp"></p>
         </div>
-        <div id="regionMapAttribution" class="map-attribution">Ruas coloridas pelo cluster da zona · Dados do projeto</div>
-        <div id="regionMapHint" class="region-map-hint">Rótulos do CSV · nomes de região ilustrativos</div>
+        <div id="regionMapAttribution" class="map-attribution"></div>
+        <div id="regionMapHint" class="region-map-hint" data-ui-copy="regions.clustersHint"></div>
       </section>
     </main>
   </body>

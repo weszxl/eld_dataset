@@ -12,27 +12,9 @@ const BASE_MAPS = {
   },
 };
 
-const METRIC_CATALOG = [
-  ["score_prioridade", "Prioridade calculada pelo ML (0–100)", "pontos"],
-  ["indice_gravidade_total", "Gravidade de acidentes", "pontos"],
-  ["qtd_acidentes_ciclistas", "Acidentes com ciclistas", "acidentes"],
-  ["velocidade_media_vias_kmh", "Velocidade média das vias", "km/h"],
-  ["densidade_cruzamentos_km2", "Cruzamentos por km²", "/km²"],
-  ["score_fluxo_motorizado", "Fluxo motorizado", "pontos"],
-  ["indice_vulnerabilidade_social", "Vulnerabilidade social", "índice"],
-  ["populacao_total", "População estimada", "hab"],
-  ["densidade_hab_km2", "Densidade populacional", "hab/km²"],
-  ["renda_mediana_resp", "Renda mediana", "R$"],
-  ["pct_area_fcu", "Área em FCU", "%"],
-  ["pct_idosos", "População com 60 anos ou mais", "%"],
-  ["qtd_paradas_terminais_tp", "Paradas e terminais de transporte", "paradas"],
-  ["qtd_polos_geradores", "Polos geradores", "polos"],
-  ["comercios_por_km2_bairro", "Comércios por km²", "/km²"],
-  ["km_ciclovias_existentes", "Ciclovias existentes", "km"],
-  ["distancia_ciclovia_km", "Distância até ciclovia", "km"],
-  ["declividade_media_pct", "Declividade média", "%"],
-  ["pct_area_verde", "Área verde", "%"],
-];
+const METRIC_CATALOG = window.POA_UI_TEXT.metrics;
+const COPY = window.POA_UI_TEXT.map;
+const SHARED_COPY = window.POA_UI_TEXT.shared;
 
 const COLOR_STEPS = [
   "#fff5b8",
@@ -64,8 +46,7 @@ const elements = {
   noRoadFilter: document.getElementById("noRoadFilter"),
   resetFilters: document.getElementById("resetFilters"),
   mapModeToggle: document.getElementById("mapModeToggle"),
-  baseSatellite: document.getElementById("baseSatellite"),
-  baseStreets: document.getElementById("baseStreets"),
+  baseMapToggle: document.getElementById("baseMapToggle"),
   metricLabel: document.getElementById("metricLabel"),
   mapAttribution: document.getElementById("mapAttribution"),
   kpiZones: document.getElementById("kpiZones"),
@@ -576,16 +557,20 @@ function updateMap(fitToBounds = false) {
     map.fitBounds(currentLayer.getBounds(), { padding: [24, 24] });
   }
 
-  elements.mapModeToggle.textContent = mapMode === "roads" ? "Ver hexágonos" : "Ver ruas";
+  elements.mapModeToggle.textContent = mapMode === "roads"
+    ? COPY.mapModeHexagons
+    : COPY.mapModeRoads;
   elements.mapModeToggle.setAttribute("aria-pressed", String(mapMode === "hexagons"));
   elements.mapModeToggle.setAttribute(
     "aria-label",
-    mapMode === "roads" ? "Alternar para visualização em hexágonos" : "Alternar para visualização em ruas",
+    mapMode === "roads" ? COPY.mapModeHexagonsAria : COPY.mapModeRoadsAria,
   );
-  elements.metricLabel.textContent = `Colorir ${mapMode === "roads" ? "ruas" : "hexágonos"} por`;
+  elements.metricLabel.textContent = mapMode === "roads"
+    ? COPY.colorRoads
+    : COPY.colorHexagons;
   elements.mapAttribution.textContent = mapMode === "roads"
-    ? "Ruas coloridas pelos hexágonos de 250 m · Dados do projeto"
-    : "Hexágonos de 250 m · Dados do projeto";
+    ? COPY.roadsAttribution
+    : COPY.hexagonsAttribution;
 }
 
 function populateFilters(features) {
@@ -677,7 +662,7 @@ async function loadRoadsGeoJSON() {
 }
 
 function showLoadError(error) {
-  elements.dataStatus.textContent = "Falha ao carregar os dados";
+  elements.dataStatus.textContent = COPY.loadFailed;
   elements.loadErrorMessage.textContent = error.message;
   elements.loadError.classList.remove("hidden");
 }
@@ -722,18 +707,34 @@ async function startApp() {
       ]),
     );
     baseMapLayers[activeBaseMap].addTo(map);
+    const updateBaseMapButton = () => {
+      const activeLabel = activeBaseMap === "satellite"
+        ? SHARED_COPY.mapBaseSatellite
+        : SHARED_COPY.mapBaseStreet;
+      const nextLabel = activeBaseMap === "satellite"
+        ? SHARED_COPY.mapBaseStreet
+        : SHARED_COPY.mapBaseSatellite;
+      elements.baseMapToggle.querySelector("span").textContent = activeLabel;
+      elements.baseMapToggle.setAttribute("aria-pressed", String(activeBaseMap === "satellite"));
+      elements.baseMapToggle.setAttribute(
+        "aria-label",
+        SHARED_COPY.mapBaseCurrent.replace("{mode}", activeLabel).replace("{next}", nextLabel),
+      );
+      elements.baseMapToggle.title = SHARED_COPY.mapBaseCurrent
+        .replace("{mode}", activeLabel)
+        .replace("{next}", nextLabel);
+    };
+    updateBaseMapButton();
     const setBaseMap = (name) => {
       if (activeBaseMap === name) return;
       map.removeLayer(baseMapLayers[activeBaseMap]);
       activeBaseMap = name;
       baseMapLayers[activeBaseMap].addTo(map);
-      elements.baseSatellite.setAttribute("aria-pressed", String(activeBaseMap === "satellite"));
-      elements.baseStreets.setAttribute("aria-pressed", String(activeBaseMap === "streets"));
-      elements.baseSatellite.classList.toggle("is-active", activeBaseMap === "satellite");
-      elements.baseStreets.classList.toggle("is-active", activeBaseMap === "streets");
+      updateBaseMapButton();
     };
-    elements.baseSatellite.addEventListener("click", () => setBaseMap("satellite"));
-    elements.baseStreets.addEventListener("click", () => setBaseMap("streets"));
+    elements.baseMapToggle.addEventListener("click", () => {
+      setBaseMap(activeBaseMap === "satellite" ? "streets" : "satellite");
+    });
     map.fitBounds(cityBounds, { padding: [28, 28] });
     map.setMinZoom(map.getBoundsZoom(cityBounds, false, L.point(28, 28)));
     map.on("resize", () => {
@@ -744,8 +745,8 @@ async function startApp() {
 
     const isFinalModel = source.includes("mapa_prioridade_poa.geojson");
     elements.dataStatus.textContent = isFinalModel
-      ? "Modelo de prioridade carregado"
-      : "Dataset Gold carregado · sem score final do ML";
+      ? COPY.loadedPriority
+      : COPY.loadedGold;
     elements.dataStatus.classList.add("is-ready");
 
     elements.metricSelect.addEventListener("change", () => {
