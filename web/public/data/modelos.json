@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "source": "mlflow",
+  "generated_at": "2026-12-11T14:23:10.946070+00:00",
+  "experiments": [
+    {
+      "name": "Projeto_2_Segmentacao_Cicloviaria_POA",
+      "runs": [
+        {
+          "run_id": "0886037698a6487d8fa82376adcee2c2",
+          "name": "KMeans_K5_14_variaveis",
+          "status": "FAILED",
+          "start_time": "2026-12-11T14:05:09.267000+00:00",
+          "end_time": "2026-12-11T14:05:22.739000+00:00",
+          "params": {
+            "algoritmo": "KMeans",
+            "n_clusters": "5",
+            "n_features": "14",
+            "random_state": "42",
+            "scaler": "StandardScaler"
+          },
+          "metrics": {
+            "silhouette": 0.22194233639530606,
+            "inertia": 15444.509432063542
+          },
+          "clusters": []
+        },
+        {
+          "run_id": "0a3e8a730c3d4184810c4364c5586bd4",
+          "name": "KMeans_K5_14_variaveis",
+          "status": "FINISHED",
+          "start_time": "2026-12-11T14:05:49.814000+00:00",
+          "end_time": "2026-12-11T14:05:57.882000+00:00",
+          "params": {
+            "algoritmo": "KMeans",
+            "n_clusters": "5",
+            "n_features": "14",
+            "random_state": "42",
+            "scaler": "StandardScaler"
+          },
+          "metrics": {
+            "silhouette": 0.22194233639530606,
+            "inertia": 15444.509432063542
+          },
+          "clusters": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "source": "demo",
+  "generated_at": "2026-12-04T12:00:00+00:00",
+  "experiments": [
+    {
+      "name": "01_clusterizacao_pilares",
+      "runs": [
+        {
+          "run_id": "demo-kmeans-standard-3",
+          "name": "K-Means · StandardScaler · k=3",
+          "status": "FINISHED",
+          "start_time": "2026-10-14T09:00:00+00:00",
+          "end_time": "2026-10-14T09:02:13+00:00",
+          "params": {
+            "algorithm": "K-Means",
+            "scaler": "StandardScaler",
+            "n_clusters": "3"
+          },
+          "metrics": {
+            "silhouette_score": 0.39,
+            "davies_bouldin_score": 0.91,
+            "calinski_harabasz_score": 378.2
+          },
+          "clusters": []
+        },
+        {
+          "run_id": "demo-kmeans-robust-4",
+          "name": "K-Means · RobustScaler · k=4",
+          "status": "FINISHED",
+          "start_time": "2026-10-21T11:30:00+00:00",
+          "end_time": "2026-10-21T11:32:41+00:00",
+          "params": {
+            "algorithm": "K-Means",
+            "scaler": "RobustScaler",
+            "n_clusters": "4"
+          },
+          "metrics": {
+            "silhouette_score": 0.44,
+            "davies_bouldin_score": 0.82,
+            "calinski_harabasz_score": 421.8
+          },
+          "clusters": [
+            {
+              "cluster_id": "0",
+              "name": "Conexões locais",
+              "count": 523,
+              "profile": {
+                "Segurança viária": 0.34,
+                "Acesso e inclusão": 0.65,
+                "Transporte": 0.57,
+                "Ambiente e relevo": 0.73,
+                "Polos e conectividade": 0.48
+              }
+            },
+            {
+              "cluster_id": "1",
+              "name": "Eixos de exposição",
+              "count": 614,
+              "profile": {
+                "Segurança viária": 0.79,
+                "Acesso e inclusão": 0.51,
+                "Transporte": 0.68,
+                "Ambiente e relevo": 0.36,
+                "Polos e conectividade": 0.82
+              }
+            },
+            {
+              "cluster_id": "2",
+              "name": "Lacunas de acesso",
+              "count": 478,
+              "profile": {
+                "Segurança viária": 0.46,
+                "Acesso e inclusão": 0.84,
+                "Transporte": 0.38,
+                "Ambiente e relevo": 0.42,
+                "Polos e conectividade": 0.31
+              }
+            },
+            {
+              "cluster_id": "3",
+              "name": "Centralidades conectadas",
+              "count": 634,
+              "profile": {
+                "Segurança viária": 0.58,
+                "Acesso e inclusão": 0.62,
+                "Transporte": 0.87,
+                "Ambiente e relevo": 0.59,
+                "Polos e conectividade": 0.76
+              }
+            }
+          ]
+        },
+        {
+          "run_id": "demo-gmm-standard-4",
+          "name": "GMM · StandardScaler · 4 componentes",
+          "status": "FINISHED",
+          "start_time": "2026-10-29T14:10:00+00:00",
+          "end_time": "2026-10-29T14:13:08+00:00",
+          "params": {
+            "algorithm": "GMM",
+            "scaler": "StandardScaler",
+            "n_components": "4"
+          },
+          "metrics": {
+            "silhouette_score": 0.41,
+            "davies_bouldin_score": 0.88,
+            "calinski_harabasz_score": 397.4
+          },
+          "clusters": []
+        },
+        {
+          "run_id": "demo-hdbscan-min-30",
+          "name": "HDBSCAN · min_cluster_size=30",
+          "status": "FINISHED",
+          "start_time": "2026-11-06T08:45:00+00:00",
+          "end_time": "2026-11-06T08:48:22+00:00",
+          "params": {
+            "algorithm": "HDBSCAN",
+            "min_cluster_size": "30",
+            "scaler": "RobustScaler"
+          },
+          "metrics": {
+            "silhouette_score": 0.36,
+            "davies_bouldin_score": 1.07,
+            "calinski_harabasz_score": 302.6
+          },
+          "clusters": []
+        }
+      ]
+    },
+    {
+      "name": "02_assertividade_externa_risco",
+      "runs": []
+    },
+    {
+      "name": "03_rf_explicativo_clusters",
+      "runs": [
+        {
+          "run_id": "demo-rf-cluster-explainer",
+          "name": "Random Forest · explicador de clusters",
+          "status": "FINISHED",
+          "start_time": "2026-11-12T10:20:00+00:00",
+          "end_time": "2026-11-12T10:23:36+00:00",
+          "params": {
+            "model": "RandomForestClassifier",
+            "target": "cluster_id",
+            "n_estimators": "300",
+            "class_weight": "balanced"
+          },
+          "metrics": {
+            "f1_macro": 0.83,
+            "balanced_accuracy": 0.84
+          },
+          "clusters": [
+            {
+              "cluster_id": "0",
+              "name": "Conexões locais",
+              "count": 523,
+              "profile": {},
+              "feature_importance": [
+                { "feature": "distancia_ciclovia_km", "importance": 0.31 },
+                { "feature": "indice_vulnerabilidade_social", "importance": 0.24 },
+                { "feature": "qtd_paradas_terminais_tp", "importance": 0.18 }
+              ]
+            },
+            {
+              "cluster_id": "1",
+              "name": "Eixos de exposição",
+              "count": 614,
+              "profile": {},
+              "feature_importance": [
+                { "feature": "indice_gravidade_total", "importance": 0.35 },
+                { "feature": "velocidade_media_vias_kmh", "importance": 0.27 },
+                { "feature": "score_fluxo_motorizado", "importance": 0.16 }
+              ]
+            },
+            {
+              "cluster_id": "2",
+              "name": "Lacunas de acesso",
+              "count": 478,
+              "profile": {},
+              "feature_importance": [
+                { "feature": "indice_vulnerabilidade_social", "importance": 0.33 },
+                { "feature": "distancia_ciclovia_km", "importance": 0.23 },
+                { "feature": "qtd_polos_geradores", "importance": 0.17 }
+              ]
+            },
+            {
+              "cluster_id": "3",
+              "name": "Centralidades conectadas",
+              "count": 634,
+              "profile": {},
+              "feature_importance": [
+                { "feature": "qtd_paradas_terminais_tp", "importance": 0.29 },
+                { "feature": "comercios_por_km2_bairro", "importance": 0.25 },
+                { "feature": "km_ciclovias_existentes", "importance": 0.19 }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -10,7 +10,7 @@ Pipeline de Engenharia de Dados geoespacial, modelagem de Machine Learning (com 
 ## Visão Geral do Projeto
 
 * **Unidade espacial:** `3.166` hexágonos terrestres de **250 m de raio** em `EPSG:31982` (`476,68 km²`, `94/94` bairros, `0,0 km²` sobre a água do Guaíba), sendo **`2.249` zonas viáveis para ML (`viavel_ml`)**.
-* **Dataset Gold consolidado:** `data/4_gold/dataset_zonas_poa.gpkg` (`42` colunas) integrando Segurança Viária (EPTC/OSM), Acesso e Inclusão Social (IBGE 2022/CNES/INEP/CRAS), Transporte Público (EPTC), Relevo e Áreas Verdes, Polos Geradores/Comércio e Ciclovias Existentes.
+* **Dataset Gold consolidado:** `data/4_gold/dataset_zonas_poa.gpkg` (`44` colunas — Gold v2 com imputação espacial IDW de declividade) integrando Segurança Viária (EPTC/OSM), Acesso e Inclusão Social (IBGE 2022/CNES/INEP/CRAS), Transporte Público (EPTC), Relevo e Áreas Verdes, Polos Geradores/Comércio e Ciclovias Existentes.
 * **Modelagem (Dupla 2):** KDE/DBSCAN + Clusterização sobre todos os pilares → Random Forest explicativo (`y = cluster_id`) + validação de assertividade no **MLflow**.
 * **Plataforma Web (Dupla 3):** mapa interativo, filtros e ranking a partir do GeoJSON final em `EPSG:4326`.
 
@@ -53,10 +53,19 @@ eld_dataset/
 │   │   ├── aggregate_pillars.py
 │   │   └── preview_map.py
 │   ├── ml/                        # DUPLA 2: clusterização, assertividade MLflow e exportação
-│   │   └── clustering.py
+│   │   ├── clustering.py
+│   │   └── eval_assertividade.py
 │   └── coleta_legada/             # Scripts e geojsons auxiliares da fase inicial de coleta
-├── web/                           # DUPLA 3: aplicação web (pasta isolada)
-│   └── public/data/               # Recebe o GeoJSON final (mapa_prioridade_poa.geojson)
+├── web/                           # DUPLA 3: aplicação web interativa (HTML/CSS/JS + Leaflet)
+│   ├── index.html                 # Mapa principal (ruas coloridas / hexágonos + filtros)
+│   ├── regioes.html               # Mapa de clusters / perfis de zonas
+│   ├── graficos.html              # Painel de gráficos interativos
+│   ├── modelos.html               # Painel de experimentos MLflow (ocultável via site-config.js)
+│   ├── data-config.js             # Caminhos centralizados dos dados consumidos pelo site
+│   ├── dados-mockados/            # CSV provisório de clusters para a aba de regiões
+│   ├── public/data/               # GeoJSONs (zonas e ruas), modelos.json e fixtures demo/
+│   ├── public/videos/             # Vídeo da splash screen inicial
+│   └── README.md                  # Documentação detalhada da aplicação Web
 ├── tests/                         # Testes automatizados (malha, dataset Gold, unitários e Web)
 │   ├── test_grid.py
 │   ├── test_dataset.py
@@ -104,7 +113,13 @@ eld_dataset/
 
 ## Como Rodar
 
-### Visualizar o mapa web interativo agora mesmo (basta ter feito `git pull`)
+### Abrir a plataforma web oficial *(Dupla 3)*
+```bash
+python3 -m http.server 8000 --directory web
+```
+Acesse <http://localhost:8000> no navegador (não abra `index.html` via `file://`, pois o navegador bloqueia o carregamento dos GeoJSONs). Para detalhes de páginas, filtros e atualização dos arquivos em `web/public/data/`, consulte [`web/README.md`](web/README.md).
+
+### Preview rápido do Dataset Gold *(Dupla 1 — arquivo único HTML)*
 ```bash
 python -m src.pipeline.preview_map
 ```
