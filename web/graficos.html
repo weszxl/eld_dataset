@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Explore gráficos interativos sobre mobilidade, acidentes e indicadores por zona em Porto Alegre."
+    />
+    <title>Gráficos | Ciclovias POA</title>
+    <link rel="stylesheet" href="./styles.css?v=brand-pro-v7" />
+    <link rel="stylesheet" href="./charts.css?v=brand-pro-v5" />
+    <link rel="stylesheet" href="./splash.css?v=brand-pro-v5" />
+    <script src="./splash.js?v=brand-pro-v5"></script>
+    <script src="./site-config.js?v=hide-models-v2" defer></script>
+    <script src="./public/data/demo/graficos.js" defer></script>
+    <script src="./charts.js" defer></script>
+  </head>
+  <body class="charts-page">
+    <header class="site-topbar">
+      <div class="site-topbar-left">
+        <a class="brand-home" href="./index.html" aria-label="Ciclovias POA — início">
+          <span class="brand-accent" aria-hidden="true"></span>
+          <span class="brand-text">
+            <span class="brand-title">Ciclovias POA</span>
+            <span class="brand-subtitle">Porto Alegre · Mobilidade</span>
+          </span>
+        </a>
+        <nav class="page-nav" aria-label="Navegação principal">
+          <a class="page-nav-link" href="./index.html">Mapa</a>
+          <a class="page-nav-link is-active" href="./graficos.html" aria-current="page">Gráficos</a>
+          <a class="page-nav-link" href="./regioes.html">Regiões</a>
+          <a class="page-nav-link" href="./modelos.html" data-feature="models">Modelos</a>
+        </nav>
+      </div>
+      <button type="button" class="topbar-replay-btn" data-replay-splash>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+        <span>Rever abertura</span>
+      </button>
+    </header>
+    <main class="dashboard-shell">
+      <section class="dashboard-intro">
+        <div>
+          <p class="eyebrow">Painel de análise</p>
+          <h2>Os dados contam histórias.</h2>
+          <p>
+            Explore a experiência dos gráficos com uma amostra fictícia enquanto os resultados
+            da etapa de ML não estão disponíveis.
+          </p>
+        </div>
+        <div id="chartDataStatus" class="data-status" aria-live="polite">
+          <span class="status-dot"></span>
+          <span>Carregando dados do projeto…</span>
+        </div>
+      </section>
+
+      <div class="demo-notice" role="note">
+        <strong>Dados de demonstração</strong>
+        <span>Os valores e bairros exibidos são fictícios e não representam medições de Porto Alegre.</span>
+      </div>
+
+      <section class="chart-controls" aria-labelledby="chartControlsTitle">
+        <div class="controls-heading">
+          <div>
+            <p class="eyebrow">Explore os dados</p>
+            <h2 id="chartControlsTitle">Personalize a análise</h2>
+          </div>
+          <button id="resetChartFilters" class="text-button" type="button">Limpar filtros</button>
+        </div>
+        <div class="controls-grid">
+          <label class="chart-field" for="chartMetric">
+            <span>Indicador principal</span>
+            <select id="chartMetric" class="select-control"></select>
+          </label>
+          <label class="chart-field" for="chartNeighborhood">
+            <span>Bairro</span>
+            <select id="chartNeighborhood" class="select-control">
+              <option value="__ALL__">Todos os bairros</option>
+            </select>
+          </label>
+          <label class="chart-field" for="chartXAxis">
+            <span>Comparar com</span>
+            <select id="chartXAxis" class="select-control"></select>
+          </label>
+          <label class="chart-toggle">
+            <input id="chartViableOnly" type="checkbox" />
+            <span class="toggle-ui" aria-hidden="true"></span>
+            <span>Apenas zonas elegíveis ao modelo</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="region-analysis-link" aria-label="Análise por regiões">
+        <div>
+          <p class="chart-overline">Agrupamento e ranking</p>
+          <h2>Compare regiões formadas por vários indicadores</h2>
+          <p>
+            Veja uma prévia ilustrativa do ranking e da visualização por regiões, que serão
+            preenchidos pelos resultados da etapa de ML.
+          </p>
+        </div>
+        <a class="region-analysis-button" href="./regioes.html">Abrir análise de regiões <span aria-hidden="true">→</span></a>
+      </section>
+
+      <section class="dashboard-kpis" aria-label="Resumo dos dados filtrados">
+        <article class="dashboard-kpi">
+          <span class="kpi-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon></svg>
+          </span>
+          <span id="chartKpiZones" class="kpi-value">—</span>
+          <span class="kpi-label">Zonas na análise</span>
+        </article>
+        <article class="dashboard-kpi">
+          <span class="kpi-icon kpi-icon-green" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          </span>
+          <span id="chartKpiAccidents" class="kpi-value">—</span>
+          <span class="kpi-label">Acidentes registrados</span>
+        </article>
+        <article class="dashboard-kpi">
+          <span class="kpi-icon kpi-icon-gold" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          </span>
+          <span id="chartKpiPopulation" class="kpi-value">—</span>
+          <span class="kpi-label">População estimada</span>
+        </article>
+        <article class="dashboard-kpi">
+          <span class="kpi-icon kpi-icon-blue" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          </span>
+          <span id="chartKpiNeighborhoods" class="kpi-value">—</span>
+          <span class="kpi-label">Bairros representados</span>
+        </article>
+      </section>
+
+      <section class="charts-grid" aria-label="Visualizações dos indicadores">
+        <article class="chart-card chart-card-wide">
+          <div class="chart-card-heading">
+            <div>
+              <p class="chart-overline">Comparação</p>
+              <h2 id="comparisonTitle">Média do indicador por bairro</h2>
+            </div>
+            <span id="comparisonCaption" class="chart-caption"></span>
+          </div>
+          <div id="comparisonChart" class="chart-container"></div>
+          <p class="chart-hint">Selecione uma barra para filtrar o painel por aquele bairro.</p>
+        </article>
+
+        <article class="chart-card">
+          <div class="chart-card-heading">
+            <div>
+              <p class="chart-overline">Distribuição</p>
+              <h2>Como os valores se espalham</h2>
+            </div>
+          </div>
+          <div id="distributionChart" class="chart-container"></div>
+          <p id="distributionCaption" class="chart-hint"></p>
+        </article>
+
+        <article class="chart-card">
+          <div class="chart-card-heading">
+            <div>
+              <p class="chart-overline">Relação entre indicadores</p>
+              <h2 id="scatterTitle">Indicador × acidentes</h2>
+            </div>
+          </div>
+          <div id="scatterChart" class="chart-container"></div>
+          <div class="chart-legend">
+            <span><i class="legend-dot legend-dot-viable"></i>Zona elegível</span>
+            <span><i class="legend-dot legend-dot-other"></i>Demais zonas</span>
+          </div>
+          <p id="scatterCaption" class="chart-hint"></p>
+        </article>
+      </section>
+
+      <footer class="dashboard-footer">
+        <span>Fonte: amostra fictícia para demonstração.</span>
+        <div class="dashboard-footer-right">
+          <span id="chartFooterNote">Resultados reais serão conectados quando a etapa de ML estiver pronta.</span>
+          <button type="button" class="replay-intro-button" data-replay-splash>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            <span>Rever abertura</span>
+          </button>
+        </div>
+      </footer>
+    </main>
+  </body>
+</html>

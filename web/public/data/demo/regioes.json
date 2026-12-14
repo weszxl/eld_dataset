@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "source": "demo",
+  "label_note": "Os nomes e descrições são ilustrativos; os IDs de cluster vêm do CSV do projeto.",
+  "clusters": [
+    {
+      "id": "0",
+      "name": "Conexões locais",
+      "description": "Acesso de proximidade",
+      "color": "#16765a"
+    },
+    {
+      "id": "1",
+      "name": "Eixos de exposição",
+      "description": "Segurança viária em foco",
+      "color": "#d18b2d"
+    },
+    {
+      "id": "2",
+      "name": "Lacunas de acesso",
+      "description": "Conexão a serviços",
+      "color": "#527ca2"
+    },
+    {
+      "id": "3",
+      "name": "Rede de conexões",
+      "description": "Continuidade cicloviária",
+      "color": "#bd5b50"
+    },
+    {
+      "id": "4",
+      "name": "Centralidades conectadas",
+      "description": "Mobilidade e serviços",
+      "color": "#8d6aab"
+    }
+  ]
+}
