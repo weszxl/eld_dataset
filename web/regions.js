@@ -423,11 +423,14 @@ function initializeMap(features, regions, unassignedFeatures, assignments, roadF
     type: "FeatureCollection",
     features,
   }).getBounds();
-  const navigationBounds = cityBounds.pad(0.08);
+  const isMobileViewport = () => window.innerWidth <= 768;
+  const navigationBounds = cityBounds.pad(0.25);
   map = L.map("regionMap", {
+    center: cityBounds.getCenter(),
+    zoom: isMobileViewport() ? 10 : 11,
     zoomControl: true,
     maxBounds: navigationBounds,
-    maxBoundsViscosity: 1,
+    maxBoundsViscosity: 0.85,
   });
   const baseMapLayers = Object.fromEntries(
     Object.entries(BASE_MAPS).map(([name, source]) => [
@@ -465,6 +468,30 @@ function initializeMap(features, regions, unassignedFeatures, assignments, roadF
   elements.baseMapToggle.addEventListener("click", () => {
     setBaseMap(activeBaseMap === "satellite" ? "streets" : "satellite");
   });
+
+  const getBoundsPadding = () => (isMobileViewport() ? [16, 16] : [28, 28]);
+  const syncMapBounds = (refit = false) => {
+    const isMobile = isMobileViewport();
+    const [px, py] = getBoundsPadding();
+    map.invalidateSize(false);
+    if (refit) {
+      map.setMinZoom(0);
+      map.fitBounds(cityBounds, {
+        padding: [px, py],
+        maxZoom: isMobile ? 10 : 11,
+        animate: false,
+      });
+      map.setMinZoom(Math.min(map.getZoom(), isMobile ? 10 : 11));
+    } else {
+      const minimumZoom = Math.min(
+        isMobile ? 10 : 11,
+        map.getBoundsZoom(cityBounds, false, L.point(px * 2, py * 2)),
+      );
+      map.setMinZoom(minimumZoom);
+      if (map.getZoom() < minimumZoom) map.setZoom(minimumZoom, { animate: false });
+    }
+  };
+  syncMapBounds(true);
 
   regionsColorById = new Map(regions.map((region) => [String(region.id), region.color]));
   clusterLayers = new Map();
@@ -598,27 +625,10 @@ function initializeMap(features, regions, unassignedFeatures, assignments, roadF
     setMapMode(mapMode);
   });
   setMapMode(mapMode);
-
-  const zoneLayer = L.geoJSON({ type: "FeatureCollection", features });
-  const bounds = zoneLayer.getBounds();
-  if (bounds.isValid()) {
-    const getBoundsPadding = () => (window.innerWidth <= 768 ? [14, 14] : [28, 28]);
-    const syncMapBounds = (refit = false) => {
-      const [px, py] = getBoundsPadding();
-      map.invalidateSize(false);
-      const minimumZoom = map.getBoundsZoom(bounds, false, L.point(px * 2, py * 2));
-      map.setMinZoom(minimumZoom);
-      if (refit) {
-        map.fitBounds(bounds, { padding: [px, py], animate: false });
-      } else if (map.getZoom() < minimumZoom) {
-        map.setZoom(minimumZoom, { animate: false });
-      }
-    };
-    syncMapBounds(true);
-    map.on("resize", () => syncMapBounds(false));
-    window.addEventListener("orientationchange", () => window.setTimeout(() => syncMapBounds(true), 200));
-    window.addEventListener("ciclovias:splash-ended", () => syncMapBounds(true));
-  }
+  syncMapBounds(true);
+  map.on("resize", () => syncMapBounds(false));
+  window.addEventListener("orientationchange", () => window.setTimeout(() => syncMapBounds(true), 200));
+  window.addEventListener("ciclovias:splash-ended", () => syncMapBounds(true));
 }
 
 function showLoadError(error) {
