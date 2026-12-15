@@ -17,68 +17,62 @@
     <link rel="stylesheet" href="./styles.css?v=brand-pro-v7" />
     <link rel="stylesheet" href="./splash.css?v=brand-pro-v5" />
     <script src="./splash.js?v=brand-pro-v5"></script>
+    <script src="./ui-copy.js?v=ui-copy-v1" defer></script>
     <script src="./site-config.js?v=hide-models-v2" defer></script>
-    <script src="./data-config.js?v=data-sources-v1" defer></script>
+    <script src="./data-config.js?v=data-sources-v2" defer></script>
     <script
       src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
       integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
       crossorigin=""
       defer
     ></script>
-    <script src="./app.js?v=shared-map-base-v1" defer></script>
+    <script src="./app.js?v=map-base-toggle-v2" defer></script>
   </head>
   <body>
     <header class="site-topbar">
       <div class="site-topbar-left">
-        <a class="brand-home" href="./index.html" aria-label="Ciclovias POA — início">
+        <a class="brand-home" href="./index.html" data-ui-copy-aria="shared.homeLabel">
           <span class="brand-accent" aria-hidden="true"></span>
           <span class="brand-text">
-            <span class="brand-title">Ciclovias POA</span>
-            <span class="brand-subtitle">Porto Alegre · Mobilidade</span>
+            <span class="brand-title" data-ui-copy="shared.brandTitle"></span>
+            <span class="brand-subtitle" data-ui-copy="shared.brandSubtitle"></span>
           </span>
         </a>
-        <nav class="page-nav" aria-label="Navegação principal">
-          <a class="page-nav-link is-active" href="./index.html" aria-current="page">Mapa</a>
-          <a class="page-nav-link" href="./graficos.html">Gráficos</a>
-          <a class="page-nav-link" href="./regioes.html">Regiões</a>
-          <a class="page-nav-link" href="./modelos.html" data-feature="models">Modelos</a>
+        <nav class="page-nav" data-ui-copy-aria="shared.navLabel">
+          <a class="page-nav-link is-active" href="./index.html" aria-current="page" data-ui-copy="shared.navMap"></a>
+          <a class="page-nav-link" href="./graficos.html" data-ui-copy="shared.navCharts"></a>
+          <a class="page-nav-link" href="./regioes.html" data-ui-copy="shared.navRegions"></a>
+          <a class="page-nav-link" href="./modelos.html" data-feature="models" data-ui-copy="shared.navModels"></a>
         </nav>
       </div>
-      <button type="button" class="topbar-replay-btn" data-replay-splash>
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-        <span>Rever abertura</span>
-      </button>
     </header>
     <main class="app-shell">
       <aside class="sidebar">
-        <p class="intro">
-          Explore os trechos de rua e encontre áreas com potencial para receber
-          novas ciclovias.
-        </p>
+        <p class="intro" data-ui-copy="map.intro"></p>
 
         <section class="data-status" aria-live="polite">
           <span class="status-dot"></span>
-          <span id="dataStatus">Carregando dados do projeto…</span>
+          <span id="dataStatus" data-ui-copy="map.loading"></span>
         </section>
 
         <section class="filter-section" aria-labelledby="filtersTitle">
           <div class="section-heading">
-            <h2 id="filtersTitle">Filtros do mapa</h2>
-            <button id="resetFilters" class="text-button" type="button">Limpar</button>
+            <h2 id="filtersTitle" data-ui-copy="map.filterTitle"></h2>
+            <button id="resetFilters" class="text-button" type="button" data-ui-copy="map.clearFilters"></button>
           </div>
 
-          <label id="metricLabel" class="field-label" for="metricSelect">Colorir ruas por</label>
+          <label id="metricLabel" class="field-label" for="metricSelect" data-ui-copy="map.colorRoads"></label>
           <select id="metricSelect" class="select-control"></select>
 
-          <label class="field-label" for="bairroSelect">Bairro</label>
+          <label class="field-label" for="bairroSelect" data-ui-copy="map.neighborhood"></label>
           <select id="bairroSelect" class="select-control">
-            <option value="__ALL__">Todos os bairros</option>
+            <option value="__ALL__" data-ui-copy="map.allNeighborhoods"></option>
           </select>
 
           <div id="priorityFilter" class="hidden">
-            <label class="field-label" for="prioritySelect">Nível de prioridade (ML)</label>
+            <label class="field-label" for="prioritySelect" data-ui-copy="map.priorityLevel"></label>
             <select id="prioritySelect" class="select-control">
-              <option value="__ALL__">Todos os níveis</option>
+              <option value="__ALL__" data-ui-copy="map.allPriorityLevels"></option>
             </select>
           </div>
 
@@ -86,53 +80,53 @@
             <label class="toggle">
               <input id="zeroCycleFilter" type="checkbox" />
               <span class="toggle-ui" aria-hidden="true"></span>
-              <span>Somente zonas sem ciclovia</span>
+              <span data-ui-copy="map.noCycleways"></span>
             </label>
             <label class="toggle">
               <input id="hideRuralFilter" type="checkbox" />
               <span class="toggle-ui" aria-hidden="true"></span>
-              <span>Ocultar zonas rurais</span>
+              <span data-ui-copy="map.hideRural"></span>
             </label>
             <label class="toggle">
               <input id="hillFilter" type="checkbox" checked />
               <span class="toggle-ui" aria-hidden="true"></span>
-              <span>Mostrar áreas inviáveis por relevo</span>
+              <span data-ui-copy="map.showHillAreas"></span>
             </label>
             <label class="toggle">
               <input id="noRoadFilter" type="checkbox" checked />
               <span class="toggle-ui" aria-hidden="true"></span>
-              <span>Mostrar áreas sem malha viária</span>
+              <span data-ui-copy="map.showNoRoadAreas"></span>
             </label>
           </div>
         </section>
 
         <section class="metrics-section" aria-labelledby="metricsTitle">
           <div class="section-heading">
-            <h2 id="metricsTitle">Resumo da seleção</h2>
+            <h2 id="metricsTitle" data-ui-copy="map.summaryTitle"></h2>
           </div>
           <div class="kpi-grid">
             <article class="kpi-card">
               <span id="kpiZones" class="kpi-value">—</span>
-              <span class="kpi-label">Zonas selecionadas</span>
+              <span class="kpi-label" data-ui-copy="map.selectedZones"></span>
             </article>
             <article class="kpi-card">
               <span id="kpiViable" class="kpi-value">—</span>
-              <span class="kpi-label">Viáveis para o ML</span>
+              <span class="kpi-label" data-ui-copy="map.viableZones"></span>
             </article>
             <article class="kpi-card">
               <span id="kpiPopulation" class="kpi-value">—</span>
-              <span class="kpi-label">População estimada</span>
+              <span class="kpi-label" data-ui-copy="map.population"></span>
             </article>
             <article class="kpi-card">
               <span id="kpiAccidents" class="kpi-value">—</span>
-              <span class="kpi-label">Acidentes com ciclistas</span>
+              <span class="kpi-label" data-ui-copy="map.cyclistAccidents"></span>
             </article>
           </div>
         </section>
 
         <section class="ranking-section" aria-labelledby="rankingTitle">
           <div class="section-heading">
-            <h2 id="rankingTitle">Áreas em destaque</h2>
+            <h2 id="rankingTitle" data-ui-copy="map.rankingTitle"></h2>
             <span id="rankingCaption" class="section-note"></span>
           </div>
           <ol id="rankingList" class="ranking-list"></ol>
@@ -140,49 +134,33 @@
 
         <section class="detail-section" aria-labelledby="detailTitle">
           <div class="section-heading">
-            <h2 id="detailTitle">Detalhes do hexágono</h2>
+            <h2 id="detailTitle" data-ui-copy="map.detailTitle"></h2>
           </div>
-          <div id="zoneDetails" class="empty-detail">
-            Selecione uma rua no mapa ou uma zona na lista para ver seus indicadores.
-          </div>
+          <div id="zoneDetails" class="empty-detail" data-ui-copy="map.emptyDetail"></div>
         </section>
 
         <footer class="sidebar-footer">
           <span class="legend-swatch legend-priority"></span>
-          <span id="legendDescription">Menor valor</span>
+          <span id="legendDescription" data-ui-copy="map.lowestValue"></span>
           <div class="legend-gradient" aria-hidden="true"></div>
-          <span id="legendMaximum">Maior valor</span>
-          <p>Ruas cinzas: zonas não elegíveis para o modelo.</p>
-          <div class="sidebar-footer-actions">
-            <button type="button" class="replay-intro-button" data-replay-splash>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-              <span>Rever abertura</span>
-            </button>
-          </div>
+          <span id="legendMaximum" data-ui-copy="map.highestValue"></span>
+          <p data-ui-copy="map.ineligibleRoads"></p>
         </footer>
       </aside>
 
-      <section class="map-panel" aria-label="Mapa de Porto Alegre">
+      <section class="map-panel" data-ui-copy-aria="map.mapLabel">
         <div id="map"></div>
-        <div class="map-base-options map-base-control" role="group" aria-label="Mapa-base">
-          <button id="baseSatellite" class="map-base-option is-active" type="button" aria-pressed="true">
-            Satélite
-          </button>
-          <button id="baseStreets" class="map-base-option" type="button" aria-pressed="false">
-            Mapa de ruas
-          </button>
-        </div>
-        <button id="mapModeToggle" class="map-mode-toggle" type="button" aria-pressed="false">
-          Ver hexágonos
+        <button id="baseMapToggle" class="map-base-toggle" type="button" aria-pressed="true">
+          <span data-ui-copy="shared.mapBaseSatellite"></span>
+        </button>
+        <button id="mapModeToggle" class="map-mode-toggle" type="button" aria-pressed="false" data-ui-copy="map.mapModeHexagons">
         </button>
         <div id="loadError" class="load-error hidden" role="alert">
-          <h2>Não foi possível carregar os dados do mapa</h2>
+          <h2 data-ui-copy="map.loadErrorTitle"></h2>
           <p id="loadErrorMessage"></p>
-          <p>Confira se o servidor foi iniciado na pasta correta. Veja as instruções em <code>web/README.md</code>.</p>
+          <p data-ui-copy="map.serverHelp"></p>
         </div>
-        <div id="mapAttribution" class="map-attribution">
-          Ruas coloridas pelos hexágonos de 250 m · Dados do projeto
-        </div>
+        <div id="mapAttribution" class="map-attribution" data-ui-copy="map.roadsAttribution"></div>
       </section>
     </main>
   </body>
