@@ -46,8 +46,8 @@ biblioteca Leaflet também precisam de conexão com a internet.
   A seção de gráfico personalizado permite escolher os eixos X/Y e o tipo
   (dispersão, linhas ou barras por faixa). Os dados disponíveis são agregados
   por zona e não formam uma série temporal.
-- Painel de regiões em `regioes.html`, que pinta as zonas com os rótulos do CSV
-  `dados-mockados/clusters_zonas_poa.csv`. As contagens são calculadas a partir
+- Painel de regiões em `regioes.html`, que pinta as zonas com os rótulos oficiais de
+  `public/data/zonas_clusterizadas.csv` (clusterização v2, `k=5`, `2.249` zonas viáveis). As contagens são calculadas a partir
   do CSV e das geometrias Gold. Cores azul, amarelo, verde, vermelho e roxo
   distinguem visualmente os grupos; a legenda associa cada cor ao ID. A seleção
   de um cluster destaca suas zonas e reduz o contraste das demais. A legenda
@@ -110,8 +110,8 @@ cp data/4_gold/tabela_mestra_zonas_poa.geojson web/public/data/tabela_mestra_zon
 python -m src.pipeline.export_web_roads
 ```
 
-Se os IDs de zona mudarem, atualize também
-`web/dados-mockados/clusters_zonas_poa.csv` com as colunas `id_zona,Cluster`.
+Se a clusterização oficial mudar, sincronize o CSV copiando `data/4_gold/zonas_clusterizadas.csv`
+para `web/public/data/zonas_clusterizadas.csv` (com colunas `id_zona` e `cluster_id`).
 Os candidatos de GeoJSON e demais arquivos de entrada do mapa são configurados
 em um só lugar, `web/data-config.js`.
 
@@ -121,10 +121,10 @@ preferir automaticamente esse arquivo.
 
 ### Regiões, modelos e dados demonstrativos
 
-- `web/dados-mockados/clusters_zonas_poa.csv` contém os rótulos por `id_zona`
-  usados no mapa de regiões. Zonas ausentes no CSV aparecem sem cluster.
-- `web/public/data/region_clusters.json` guarda as cores associadas aos IDs de
-  cluster.
+- `web/public/data/zonas_clusterizadas.csv` contém os rótulos oficiais por `id_zona`
+  usados no mapa de regiões (espelho de `data/4_gold/zonas_clusterizadas.csv`). Zonas ausentes no CSV aparecem sem cluster.
+- `web/public/data/region_clusters.json` guarda os nomes oficiais de perfil e cores associadas aos IDs de
+  cluster (`k=5`).
 - `web/ui-copy.js` centraliza textos de interface e rótulos das métricas.
 - `web/public/data/demo/modelos.json` preserva os runs e perfis fictícios como
   fallback; não substitui um resumo real exportado.

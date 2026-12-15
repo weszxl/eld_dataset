@@ -248,16 +248,25 @@ async function loadClusterAssignments() {
     throw new Error(`O servidor respondeu ${response.status} ao abrir ${CLUSTERS_SOURCE}.`);
   }
   const lines = (await response.text()).trim().split(/\r?\n/);
-  if (lines.shift() !== "id_zona,Cluster") {
-    throw new Error("O CSV de clusters deve conter as colunas id_zona,Cluster.");
+  const headers = (lines.shift() || "").split(",").map((column) => column.trim());
+  const zoneIdx = headers.indexOf("id_zona");
+  const clusterIdx = headers.includes("cluster_id")
+    ? headers.indexOf("cluster_id")
+    : headers.indexOf("Cluster");
+  if (zoneIdx === -1 || clusterIdx === -1) {
+    throw new Error("O CSV de clusters deve conter as colunas id_zona e cluster_id (ou Cluster).");
   }
 
   const assignments = new Map();
   lines.forEach((line) => {
-    const [zoneId, clusterId] = line.split(",");
+    if (!line.trim()) return;
+    const parts = line.split(",");
+    const zoneId = parts[zoneIdx]?.trim();
+    const clusterId = parts[clusterIdx]?.trim();
     if (!zoneId || !clusterId || assignments.has(zoneId)) {
       throw new Error(`Linha inválida ou id_zona duplicado no CSV de clusters: ${line}`);
     }
+    if (clusterId === "-1") return;
     assignments.set(zoneId, clusterId);
   });
   return assignments;
