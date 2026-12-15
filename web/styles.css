@@ -993,59 +993,208 @@ h1 {
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 768px) {
   body {
-    min-width: 360px;
+    min-width: 320px;
+    background: #f6f7f9;
   }
 
+  /* Barra superior fixa e limpa (estilo app nativo, sem pílulas empilhadas) */
   .site-topbar {
-    position: static;
+    position: sticky;
+    top: 0;
+    z-index: 650;
     flex-direction: column;
     align-items: stretch;
-    padding: 12px 14px;
-    gap: 10px;
+    min-height: 0;
+    padding: 0;
+    background: #fff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 1px 2px rgb(15 31 47 / 4%);
+    gap: 0;
   }
 
   .site-topbar-left {
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
+    gap: 0;
+  }
+
+  .site-topbar .brand-home {
+    padding: 11px 16px 9px;
+    gap: 8px;
+  }
+
+  .site-topbar .brand-accent {
+    width: 3px;
+    height: 18px;
+  }
+
+  .site-topbar .brand-title {
+    font-size: 15.5px;
+  }
+
+  .site-topbar .brand-subtitle {
+    display: none;
   }
 
   .site-topbar .page-nav {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    display: flex;
+    width: 100%;
+    padding: 0 8px;
+    background: transparent;
+    border: 0;
+    border-top: 1px solid #eef2f6;
+    border-radius: 0;
+    gap: 0;
   }
 
   .site-topbar .page-nav-link {
-    min-height: 32px;
+    flex: 1 1 0;
+    min-height: 40px;
     padding: 0 8px;
-    font-size: 11px;
+    color: var(--muted);
+    background: transparent;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .site-topbar .page-nav-link:hover {
+    color: var(--navy-900);
+    background: transparent;
+  }
+
+  .site-topbar .page-nav-link.is-active {
+    color: var(--navy-900);
+    background: transparent;
+    border-bottom-color: var(--navy-900);
+    box-shadow: none;
+    font-weight: 700;
   }
 
   .topbar-replay-btn {
     display: none;
   }
 
+  /* Mapa primeiro no topo em tela cheia; painel abaixo com rolagem natural da página */
   .app-shell {
+    display: flex;
+    flex-direction: column;
     height: auto;
-    min-height: calc(100vh - 104px);
-    grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(56vh, 1fr);
-    padding: 8px;
-    gap: 8px;
-  }
-
-  .sidebar {
-    max-height: 54vh;
-    padding: 16px;
+    min-height: calc(100dvh - 82px);
+    padding: 0;
+    gap: 0;
+    background: #fff;
   }
 
   .map-panel {
-    min-height: 56vh;
+    order: -1;
+    width: 100%;
+    height: 58dvh;
+    min-height: 360px;
+    max-height: 520px;
+    border: 0;
+    border-bottom: 1px solid var(--line-strong);
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .sidebar {
+    max-height: none;
+    overflow: visible;
+    padding: 18px 16px 28px;
+    background: #fff;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .intro {
+    margin: 0 0 12px;
+    font-size: 13px;
+  }
+
+  .data-status {
+    min-height: 32px;
+    margin-bottom: 14px;
+    padding: 5px 10px;
+    background: #f6f8fa;
+    border-color: #e6ecf2;
+    border-radius: 6px;
+    font-size: 11.5px;
+  }
+
+  .kpi-card {
+    min-height: 64px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border-radius: 8px;
+    box-shadow: none;
+  }
+
+  .kpi-value {
+    font-size: 18px;
+  }
+
+  .ranking-list {
+    max-height: 290px;
   }
 
   .sidebar-footer {
-    margin-top: 14px;
+    margin-top: 16px;
+    padding-top: 14px;
+  }
+
+  /* Controles do mapa compactos e sem sobreposição na base */
+  .map-base-toggle,
+  .map-mode-toggle {
+    right: 10px;
+    min-height: 34px;
+    padding: 0 11px;
+    border-radius: 8px;
+    font-size: 11.5px;
+  }
+
+  .map-base-toggle {
+    top: 10px;
+  }
+
+  .map-mode-toggle {
+    top: 50px;
+  }
+
+  .map-attribution {
+    display: none;
+  }
+
+  .leaflet-control-zoom {
+    margin-top: 10px !important;
+    margin-left: 10px !important;
+  }
+
+  .leaflet-control-zoom a {
+    width: 32px !important;
+    height: 32px !important;
+    line-height: 32px !important;
+  }
+
+  .leaflet-bottom.leaflet-right {
+    left: 0;
+    max-width: 100%;
+  }
+
+  .leaflet-control-attribution {
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 2px 6px !important;
+    overflow: hidden;
+    font-size: 8.5px !important;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }

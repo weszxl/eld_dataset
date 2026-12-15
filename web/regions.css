@@ -572,42 +572,65 @@
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 768px) {
   .regions-page .app-shell {
-    min-height: 100vh;
-    grid-template-rows: minmax(57vh, auto) minmax(55vh, 1fr);
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - 82px);
   }
 
   .regions-sidebar {
-    max-height: 57vh;
-    padding: 16px;
+    max-height: none;
+    overflow: visible;
+    padding: 18px 16px 28px;
   }
 
   .region-list {
-    max-height: 250px;
+    max-height: none;
+    overflow: visible;
+    gap: 8px;
+  }
+
+  .region-item {
+    border-radius: 8px;
+    box-shadow: none;
   }
 
   .region-map-hint {
-    top: 12px;
-    left: 10px;
-    max-width: calc(100% - 230px);
+    display: none;
   }
 
   .region-map-controls {
     top: 10px;
     right: 10px;
+    gap: 6px;
+  }
+
+  .region-roads-toggle {
+    min-height: 34px;
+    padding: 0 11px;
+    border-radius: 8px;
+    font-size: 11.5px;
   }
 
   .regions-page .leaflet-top.leaflet-left {
-    top: 72px;
-    left: 10px;
+    top: 0;
+    left: 0;
+  }
+
+  .region-selected-hint {
+    top: auto;
+    bottom: 24px;
+    max-width: calc(100% - 20px);
+    padding: 7px 11px;
+    font-size: 11px;
   }
 
   .region-map-legend {
-    gap: 3px 5px;
+    gap: 4px 8px;
   }
 
   .region-map-legend .region-legend-item {
-    font-size: 8.5px;
+    font-size: 10px;
   }
 }

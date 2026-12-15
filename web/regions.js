@@ -375,6 +375,9 @@ function selectCluster(clusterId, zoomToBounds = false) {
   const selectedRegion = clusterLayers.get(clusterId);
   if (zoomToBounds && selectedRegion) {
     map.fitBounds(selectedRegion.getBounds(), { padding: [24, 24], maxZoom: 13 });
+    if (window.innerWidth <= 768) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }
   const selectedName = elements.regionList.querySelector(".region-item.is-selected .region-item-text strong")?.textContent;
   const clusterFeatures = selectedRegion?._regionFeatures || [];
@@ -599,14 +602,22 @@ function initializeMap(features, regions, unassignedFeatures, assignments, roadF
   const zoneLayer = L.geoJSON({ type: "FeatureCollection", features });
   const bounds = zoneLayer.getBounds();
   if (bounds.isValid()) {
-    const padding = L.point(28, 28);
-    map.fitBounds(bounds, { padding });
-    map.setMinZoom(map.getBoundsZoom(bounds, false, padding));
-    map.on("resize", () => {
-      const minimumZoom = map.getBoundsZoom(bounds, false, padding);
+    const getBoundsPadding = () => (window.innerWidth <= 768 ? [14, 14] : [28, 28]);
+    const syncMapBounds = (refit = false) => {
+      const [px, py] = getBoundsPadding();
+      map.invalidateSize(false);
+      const minimumZoom = map.getBoundsZoom(bounds, false, L.point(px * 2, py * 2));
       map.setMinZoom(minimumZoom);
-      if (map.getZoom() < minimumZoom) map.setZoom(minimumZoom);
-    });
+      if (refit) {
+        map.fitBounds(bounds, { padding: [px, py], animate: false });
+      } else if (map.getZoom() < minimumZoom) {
+        map.setZoom(minimumZoom, { animate: false });
+      }
+    };
+    syncMapBounds(true);
+    map.on("resize", () => syncMapBounds(false));
+    window.addEventListener("orientationchange", () => window.setTimeout(() => syncMapBounds(true), 200));
+    window.addEventListener("ciclovias:splash-ended", () => syncMapBounds(true));
   }
 }
 
