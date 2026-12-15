@@ -17,13 +17,19 @@ const COPY = window.POA_UI_TEXT.map;
 const SHARED_COPY = window.POA_UI_TEXT.shared;
 
 const COLOR_SCALE_STOPS = [
-  { maxRatio: 0.3, color: "#16a34a" }, // 0–29: Verde
-  { maxRatio: 0.5, color: "#22c55e" }, // 30–49: Verde claro
-  { maxRatio: 0.6, color: "#84cc16" }, // 50–59: Verde-limão
-  { maxRatio: 0.7, color: "#facc15" }, // 60–69: Amarelo
-  { maxRatio: 0.8, color: "#f97316" }, // 70–79: Laranja
-  { maxRatio: 0.9, color: "#ef4444" }, // 80–89: Vermelho
-  { maxRatio: 1.01, color: "#991b1b" }, // 90–100: Vermelho mais intenso
+  { maxRatio: 0.1, color: "#fef9c3" }, // Amarelo muito claro
+  { maxRatio: 0.2, color: "#fef08a" }, // Amarelo claro
+  { maxRatio: 0.3, color: "#fde047" }, // Amarelo
+  { maxRatio: 0.4, color: "#facc15" }, // Amarelo dourado
+  { maxRatio: 0.5, color: "#fbbf24" }, // Dourado
+  { maxRatio: 0.6, color: "#f59e0b" }, // Âmbar
+  { maxRatio: 0.7, color: "#fb923c" }, // Laranja claro
+  { maxRatio: 0.75, color: "#f97316" }, // Laranja
+  { maxRatio: 0.8, color: "#ea580c" }, // Laranja escuro
+  { maxRatio: 0.85, color: "#ef4444" }, // Vermelho claro
+  { maxRatio: 0.9, color: "#dc2626" }, // Vermelho
+  { maxRatio: 0.95, color: "#b91c1c" }, // Vermelho escuro
+  { maxRatio: 1.01, color: "#7f1d1d" }, // Vermelho intenso
 ];
 
 const formatNumber = new Intl.NumberFormat("pt-BR", {

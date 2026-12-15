@@ -9,13 +9,13 @@
     />
     <title>Gráficos | Ciclovias POA</title>
     <link rel="stylesheet" href="./styles.css?v=brand-pro-v7" />
-    <link rel="stylesheet" href="./charts.css?v=charts-dashboard-v3" />
+    <link rel="stylesheet" href="./charts.css?v=charts-dashboard-v6" />
     <link rel="stylesheet" href="./splash.css?v=brand-pro-v5" />
     <script src="./splash.js?v=brand-pro-v5"></script>
-    <script src="./ui-copy.js?v=ui-copy-v1" defer></script>
+    <script src="./ui-copy.js?v=charts-distribution-v3" defer></script>
     <script src="./site-config.js?v=hide-models-v2" defer></script>
     <script src="./data-config.js?v=data-sources-v2" defer></script>
-    <script src="./charts.js?v=charts-dashboard-v3" defer></script>
+    <script src="./charts.js?v=charts-dashboard-v6" defer></script>
   </head>
   <body class="charts-page">
     <header class="site-topbar">
@@ -47,6 +47,18 @@
             <span data-ui-copy="charts.neighborhood"></span>
             <select id="chartNeighborhood" class="select-control">
               <option value="__ALL__" data-ui-copy="charts.allNeighborhoods"></option>
+            </select>
+          </label>
+          <label id="chartPriorityField" class="chart-field" for="chartPriority">
+            <span data-ui-copy="charts.priorityFilter"></span>
+            <select id="chartPriority" class="select-control">
+              <option value="__ALL__" data-ui-copy="charts.allPriorities"></option>
+            </select>
+          </label>
+          <label id="chartClusterField" class="chart-field" for="chartCluster">
+            <span data-ui-copy="charts.clusterFilter"></span>
+            <select id="chartCluster" class="select-control">
+              <option value="__ALL__" data-ui-copy="charts.allClusters"></option>
             </select>
           </label>
           <div id="chartDataStatus" class="data-status" aria-live="polite">
@@ -100,6 +112,27 @@
           <p data-ui-copy="charts.insightsDescription"></p>
         </div>
         <div id="insightCharts" class="charts-grid" aria-label="Gráficos de mobilidade e segurança viária"></div>
+      </section>
+
+      <section class="distribution-section" aria-labelledby="distributionTitle">
+        <div class="section-title-row distribution-title-row">
+          <div>
+            <p class="eyebrow" data-ui-copy="charts.distributionEyebrow"></p>
+            <h2 id="distributionTitle" data-ui-copy="charts.distributionTitle"></h2>
+          </div>
+          <p data-ui-copy="charts.distributionDescription"></p>
+          <label class="chart-field distribution-variable-field" for="distributionMetric">
+            <span data-ui-copy="charts.distributionVariable"></span>
+            <select id="distributionMetric" class="select-control"></select>
+          </label>
+        </div>
+        <article class="chart-card distribution-card">
+          <div class="chart-card-heading">
+            <h3 id="distributionChartTitle"></h3>
+            <span id="distributionChartCaption" class="chart-caption"></span>
+          </div>
+          <div id="distributionChart" class="chart-container distribution-chart"></div>
+        </article>
       </section>
 
       <section class="custom-analysis" aria-labelledby="customAnalysisTitle">

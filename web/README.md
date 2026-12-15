@@ -42,7 +42,10 @@ biblioteca Leaflet também precisam de conexão com a internet.
   métrica selecionada.
 - Painel de gráficos em `graficos.html`, alimentado pelos GeoJSONs do projeto,
   com indicadores de ciclovias, população, acidentes, viabilidade, declividade
-  e comparações por bairro. Um filtro por bairro atualiza todos os indicadores.
+  e comparações por bairro. Um histograma por vez pode ser escolhido entre as
+  variáveis numéricas disponíveis. Os filtros de bairro, nível de prioridade
+  e cluster atualizam os indicadores e gráficos; as opções de cluster são
+  identificadas dinamicamente no GeoJSON.
   A seção de gráfico personalizado permite escolher os eixos X/Y e o tipo
   (dispersão, linhas ou barras por faixa). Os dados disponíveis são agregados
   por zona e não formam uma série temporal.

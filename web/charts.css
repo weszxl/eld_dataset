@@ -55,13 +55,19 @@
 
 .dashboard-intro-tools {
   display: grid;
-  min-width: min(250px, 100%);
+  min-width: min(300px, 100%);
+  grid-template-columns: minmax(0, 1fr);
   justify-items: stretch;
+  align-items: end;
   gap: 8px;
 }
 
 .dashboard-intro-tools .data-status {
   margin: 0;
+}
+
+.chart-field[hidden] {
+  display: none !important;
 }
 
 .demo-notice strong {
@@ -361,6 +367,60 @@
 
 .insight-card-wide {
   grid-column: 1 / -1;
+}
+
+.distribution-section {
+  margin-top: 30px;
+}
+
+.distribution-title-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+  align-items: end;
+}
+
+.distribution-title-row > p {
+  grid-column: 1;
+}
+
+.distribution-variable-field {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.distribution-card {
+  min-width: 0;
+  padding: 16px 16px 12px;
+  margin-top: 14px;
+}
+
+.distribution-card .chart-card-heading {
+  min-height: 34px;
+  margin-bottom: 4px;
+}
+
+.distribution-card .chart-card-heading h3 {
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.chart-container.distribution-chart {
+  min-height: 260px;
+}
+
+.distribution-chart svg {
+  max-height: 390px;
+}
+
+.histogram-bar {
+  fill: #6889ad;
+  stroke: #f7f9fc;
+  stroke-width: 0.8;
+}
+
+.histogram-bar:focus {
+  fill: #2f567d;
+  outline: none;
 }
 
 .insight-chart {
@@ -710,7 +770,7 @@
 
   .dashboard-intro-tools {
     width: 100%;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     align-items: end;
   }
 
@@ -761,6 +821,21 @@
     align-items: flex-start;
     flex-direction: column;
     gap: 7px;
+  }
+
+  .distribution-title-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .distribution-title-row > p,
+  .distribution-variable-field {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .distribution-variable-field {
+    width: 100%;
+    margin-top: 8px;
   }
 
   .custom-analysis .controls-grid {

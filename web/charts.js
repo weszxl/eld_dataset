@@ -80,6 +80,10 @@ const CHART_CATALOG = [
 const elements = {
   status: document.getElementById("chartDataStatus"),
   neighborhood: document.getElementById("chartNeighborhood"),
+  priorityField: document.getElementById("chartPriorityField"),
+  priority: document.getElementById("chartPriority"),
+  clusterField: document.getElementById("chartClusterField"),
+  cluster: document.getElementById("chartCluster"),
   xAxis: document.getElementById("chartXAxis"),
   yAxis: document.getElementById("chartMetric"),
   chartType: document.getElementById("chartType"),
@@ -89,6 +93,10 @@ const elements = {
   population: document.getElementById("chartKpiPopulation"),
   viable: document.getElementById("chartKpiViable"),
   insights: document.getElementById("insightCharts"),
+  distributionMetric: document.getElementById("distributionMetric"),
+  distributionTitle: document.getElementById("distributionChartTitle"),
+  distributionCaption: document.getElementById("distributionChartCaption"),
+  distributionChart: document.getElementById("distributionChart"),
   customTitle: document.getElementById("customChartTitle"),
   customCaption: document.getElementById("customChartCaption"),
   customChart: document.getElementById("customChart"),
@@ -180,10 +188,26 @@ function initializeChartCatalog() {
   });
 }
 
+function populateDistributionMetric() {
+  availableMetrics.forEach(([key, label, unit]) => {
+    const option = document.createElement("option");
+    option.value = key;
+    option.textContent = `${label} (${unit})`;
+    elements.distributionMetric.append(option);
+  });
+  elements.distributionMetric.value = availableMetrics.some(([key]) => key === "qtd_acidentes_ciclistas")
+    ? "qtd_acidentes_ciclistas"
+    : availableMetrics[0][0];
+}
+
 function getFilteredFeatures() {
   const selectedNeighborhood = elements.neighborhood.value;
+  const selectedPriority = elements.priority.value;
+  const selectedCluster = elements.cluster.value;
   return allFeatures.filter(({ properties }) =>
-    selectedNeighborhood === "__ALL__" || properties.bairro_referencia === selectedNeighborhood
+    (selectedNeighborhood === "__ALL__" || properties.bairro_referencia === selectedNeighborhood)
+      && (selectedPriority === "__ALL__" || properties.nivel_prioridade === selectedPriority)
+      && (selectedCluster === "__ALL__" || String(properties.cluster_id) === selectedCluster)
   );
 }
 
@@ -480,6 +504,114 @@ function renderInsightCharts(features) {
   });
 }
 
+function renderHistograms(features) {
+  const [key, label, unit] = metricDetails(elements.distributionMetric.value);
+  const container = elements.distributionChart;
+  const values = features
+    .map(({ properties }) => properties[key])
+    .filter(isNumber);
+  elements.distributionTitle.textContent = `${label} (${unit})`;
+  if (!values.length) {
+    elements.distributionCaption.textContent = COPY.histogramNoValues;
+    container.textContent = COPY.noData;
+    return;
+  }
+
+  const minimum = Math.min(...values);
+  const maximum = Math.max(...values);
+  const binCount = Math.min(20, Math.max(5, Math.ceil(Math.sqrt(values.length))));
+  const padding = minimum === maximum ? Math.max(Math.abs(minimum) * 0.05, 0.5) : 0;
+  const domainMinimum = minimum - padding;
+  const domainMaximum = maximum + padding;
+  const range = domainMaximum - domainMinimum || 1;
+  const bins = Array.from({ length: binCount }, () => 0);
+  values.forEach((value) => {
+    const index = Math.min(binCount - 1, Math.floor(((value - domainMinimum) / range) * binCount));
+    bins[index] += 1;
+  });
+
+  const width = 760;
+  const height = 330;
+  const left = 58;
+  const right = 22;
+  const top = 20;
+  const bottom = 54;
+  const plotWidth = width - left - right;
+  const plotHeight = height - top - bottom;
+  const countMaximum = Math.max(...bins, 1);
+  const svg = createSvg(
+    container,
+    width,
+    height,
+    `${label}: histograma de ${formatInteger.format(values.length)} zonas, unidade ${unit}.`,
+  );
+
+  [0, 0.5, 1].forEach((ratio) => {
+    const y = top + plotHeight * (1 - ratio);
+    appendSvg(svg, "line", {
+      x1: left,
+      y1: y,
+      x2: width - right,
+      y2: y,
+      class: "chart-gridline",
+    });
+    appendSvg(svg, "text", {
+      x: left - 8,
+      y: y + 4,
+      class: "chart-tick",
+      "text-anchor": "end",
+    }, formatInteger.format(countMaximum * ratio));
+  });
+
+  const slotWidth = plotWidth / binCount;
+  bins.forEach((count, index) => {
+    const barHeight = plotHeight * count / countMaximum;
+    const rangeStart = domainMinimum + index / binCount * range;
+    const rangeEnd = domainMinimum + (index + 1) / binCount * range;
+    const bar = appendSvg(svg, "rect", {
+      x: left + index * slotWidth + 1,
+      y: top + plotHeight - barHeight,
+      width: Math.max(1, slotWidth - 2),
+      height: Math.max(1, barHeight),
+      rx: 2,
+      class: "histogram-bar",
+      tabindex: "0",
+      "aria-label": `${formatValue(rangeStart)}–${formatValue(rangeEnd)} ${unit}: ${formatInteger.format(count)} zonas`,
+    });
+    const title = document.createElementNS(SVG_NS, "title");
+    title.textContent = `${formatValue(rangeStart)}–${formatValue(rangeEnd)} ${unit}: ${formatInteger.format(count)} zonas`;
+    bar.append(title);
+  });
+
+  appendSvg(svg, "text", {
+    x: left,
+    y: height - 16,
+    class: "chart-tick",
+    "text-anchor": "start",
+  }, formatValue(minimum));
+  appendSvg(svg, "text", {
+    x: width - right,
+    y: height - 16,
+    class: "chart-tick",
+    "text-anchor": "end",
+  }, formatValue(maximum));
+  appendSvg(svg, "text", {
+    x: left + plotWidth / 2,
+    y: height - 2,
+    class: "chart-axis-title",
+    "text-anchor": "middle",
+  }, unit);
+  appendSvg(svg, "text", {
+    x: 14,
+    y: top + plotHeight / 2,
+    class: "chart-axis-title",
+    "text-anchor": "middle",
+    transform: `rotate(-90 14 ${top + plotHeight / 2})`,
+  }, COPY.histogramFrequency);
+  elements.distributionCaption.textContent = COPY.histogramZoneCount
+    .replace("{count}", formatInteger.format(values.length));
+}
+
 function renderCustomChart(features) {
   const xMetric = metricDetails(elements.xAxis.value);
   const yMetric = metricDetails(elements.yAxis.value);
@@ -630,6 +762,7 @@ function renderDashboard() {
   const features = getFilteredFeatures();
   updateKpis(features);
   renderInsightCharts(features);
+  renderHistograms(features);
   renderCustomChart(features);
 }
 
@@ -656,6 +789,7 @@ function populateControls(features) {
     : availableMetrics[0][0];
   elements.xAxis.value = defaultXAxis;
   elements.yAxis.value = defaultYAxis;
+  populateDistributionMetric();
 
   const neighborhoods = [...new Set(
     features.map(({ properties }) => properties.bairro_referencia).filter(Boolean),
@@ -666,6 +800,42 @@ function populateControls(features) {
     option.textContent = name;
     elements.neighborhood.append(option);
   });
+
+  const priorities = [...new Set(
+    features.map(({ properties }) => properties.nivel_prioridade).filter(Boolean),
+  )].sort((left, right) => left.localeCompare(right, "pt-BR"));
+  elements.priorityField.hidden = priorities.length === 0;
+  priorities.forEach((priority) => {
+    const option = document.createElement("option");
+    option.value = priority;
+    option.textContent = priority;
+    elements.priority.append(option);
+  });
+
+  const clusters = new Map();
+  features.forEach(({ properties }) => {
+    if (properties.cluster_id === null || properties.cluster_id === undefined || properties.cluster_id === "") return;
+    const id = String(properties.cluster_id);
+    if (!clusters.has(id)) clusters.set(id, properties.perfil_zona || "");
+  });
+  elements.clusterField.hidden = clusters.size === 0;
+  [...clusters.entries()]
+    .sort(([left], [right]) => {
+      const leftId = Number(left);
+      const rightId = Number(right);
+      if (leftId === -1) return 1;
+      if (rightId === -1) return -1;
+      if (Number.isFinite(leftId) && Number.isFinite(rightId)) return leftId - rightId;
+      return left.localeCompare(right, "pt-BR");
+    })
+    .forEach(([id, profile]) => {
+      const option = document.createElement("option");
+      option.value = id;
+      option.textContent = id === "-1"
+        ? COPY.noCluster
+        : COPY.clusterOption.replace("{id}", id).replace("{profile}", profile ? ` · ${profile}` : "");
+      elements.cluster.append(option);
+    });
 }
 
 async function loadChartGeoJSON() {
@@ -707,6 +877,9 @@ async function startDashboard() {
     elements.status.classList.add("is-ready");
 
     elements.neighborhood.addEventListener("change", renderDashboard);
+    elements.priority.addEventListener("change", renderDashboard);
+    elements.cluster.addEventListener("change", renderDashboard);
+    elements.distributionMetric.addEventListener("change", renderDashboard);
     elements.xAxis.addEventListener("change", renderDashboard);
     elements.yAxis.addEventListener("change", renderDashboard);
     elements.chartType.addEventListener("change", renderDashboard);
