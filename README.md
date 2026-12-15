@@ -1,170 +1,194 @@
-# Priorização de Ciclovias — Porto Alegre (RS)
+# Priorização de Ciclovias Alimentadoras — Porto Alegre (RS)
 
-[![CI — Qualidade e Contrato de Dados](https://github.com/weszxl/eld_dataset/actions/workflows/ci.yml/badge.svg)](https://github.com/weszxl/eld_dataset/actions/workflows/ci.yml)
+[![CI — Testes de qualidade](https://github.com/weszxl/eld_dataset/actions/workflows/ci.yml/badge.svg)](https://github.com/weszxl/eld_dataset/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
+![MLflow 2.x](https://img.shields.io/badge/mlflow-2.x-0194E2)
+![CRS EPSG:31982 / EPSG:4326](https://img.shields.io/badge/CRS-EPSG%3A31982%20%7C%20EPSG%3A4326-2d6a4f)
 
-Pipeline de Engenharia de Dados geoespacial, modelagem de Machine Learning (com rastreamento de assertividade no MLflow) e plataforma web interativa para priorização de novas ciclovias alimentadoras em Porto Alegre, integrando **6 pilares urbanos** em uma malha hexagonal terrestre (`R = 250 m`).
-
----
-
-## Visão Geral do Projeto
-
-* **Unidade espacial:** `3.166` hexágonos terrestres de **250 m de raio** em `EPSG:31982` (`476,68 km²`, `94/94` bairros, `0,0 km²` sobre a água do Guaíba), sendo **`2.249` zonas viáveis para ML (`viavel_ml`)**.
-* **Dataset Gold consolidado:** `data/4_gold/dataset_zonas_poa.gpkg` (`44` colunas — Gold v2 com imputação espacial IDW de declividade) integrando Segurança Viária (EPTC/OSM), Acesso e Inclusão Social (IBGE 2022/CNES/INEP/CRAS), Transporte Público (EPTC), Relevo e Áreas Verdes, Polos Geradores/Comércio e Ciclovias Existentes.
-* **Modelagem (Dupla 2):** KDE/DBSCAN + Clusterização sobre todos os pilares → Random Forest explicativo (`y = cluster_id`) + validação de assertividade no **MLflow**.
-* **Plataforma Web (Dupla 3):** mapa interativo, filtros e ranking a partir do GeoJSON final em `EPSG:4326`.
+Sistema de engenharia de dados geoespaciais, modelagem de Machine Learning explicável (com rastreamento no MLflow) e plataforma web interativa para ranquear áreas prioritárias à implantação de novas ciclovias alimentadoras em Porto Alegre.
 
 ---
 
-## Documentação Técnica (`docs/`)
+## Problema e Abordagem Técnica
 
-Antes de desenvolver ou abrir uma PR, consulte os contratos oficiais do projeto:
+Planejar infraestrutura cicloviária por limites de bairros introduz viés de área e mascara desigualdades intraurbanas (bairros extensos concentram contagens absolutas maiores mesmo com baixa densidade). Para eliminar essa distorção e integrar dados heterogêneos (pontos, linhas e polígonos), o projeto adota:
 
-* [`docs/arquitetura_e_fluxo.md`](docs/arquitetura_e_fluxo.md) — arquitetura do monorepo, linhagem dos 4 datasets, divisão das 6 tarefas, regras travadas e contrato Web.
-* [`docs/schema_dataset.md`](docs/schema_dataset.md) — dicionário oficial das `44` colunas do Dataset Gold v2 + `7` colunas do Grupo C, fontes e regras de agregação.
-* [`docs/estrategia_ml_mlflow.md`](docs/estrategia_ml_mlflow.md) — pré-processamento, `18` `SELECTED_FEATURES`, fluxo de ML (sem *data leakage*) e histórico v1 → v2 no MLflow.
+1. **Unidade espacial uniforme:** grade hexagonal regular terrestre (`R = 250 m`, área cheia `0,16238 km²`, projeção métrica `EPSG:31982`), recortada estritamente sobre o território terrestre do município (`0,0 km²` sobre o Guaíba).
+2. **Integração de 6 pilares urbanos:** Segurança Viária (EPTC/OSM), Acesso e Inclusão Social (IBGE Censo 2022/CNES/INEP/CRAS), Integração Modal (paradas e terminais EPTC), Relevo e Meio Ambiente (declividade por rua + áreas verdes), Polos Geradores/Comércio e Conectividade Cicloviária.
+3. **Modelagem em camadas sem *data leakage*:**
+   - **Não supervisionado (`clustering.py`):** descoberta de perfis urbanos (`K-Means k=5`) sobre `18` variáveis ortogonais (`|ρ| <= 0,82`) com ponderação de déficit pela demanda real.
+   - **Validação externa (`eval_assertividade.py`):** prova de capacidade preditiva sobre sinistros reais da EPTC removendo todas as colunas de acidentes de `X` e validando em bairros inéditos (`StratifiedGroupKFold`).
+   - **Supervisionado explicável (`train_mlflow.py` + `predict.py`):** `RandomForestClassifier` com `shap.TreeExplainer` para converter clusters discretos em ranking contínuo (`0–100`) e gerar os 3 fatores determinantes por hexágono para o mapa interativo.
 
 ---
 
-## Estrutura do Projeto
+## Arquitetura e Linhagem de Dados
+
+```text
+Fontes Brutas (data/1_raw, data/3_done)
+  │
+  ├─► src/pipeline/build_grid.py
+  │     └─► data/2_processing/malha_hex_250m_poa.gpkg        [EPSG:31982 | 3.166 hexágonos terrestres]
+  │
+  ├─► src/pipeline/aggregate_pillars.py
+  │     └─► data/4_gold/dataset_zonas_poa.gpkg | .csv        [Gold v2 | 44 colunas | IDW de declividade]
+  │         data/4_gold/tabela_mestra_zonas_poa.geojson      [EPSG:4326 | Grupos A + B]
+  │
+  ├─► src/ml/eval_assertividade.py                           [Exp. 2 MLflow | Validação externa sem leakage]
+  │
+  ├─► src/ml/clustering.py                                   [Exp. 1 MLflow | K-Means k=5, 18 features]
+  │     └─► data/4_gold/zonas_clusterizadas.csv              [2.249 zonas viáveis + perfis urbanos]
+  │
+  ├─► src/ml/train_mlflow.py                                 [Exp. 3 MLflow | RF tuning + SHAP global]
+  │
+  └─► src/ml/predict.py                                      [Scoring 0–100 + SHAP local + 917 zonas inviáveis]
+        └─► data/4_gold/mapa_prioridade_poa.geojson          [EPSG:4326 | 3.166 zonas | 50 propriedades]
+            web/public/data/mapa_prioridade_poa.geojson      [Consumido por web/ (Mapa, Gráficos e Regiões)]
+```
+
+---
+
+## Principais Indicadores Auditados
+
+| Dimensão | Métrica / Resultado |
+| :--- | :--- |
+| **Malha hexagonal (`EPSG:31982`)** | `3.166` hexágonos terrestres, `476,68 km²`, `94/94` bairros, `0,0 km²` de água, `0` geometrias inválidas |
+| **Viabilidade para ML (`viavel_ml`)** | `2.249` zonas viáveis (`876` sem malha viária + `41` inviáveis por declividade `> 8%`) |
+| **Conservação na agregação** | `1.549 / 1.549` acidentes (`100%`), `1.640` pts de gravidade, `1.329.874` hab (`99,99%`), `28.424` cruzamentos únicos |
+| **Imputação espacial de declividade (IDW)** | `0` nulos em `viavel_ml` (`1.881` medidas originais, `328` IDW `k=6 / 1.000 m`, `40` mediana do bairro) |
+| **Seleção de features (EDA Gold v2)** | `18` variáveis ortogonais (`max |Spearman ρ| = 0,82`); `8` componentes PCA = `82,8%` da variância |
+| **Validação externa (MLflow Exp. 2)** | `RandomForestClassifier`: `ROC-AUC = 0,8948 ± 0,0152`, `PR-AUC = 0,5819`, `Recall@Top20% = 66,8%` em bairros inéditos |
+| **Modelo explicativo (MLflow Exp. 3)** | `RandomForestClassifier` (`k=5`): `F1-macro = 0,9238`, `Balanced Accuracy = 0,9203`, `ROC-AUC OvR = 0,9937`, `overfit_gap = 0,0681` |
+| **Garantia de qualidade (CI)** | `30/30` testes automatizados (`unittest`) + `ruff check` sem erros |
+
+---
+
+## Estrutura do Repositório
 
 ```text
 eld_dataset/
-├── docs/                          # Contratos oficiais, arquitetura e estratégia ML/MLflow
-│   └── archive_eda/               # Notas metodológicas históricas da limpeza dos pilares
+├── docs/
+│   ├── arquitetura_e_fluxo.md     # Arquitetura, linhagem, divisão de tarefas e contrato Web
+│   ├── schema_dataset.md          # Dicionário das 44 colunas do Gold v2 + 7 colunas de ML
+│   ├── estrategia_ml_mlflow.md    # Pré-processamento, 18 features, MLflow e histórico v1 -> v2
+│   ├── guia_ml_testes.md          # Guia operacional de testes, experimentos ML e MLflow UI
+│   └── archive_eda/               # Notas metodológicas da limpeza inicial dos pilares
 ├── data/
-│   ├── 1_raw/                     # (Ignorado no Git) Fontes brutas originais
-│   ├── 2_processing/              # (Ignorado no Git) Malha base e CSVs intermediários de EDA
+│   ├── 1_raw/                     # (Ignorado no Git) Bases brutas originais
+│   ├── 2_processing/              # (Ignorado no Git) Malha base intermediária
 │   ├── 3_done/                    # (Ignorado no Git) Camadas limpas por pilar
-│   └── 4_gold/                    # (Versionado no Git) Dataset Gold, clusters e GeoJSON final
+│   └── 4_gold/                    # (Versionado no Git) Contratos oficiais Gold v2, clusters e mapa final
 │       ├── dataset_zonas_poa.gpkg
 │       ├── dataset_zonas_poa.csv
 │       ├── tabela_mestra_zonas_poa.geojson
 │       ├── zonas_clusterizadas.csv
 │       └── mapa_prioridade_poa.geojson
 ├── notebooks/
-│   ├── eda/                       # Notebooks exploratórios e limpeza por pilar
-│   └── ml_experiments/            # EDA do Gold (01_eda_gold.ipynb), RF/SHAP (02_*) e CSVs auxiliares (ml_dataset.csv, pca_df.csv)
+│   ├── eda/                       # Notebooks de coleta, limpeza e auditoria por pilar
+│   └── ml_experiments/            # 01_eda_gold.ipynb, 02_rf_clusters_e_priorizacao.ipynb, ml_dataset.csv, pca_df.csv
 ├── reports/
-│   └── clusterizacao/             # Tabelas comparativas e perfis das tentativas de clusterização
+│   └── clusterizacao/             # Tabelas comparativas, perfis e rótulos das tentativas de clusterização
 ├── src/
-│   ├── pipeline/                  # DUPLA 1: malha hexagonal, agregação dos pilares e preview web
-│   │   ├── build_grid.py
-│   │   ├── aggregate_pillars.py
-│   │   └── preview_map.py
-│   ├── ml/                        # DUPLA 2: clusterização, assertividade MLflow, RF+SHAP e exportação
-│   │   ├── clustering.py
-│   │   ├── eval_assertividade.py
-│   │   ├── train_mlflow.py
-│   │   └── predict.py
+│   ├── pipeline/                  # Engenharia de dados: build_grid.py, aggregate_pillars.py, preview_map.py
+│   ├── ml/                        # Modelagem: clustering.py, eval_assertividade.py, train_mlflow.py, predict.py
 │   └── coleta_legada/             # Scripts e geojsons auxiliares da fase inicial de coleta
-├── web/                           # DUPLA 3: aplicação web interativa (HTML/CSS/JS + Leaflet)
-│   ├── index.html                 # Mapa principal (prioridade ML, ruas/hexágonos e filtros)
-│   ├── regioes.html               # Mapa de clusters / perfis v2 (k=5, 2.249 zonas)
-│   ├── graficos.html              # Painel de gráficos interativos com dados reais
-│   ├── modelos.html               # Painel de experimentos MLflow (ocultável via site-config.js)
-│   ├── data-config.js             # Caminhos centralizados dos dados consumidos pelo site
-│   ├── public/data/               # GeoJSONs (prioridade ML, Gold v2 e ruas), clusters v2 e modelos.json
-│   ├── public/videos/             # Vídeo da splash screen inicial
-│   └── README.md                  # Documentação detalhada da aplicação Web
-├── tests/                         # Testes automatizados (malha, dataset Gold, unitários, ML e Web)
-│   ├── test_grid.py
-│   ├── test_dataset.py
-│   ├── test_pipeline_unit.py
-│   ├── test_ml.py
-│   └── test_web_contract.py
-├── pyproject.toml                 # Configuração oficial do linter (ruff)
-├── requirements.txt
+├── web/                           # Aplicação web estática (HTML/CSS/JS + Leaflet)
+│   ├── index.html                 # Mapa principal (prioridade ML, ruas/hexágonos, filtros e SHAP)
+│   ├── graficos.html              # Painel analítico com dados reais por bairro e eixo customizável
+│   ├── regioes.html               # Mapa de clusters v2 (k=5, 2.249 zonas viáveis)
+│   ├── modelos.html               # Painel de experimentos MLflow (ocultável em site-config.js)
+│   ├── data-config.js             # Configuração centralizada das fontes de dados da interface
+│   ├── public/data/               # GeoJSONs (prioridade ML, Gold v2, ruas), clusters v2 e catálogo
+│   └── README.md                  # Documentação da aplicação web
+├── tests/                         # test_grid.py, test_dataset.py, test_pipeline_unit.py, test_ml.py, test_web_contract.py
+├── .github/workflows/ci.yml       # Pipeline de CI (ruff + unittest)
+├── pyproject.toml                 # Regras do linter (ruff)
+├── requirements.txt               # Dependências Python compatíveis com MLflow 2.x
 └── README.md
 ```
 
-> **Nota sobre o Git:** `/data/*` é ignorado (bases brutas/intermediárias somam `> 640 MB`), com exceção de `data/4_gold/` (`~6,9 MB`, excluindo `*.html`) e `web/public/data/`, permitindo que todas as duplas recebam o dataset oficial direto no `git pull`.
+> **Política de versionamento de dados:** `/data/*` é ignorado no Git (bases brutas/intermediárias excedem `640 MB`), com exceção explícita de `data/4_gold/` (excluindo `*.html`) e `web/public/data/`, permitindo reprodução imediata das etapas de ML e Web após o `git pull`.
 
 ---
 
-## Como Configurar o Ambiente
+## Documentação Técnica
 
-1. **Criar o ambiente virtual na raiz do projeto:**
-   ```bash
-   # macOS / Linux
-   python3 -m venv .venv
-
-   # Windows
-   python -m venv .venv
-   ```
-
-2. **Ativar o ambiente:**
-   ```bash
-   # macOS / Linux
-   source .venv/bin/activate
-
-   # Windows (PowerShell)
-   .venv\Scripts\Activate.ps1
-
-   # Windows (CMD)
-   .venv\Scripts\activate
-   ```
-
-3. **Instalar as dependências:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-   > Se adicionar alguma nova biblioteca (ex.: `mlflow`, `shap`), registre-a no `requirements.txt`.
+- [`docs/arquitetura_e_fluxo.md`](docs/arquitetura_e_fluxo.md) — arquitetura do monorepo, linhagem de dados, regras metodológicas travadas e contrato JSON da Web.
+- [`docs/schema_dataset.md`](docs/schema_dataset.md) — especificação completa das `44` colunas do Dataset Gold v2 e `7` colunas do Grupo C, com fontes e regras de agregação.
+- [`docs/estrategia_ml_mlflow.md`](docs/estrategia_ml_mlflow.md) — pré-processamento, seleção das `18` features, desenho experimental sem *data leakage* e histórico de auditoria v1 -> v2.
+- [`docs/guia_ml_testes.md`](docs/guia_ml_testes.md) — passo a passo para executar testes de ML, rodar os 3 experimentos no MLflow e abrir a interface local.
+- [`web/README.md`](web/README.md) — arquitetura da aplicação web, filtros, catálogo de gráficos e atualização de camadas.
 
 ---
 
-## Como Rodar
+## Instalação e Execução
 
-### Abrir a plataforma web oficial *(Dupla 3)*
+### 1. Configurar ambiente Python
+
+```bash
+# Criar e ativar o ambiente virtual na raiz do projeto
+python3 -m venv .venv
+source .venv/bin/activate          # Windows (PowerShell): .venv\Scripts\Activate.ps1
+
+# Instalar dependências
+pip install -r requirements.txt
+```
+
+### 2. Abrir a aplicação web (requer apenas `git pull`)
+
 ```bash
 python3 -m http.server 8000 --directory web
 ```
-Acesse <http://localhost:8000> no navegador (não abra `index.html` via `file://`, pois o navegador bloqueia o carregamento dos GeoJSONs). Para detalhes de páginas, filtros e atualização dos arquivos em `web/public/data/`, consulte [`web/README.md`](web/README.md).
 
-### Preview rápido do Dataset Gold *(Dupla 1 — arquivo único HTML)*
+Acesse `http://localhost:8000` no navegador. Não abra `index.html` via protocolo `file://`, pois navegadores bloqueiam requisições `fetch` de GeoJSON local.
+
+### 3. Executar testes automatizados e linter
+
 ```bash
-python -m src.pipeline.preview_map
-```
-Gera `data/4_gold/preview_dataset.html` e abre no navegador com seletor de métricas dos 6 pilares, filtro por bairro, zonas sem ciclovia (`0 km`), morros inviáveis (`> 8%`) e painel de detalhes por hexágono.
-
-### Reexecutar o pipeline de dados completo *(requer bases em `data/1_raw/` e `data/3_done/`)*
-```bash
-# 1. Gerar malha hexagonal terrestre de Porto Alegre (R = 250 m, EPSG:31982)
-python -m src.pipeline.build_grid
-
-# 2. Agregar todos os pilares e gerar data/4_gold/
-python -m src.pipeline.aggregate_pillars
+python -m unittest discover -s tests -v
+ruff check src/pipeline/ src/ml/ tests/
 ```
 
-### Rodar experimentos de ML e acompanhar no MLflow *(Dupla 2)*
+### 4. Executar experimentos de ML e abrir o MLflow UI
+
 ```bash
-# Executar clusterização (Exp. 1), validação externa (Exp. 2), RF explicativo (Exp. 3) e exportação SHAP
 python -m src.ml.clustering --tentativa minha_rodada_v2 --k 5 --mlflow
 python -m src.ml.eval_assertividade
 python -m src.ml.train_mlflow
 python -m src.ml.predict
 
-# Abrir interface visual do MLflow em http://127.0.0.1:5000 (ou --port 5001 no macOS)
+# Interface web do MLflow (http://127.0.0.1:5000; no macOS, use --port 5001 se a 5000 estiver ocupada)
 mlflow ui --backend-store-uri sqlite:///mlflow.db --host 127.0.0.1 --port 5000
 ```
-Para instruções detalhadas de testes de ML, experimentos e uso do painel do MLflow, consulte [`src/ml/README.md`](src/ml/README.md).
 
-### Rodar testes automatizados e verificação de código
+Para detalhes de parâmetros, artefatos e resolução de problemas, consulte [`docs/guia_ml_testes.md`](docs/guia_ml_testes.md).
+
+### 5. Reexecutar o pipeline geoespacial completo *(requer bases em `data/1_raw/` e `data/3_done/`)*
+
 ```bash
-# Testes de contrato, unitários e integridade espacial
-python -m unittest discover -s tests -v
-
-# Linter (regras definidas em pyproject.toml)
-ruff check src/pipeline/ src/ml/ tests/
+python -m src.pipeline.build_grid
+python -m src.pipeline.aggregate_pillars
+python -m src.pipeline.preview_map   # Opcional: gera preview standalone em data/4_gold/preview_dataset.html
 ```
+
+---
+
+## Stack Tecnológica
+
+| Camada | Tecnologias |
+| :--- | :--- |
+| **Geoespacial e ETL** | Python 3.12, GeoPandas, Shapely, Pyogrio, PyProj, OSMnx, SciPy (`cKDTree` para IDW) |
+| **Machine Learning e Tracking** | scikit-learn, SHAP (`TreeExplainer`), MLflow 2.x (SQLite), Pandas, NumPy, Matplotlib, Seaborn |
+| **Aplicação Web** | HTML5, CSS3, JavaScript (ES6+), Leaflet 1.9, SVG nativo |
+| **Qualidade e CI** | `unittest`, Ruff, GitHub Actions |
 
 ---
 
 ## Equipe (Grupo 5)
 
-* Wesley Stark Ferreira
-* Lorenzo Marques Conceição
-* Gabrielli Borba de Oliveira
-* Mariana Isabela Torres
-* Miguel Rusch Rodrigues
-* Eduardo Henrique Leite Calvani
+- Wesley Stark Ferreira
+- Lorenzo Marques Conceição
+- Gabrielli Borba de Oliveira
+- Mariana Isabela Torres
+- Miguel Rusch Rodrigues
+- Eduardo Henrique Leite Calvani
