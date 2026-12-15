@@ -138,18 +138,16 @@ python -m src.pipeline.aggregate_pillars
 
 ### Rodar experimentos de ML e acompanhar no MLflow *(Dupla 2)*
 ```bash
-# Instalar MLflow 2.x (compatível com SQLAlchemy 2.0)
-pip install "mlflow>=2.18,<3" "SQLAlchemy>=2.0,<2.1"
-
 # Executar clusterização (Exp. 1), validação externa (Exp. 2), RF explicativo (Exp. 3) e exportação SHAP
-python -m src.ml.clustering --mlflow --oficial
+python -m src.ml.clustering --tentativa minha_rodada_v2 --k 5 --mlflow
 python -m src.ml.eval_assertividade
 python -m src.ml.train_mlflow
 python -m src.ml.predict
 
-# Abrir interface visual do MLflow em http://127.0.0.1:5000
-mlflow ui --backend-store-uri sqlite:///mlflow.db
+# Abrir interface visual do MLflow em http://127.0.0.1:5000 (ou --port 5001 no macOS)
+mlflow ui --backend-store-uri sqlite:///mlflow.db --host 127.0.0.1 --port 5000
 ```
+Para instruções detalhadas de testes de ML, experimentos e uso do painel do MLflow, consulte [`src/ml/README.md`](src/ml/README.md).
 
 ### Rodar testes automatizados e verificação de código
 ```bash
