@@ -1,6 +1,7 @@
 import os
-import osmnx as ox
+
 import geopandas as gpd
+import osmnx as ox
 
 place_name = "Porto Alegre, Rio Grande do Sul, Brazil"
 

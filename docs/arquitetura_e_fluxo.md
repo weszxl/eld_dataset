@@ -17,9 +17,9 @@ O sistema cruza **6 pilares urbanos** (Segurança Viária, Acesso e Inclusão So
   - `28.424` cruzamentos únicos (`u/v` grau `>= 3`, sem dupla contagem).
   - `5.845` paradas TP (`219` terminais), `1.858` polos geradores (`808` escolas + `183` CNES + `35` assistência + `832` lazer/comércio sem duplicar saúde/educação), `94/94` bairros casados no comércio e `63,5 km` de ciclovias existentes.
 - **EDA Gold v2 concluída (`notebooks/ml_experiments/01_eda_gold.ipynb`):** validação visual/espacial do IDW, perfil de assimetria (`log1p`), corte de colinearidade por Spearman (`27 → 18` `SELECTED_FEATURES`, max `|ρ| = 0,82`) e PCA completo (`8` componentes = `82,8%` da variância).
-- **Experimentos ML v1 já na `main`:** clusterização v1 (`src/ml/clustering.py` → `data/4_gold/zonas_clusterizadas.csv`) e validação externa sem vazamento no MLflow (`src/ml/eval_assertividade.py` — `RandomForestClassifier` com `ROC-AUC = 0,8948`).
-- **Aplicação Web integrada (`web/`):** site interativo em HTML/CSS/JS + Leaflet (`index.html`, `regioes.html`, `graficos.html`, `modelos.html`) já sincronizado com o GeoJSON Gold v2 (`web/public/data/tabela_mestra_zonas_poa.geojson`).
-- **Testes automatizados verdes:** `24` testes passando em `tests/` (`test_grid`, `test_dataset`, `test_pipeline_unit`, `test_ml`, `test_web_contract` — 1 skipped aguardando `mapa_prioridade_poa.geojson`) + `ruff check` sem erros.
+- **Modelagem ML v2 completa na `main`:** clusterização oficial v2 (`src/ml/clustering.py` — `K-Means k=5` com `18` features ortogonais e `nomear_perfis()` corrigido → `data/4_gold/zonas_clusterizadas.csv`), validação externa sem vazamento no MLflow (`src/ml/eval_assertividade.py` — `RandomForestClassifier` com `ROC-AUC = 0,8948`), treino explicativo RF (`src/ml/train_mlflow.py` — `f1_macro = 0,9238`, `roc_auc_ovr = 0,9937`) e exportação com SHAP (`src/ml/predict.py` → `data/4_gold/mapa_prioridade_poa.geojson`).
+- **Aplicação Web integrada (`web/`):** site interativo em HTML/CSS/JS + Leaflet com as 3 abas principais (`index.html`, `graficos.html` e `regioes.html`) conectadas aos dados reais v2 (`mapa_prioridade_poa.geojson`, `zonas_clusterizadas.csv` e `region_clusters.json`).
+- **Testes automatizados verdes:** `30/30` testes passando em `tests/` (`test_grid`, `test_dataset`, `test_pipeline_unit`, `test_ml`, `test_web_contract`) + `ruff check` sem erros.
 
 ---
 
@@ -41,21 +41,20 @@ eld_dataset/
 │   └── 4_gold/                    # (Versionado) Contratos entre duplas (Gold v2 -> Clusterizado -> Web)
 ├── notebooks/
 │   ├── eda/                       # Notebooks exploratórios e limpeza por pilar (histórico)
-│   └── ml_experiments/            # EDA do Gold v2 (01_eda_gold.ipynb) e protótipos de ML
+│   └── ml_experiments/            # 01_eda_gold.ipynb, 02_rf_clusters_e_priorizacao.ipynb, ml_dataset.csv, pca_df.csv
 ├── reports/
 │   └── clusterizacao/             # Tabelas comparativas e perfis das tentativas de clusterização
 ├── src/
 │   ├── pipeline/                  # DUPLA 1: build_grid.py, aggregate_pillars.py, preview_map.py
 │   ├── ml/                        # DUPLA 2: clustering.py, eval_assertividade.py, train_mlflow.py, predict.py
-│   └── coleta_legada/             # Scripts e geojsons auxiliares da fase inicial de coleta
+│   └── coleta_legada/             # Scripts e geojsons auxiliares da fase inicial de coleta (incl. parques.py)
 ├── web/                           # DUPLA 3: aplicação web interativa (HTML/CSS/JS + Leaflet)
-│   ├── index.html                 # Mapa principal (ruas coloridas / hexágonos + filtros)
-│   ├── regioes.html               # Mapa de clusters / perfis de zonas
-│   ├── graficos.html              # Painel de gráficos interativos
+│   ├── index.html                 # Mapa principal (prioridade ML, ruas coloridas / hexágonos + filtros)
+│   ├── regioes.html               # Mapa de clusters / perfis v2 (k=5, 2.249 zonas)
+│   ├── graficos.html              # Painel de gráficos interativos com dados reais
 │   ├── modelos.html               # Painel de experimentos MLflow (ocultável via site-config.js)
 │   ├── data-config.js             # Caminhos centralizados dos dados consumidos pelo site
-│   ├── dados-mockados/            # CSV provisório de clusters para a aba de regiões
-│   ├── public/data/               # GeoJSONs (zonas Gold v2 e ruas), modelos.json e fixtures demo/
+│   ├── public/data/               # GeoJSONs (prioridade ML, Gold v2 e ruas), zonas_clusterizadas.csv e region_clusters.json
 │   └── README.md                  # Guia detalhado da aplicação Web
 ├── tests/                         # test_grid.py, test_dataset.py, test_pipeline_unit.py, test_ml.py, test_web_contract.py
 ├── pyproject.toml                 # Configuração oficial do linter (ruff)
@@ -83,12 +82,12 @@ eld_dataset/
          │
          │  python -m src.ml.clustering  (Exp. 1 MLflow — KDE/DBSCAN + Clusterização sobre os 6 pilares)
          ▼
-[3] data/4_gold/zonas_clusterizadas.csv  (v1 PRONTA / v2 PENDENTE — + kde_acidentes, is_hotspot_acidentes, cluster_id, perfil_zona)
-    • Entrada do Supervisionado (Random Forest explicativo + SHAP no MLflow)
+[3] data/4_gold/zonas_clusterizadas.csv  (FEITO v2 — k=5, 18 features, + kde_acidentes, is_hotspot_acidentes, cluster_id, perfil_zona)
+    • Entrada do Supervisionado (Random Forest explicativo + SHAP no MLflow) e da aba Regiões (web/public/data/)
          │  python -m src.ml.train_mlflow  ->  python -m src.ml.predict
          ▼
-[4] data/4_gold/mapa_prioridade_poa.geojson  (ENTREGA FINAL — EPSG:4326, Grupos A + B + C)
-    • Copiado para web/public/data/mapa_prioridade_poa.geojson (consumido pela Dupla 3)
+[4] data/4_gold/mapa_prioridade_poa.geojson  (FEITO v2 — EPSG:4326, Grupos A + B + C, 50 propriedades)
+    • Sincronizado em web/public/data/mapa_prioridade_poa.geojson (consumido pela Dupla 3)
 ```
 
 ---
@@ -104,9 +103,11 @@ python -m src.pipeline.build_grid
 python -m src.pipeline.aggregate_pillars
 python -m src.pipeline.preview_map
 
-# Dupla 2 — Clusterização (Exp. 1), Validação Externa (Exp. 2) e interface MLflow
-python -m src.ml.clustering --mlflow
+# Dupla 2 — Clusterização (Exp. 1), Validação Externa (Exp. 2), RF+SHAP (Exp. 3) e interface MLflow
+python -m src.ml.clustering --mlflow --oficial
 python -m src.ml.eval_assertividade
+python -m src.ml.train_mlflow
+python -m src.ml.predict
 mlflow ui --backend-store-uri sqlite:///mlflow.db
 
 # Dupla 3 — Abrir a plataforma web oficial em http://localhost:8000
@@ -125,12 +126,12 @@ ruff check src/pipeline/ src/ml/ tests/
 | :---: | :---: | :--- | :--- | :--- | :---: |
 | **1** | Dados | `feat/pipeline-dados` | `.gitignore`, pipeline Gold v2 (com IDW de declividade), CI, testes e manutenção da `main` | `src/pipeline/*` + Gold v2 distribuído | ✅ Concluído |
 | **2** | Dados/EDA | `feat/eda-gold-v2` | EDA do Gold (`2.249` `viavel_ml`): validação IDW, assimetrias (`log1p`), Spearman (`18` `SELECTED_FEATURES`) e PCA | `notebooks/ml_experiments/01_eda_gold.ipynb` | ✅ Concluído |
-| **3** | ML | `feat/ml-clustering` | KDE/DBSCAN + Clusterização de todos os pilares (`K-Means`/`HDBSCAN`/`GMM`) + nomeação de `perfil_zona` (corrigir v2 com Gold v2 + `SELECTED_FEATURES` + bug rural) | `src/ml/clustering.py` + `data/4_gold/zonas_clusterizadas.csv` | 🔄 v1 pronta / v2 pendente |
-| **4** | ML | `feat/ml-mlflow` | Validação externa no MLflow (`eval_assertividade.py` ✅ v1), treino RF explicativo (`train_mlflow.py`), SHAP (`principais_motivos`), `score_prioridade` e exportação GeoJSON final | `src/ml/eval_assertividade.py`, `train_mlflow.py`, `predict.py`, `tests/test_ml.py` + `mapa_prioridade_poa.geojson` | 🔄 Em andamento |
-| **5** | Web | `feat/integrate-web` | App em `web/` (mapa de ruas/hexágonos, satélites, tooltips, filtros), integração inicial com Gold v2 | `web/` (`index.html`, `app.js`, `regioes.html`, etc.) | ✅ Base integrada |
-| **6** | Web | `feat/web-dashboard` | Conectar `regioes.html` aos clusters reais v2, `graficos.html` aos dados reais e troca final para `mapa_prioridade_poa.geojson` | Dashboard conectado aos dados reais | 🔄 Em andamento |
+| **3** | ML | `feat/clustering-v2` | KDE/DBSCAN + Clusterização v2 (`K-Means k=5`, `18` `SELECTED_FEATURES`, `nomear_perfis()` com demanda) | `src/ml/clustering.py` + `data/4_gold/zonas_clusterizadas.csv` | ✅ Concluído (v2) |
+| **4** | ML | `feat/ml-mlflow` | Validação externa no MLflow (`eval_assertividade.py`), treino RF explicativo (`train_mlflow.py`), SHAP (`principais_motivos`), `score_prioridade` e exportação GeoJSON final | `src/ml/eval_assertividade.py`, `train_mlflow.py`, `predict.py`, `tests/test_ml.py` + `mapa_prioridade_poa.geojson` | ✅ Concluído (v2) |
+| **5** | Web | `feat/integrate-web` | App em `web/` (mapa de ruas/hexágonos, satélites, tooltips, filtros) conectado ao `mapa_prioridade_poa.geojson` v2 | `web/` (`index.html`, `app.js`, `regioes.html`, etc.) | ✅ Concluído |
+| **6** | Web | `feat/sync-ml-web-v2` | Conectar `regioes.html` aos clusters reais v2 (`k=5`), `graficos.html` aos dados reais e padronizar copy/design | Dashboard 100% conectado aos dados reais v2 | ✅ Concluído |
 
-**Sincronização:** **Marco 1 (concluído):** Gold v2 (`44` colunas) + EDA v2 (`18` features) + base Web integrada na `main` → **Marco 2 (atual):** Pessoa 3 fecha `zonas_clusterizadas.csv` **v2** e Pessoa 4 conclui `train_mlflow.py` + `predict.py` + re-run v2 de `eval_assertividade.py` → **Marco 3:** Dupla 3 conecta os clusters v2, gráficos reais e o `mapa_prioridade_poa.geojson` final no site.
+**Sincronização:** **Marco 1 (concluído):** Gold v2 (`44` colunas) + EDA v2 (`18` features) + base Web integrada → **Marco 2 (concluído):** Clusterização v2 (`k=5`) + RF explicativo com SHAP (`mapa_prioridade_poa.geojson`) → **Marco 3 (concluído):** `Mapa`, `Gráficos` e `Regiões` 100% conectados aos dados oficiais v2.
 
 ---
 

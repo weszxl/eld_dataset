@@ -79,12 +79,12 @@ Na etapa de exportação (`src/ml/predict.py`):
 3. **`principais_motivos`:** top 3 variáveis com maior contribuição positiva na célula (via SHAP local ou maiores `z-scores` ponderados pela importância do RF), traduzidas para português legível (ex.: `"Alta gravidade de acidentes, Alta vulnerabilidade social, 0 km de ciclovia"`).
 
 ---
-## 5. Decisões Fechadas e em Aberto para a Dupla 2
+## 5. Decisões Fechadas (v2)
 
 - ✅ **Fechada na `01_eda_gold.ipynb` (PR `#24`):** manter `indice_vulnerabilidade_social` (removendo `renda_mediana_resp` e `pct_area_fcu` da matriz supervisionada para evitar peso triplicado) e usar `declividade_media_pct_imputada` (Gold v2).
 - ✅ **Fechada no PR `#29` (`train_mlflow.py`, `predict.py`, `tests/test_ml.py`):** fórmula de `score_prioridade` validada (`55%` RF + `25%` risco viário + `20%` déficit ponderado por densidade com saturação em `2 km`), guarda anti-rural ativa, motivos SHAP contextuais e suíte expandida (`30/30` testes verdes cobrindo o GeoJSON final `mapa_prioridade_poa.geojson`).
-- ✅ **Fechada na Clusterização v2 (`src/ml/clustering.py` — `feat/clustering-v2`):** adotado **`K-Means (k=5)` + `log1p` (13 colunas assimétricas) + `StandardScaler`** sobre as `18` `SELECTED_FEATURES`, preenchendo nulos de `score_fluxo_motorizado` com `0.0` e corrigindo `nomear_perfis()` com déficit ponderado pela demanda real (**0 alertas** na auditoria do `train_mlflow.py --audit-only`), atualizando `data/4_gold/zonas_clusterizadas.csv`.
-- 🔜 **Regenerar o GeoJSON final sobre a clusterização v2:** após o merge desta branch na `main`, reexecutar `python -m src.ml.train_mlflow` e `python -m src.ml.predict` para atualizar `mapa_prioridade_poa.geojson` (em `data/4_gold/` e `web/public/data/`).
+- ✅ **Fechada na Clusterização v2 (`src/ml/clustering.py` — PR `#34`):** adotado **`K-Means (k=5)` + `log1p` (13 colunas assimétricas) + `StandardScaler`** sobre as `18` `SELECTED_FEATURES`, preenchendo nulos de `score_fluxo_motorizado` com `0.0` e corrigindo `nomear_perfis()` com déficit ponderado pela demanda real (**0 alertas** na auditoria do `train_mlflow.py --audit-only`), atualizando `data/4_gold/zonas_clusterizadas.csv`.
+- ✅ **Fechada na sincronização final v2 (`feat/sync-ml-web-v2`):** `train_mlflow.py` (`f1_macro = 0,9238`, `roc_auc_ovr = 0,9937`) e `predict.py` reexecutados sobre a clusterização v2 (`k=5`), atualizando `mapa_prioridade_poa.geojson` (em `data/4_gold/` e `web/public/data/`) e conectando `web/regioes.html` ao `zonas_clusterizadas.csv` oficial.
 
 ---
 
@@ -156,8 +156,8 @@ O PR `#29` blindou a entrega final (`data/4_gold/mapa_prioridade_poa.geojson` e 
 - **Scoring anti-rural (`predict.py`):** `score_prioridade` combina `55%` probabilidade do RF + `25%` risco viário real + `20%` déficit cicloviário **ponderado pela densidade populacional** (distância saturada em `2,0 km`), mantendo a zona rural de maior nota em `16,4` e garantindo um Top 10 100% urbano (`Santa Rosa de Lima`, `Cristo Redentor`, `Ipanema`, `Independência`, `Sarandi`).
 - **Cobertura de testes:** testes verdes no CI e `ruff check` sem erros.
 
-#### Achado 4 — Pendências registradas para o fechamento final do projeto
-1. ✅ **Clusterização v2 oficial (`src/ml/clustering.py`):** `nomear_perfis()` corrigido com `_demanda`, `K-Means k=5` validado geograficamente e `data/4_gold/zonas_clusterizadas.csv` atualizado com `--oficial` (**0 alertas** na auditoria). *(Opcional futuro: adicionar teste unitário específico para `nomear_perfis()` em `tests/test_ml.py`.)*
-2. **Reexecução final dos Experimentos 2 e 3 no MLflow:** rodar `eval_assertividade.py` (comparativo v1 → v2) e reexecutar `train_mlflow.py` + `predict.py` sobre o `zonas_clusterizadas.csv` v2 para atualizar `mapa_prioridade_poa.geojson`.
-3. **Desconexão de mocks remanescentes na Web (`web/`):** o mapa principal (`index.html`) já lê o `mapa_prioridade_poa.geojson` oficial, mas `regioes.html` ainda lê o CSV provisório (`web/dados-mockados/clusters_zonas_poa.csv`, `1.865` zonas / `5` clusters + rótulos ilustrativos) e `graficos.html` ainda lê a fixture `public/data/demo/graficos.js`.
-4. **Higiene do PR `#30`:** os arquivos auxiliares `notebooks/ml_experiments/ml_dataset` e `notebooks/ml_experiments/pca_df` foram salvos sem extensão `.csv` dentro de `notebooks/ml_experiments/` (não são consumidos pelos scripts oficiais de ML nem pelo site) e podem ser removidos ou padronizados em uma limpeza final.
+#### Achado 4 — Fechamento da v2 e padronização final
+1. ✅ **Clusterização v2 oficial (`src/ml/clustering.py`, PR `#34`):** `nomear_perfis()` corrigido com `_demanda`, `K-Means k=5` validado geograficamente e `data/4_gold/zonas_clusterizadas.csv` atualizado com `--oficial` (**0 alertas** na auditoria).
+2. ✅ **Treino RF + SHAP e GeoJSON final v2 (`train_mlflow.py` + `predict.py`):** reexecutados sobre `zonas_clusterizadas.csv` v2 (`k=5`, clusters prioritários `[1, 2]`), atingindo `f1_macro = 0,9238`, `balanced_accuracy = 0,9203`, `roc_auc_ovr = 0,9937` e `overfit_gap = 0,0681`, atualizando `mapa_prioridade_poa.geojson` em `data/4_gold/` e `web/public/data/`.
+3. ✅ **Web 100% nos dados reais v2 (`web/`):** `index.html` consome `mapa_prioridade_poa.geojson` v2, `graficos.html` lê os dados reais do GeoJSON (PR `#31`) e `regioes.html` consome `web/public/data/zonas_clusterizadas.csv` (`2.249` zonas, `k=5`) + `region_clusters.json` com nomes oficiais dos 5 perfis (removida a pasta `web/dados-mockados/`).
+4. ✅ **Padronização de arquivos auxiliares:** `notebooks/ml_experiments/ml_dataset.csv` e `notebooks/ml_experiments/pca_df.csv` padronizados com extensão `.csv` (mantidos no projeto para testes exploratórios com PCA) e `parques.py` movido para `src/coleta_legada/parques.py` com `ruff` 100% limpo.
