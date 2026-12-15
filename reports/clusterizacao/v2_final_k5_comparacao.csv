@@ -1,0 +1,3 @@
+tentativa,scaler,algoritmo,k,n_clusters,pct_ruido,silhouette,davies_bouldin,calinski_harabasz
+v2_final_k5,standard,kmeans,5,5,0.0,0.15035426221400044,1.88904418183802,489.5489889897291
+v2_final_k5,standard,gmm,5,5,0.0,0.0993664688258148,2.8351262945064923,259.9009598520907

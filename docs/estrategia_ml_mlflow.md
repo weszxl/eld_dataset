@@ -85,9 +85,9 @@ Na etapa de exportação (`src/ml/predict.py`):
 ## 5. Decisões Fechadas e em Aberto para a Dupla 2
 
 - ✅ **Fechada na `01_eda_gold.ipynb`:** manter `indice_vulnerabilidade_social` (removendo `renda_mediana_resp` e `pct_area_fcu` da matriz de clusterização/RF para evitar peso triplicado) e usar `declividade_media_pct_imputada` (Gold v2).
-- 🔜 **Escolha final de `k` (`3, 4, 5 ou 6`) e algoritmo de clusterização** na rodada v2 (guiada pelo Experimento 1 no MLflow + leitura urbana no mapa de POA).
-- 🔜 **Confirmar pesos entre `prob_cluster_critico_rf` e déficit cicloviário** no `score_prioridade`, validando no mapa se bairros periféricos vulneráveis + eixos críticos de segurança aparecem equilibrados no Top 20 (sem áreas rurais vazias).
-- 🔜 **Expandir `tests/test_ml.py`** (já ativo para anti-leakage e pré-processamento) quando `predict.py` for implementado, validando `3.166` linhas preservadas, `0` nulos no Grupo C, `score_prioridade` em `[0, 100]` e todas as `41` zonas `inviavel_relevo` marcadas como `"Inviável - Relevo"`.
+- ✅ **Fechada na Clusterização v2 (`src/ml/clustering.py`):** adotar **`K-Means (k=5)` + `log1p` (13 colunas assimétricas) + `StandardScaler`** sobre as `18` `SELECTED_FEATURES`, preenchendo nulos de `score_fluxo_motorizado` com `0.0` e ponderando o déficit pela demanda real em `nomear_perfis()` (0 alertas na auditoria do `train_mlflow.py`).
+- 🔜 **Reexecutar `train_mlflow.py` e `predict.py` sobre a Clusterização v2** para atualizar o modelo `poa_ciclovias_clusters_rf` e exportar o `mapa_prioridade_poa.geojson` v2 definitivo para `web/public/data/`.
+- ✅ **Testes automatizados (`tests/test_ml.py`):** ativos no CI validando anti-leakage, pré-processamento sem nulos, guarda anti-bug rural nos clusters, scoring e contrato do GeoJSON final (`3.166` zonas, `41` `Inviável - Relevo`, `876` `Sem Malha Viária`).
 
 ---
 
@@ -103,17 +103,32 @@ Registro objetivo dos resultados medidos em cada ciclo e dos ajustes retroalimen
 | **Assertividade Externa (MLflow Exp. 2)** | `src/ml/eval_assertividade.py` (`02_assertividade_externa_risco`, MLflow `2.22.5`) | `RandomForestClassifier`: **`ROC-AUC = 0,8948 ± 0,0152`**, **`PR-AUC = 0,5819`** (`4,2×` acaso), **`Recall @ Top 20% = 66,8%`** (em bairros inéditos) vs. `GradientBoosting` (`0,8860`), `LogisticRegression` (`0,8854`) e `RandomForestRegressor` (`R² = 0,4469`, `Spearman = 0,5957`) | **Classificação com `RandomForestClassifier`** confirmada como motor vencedor; **todos os 6 pilares** apareceram no Top 12 de *Feature Importance*; `181` zonas de risco latente identificadas. Modelo registrado como `poa_ciclovias_risco_rf v1`. |
 | **Clusterização v1 (MLflow Exp. 1)** | `src/ml/clustering.py` → `data/4_gold/zonas_clusterizadas.csv` | `K-Means (k=4)`: `Silhouette = 0,176`, `448` hotspots KDE/DBSCAN. Separou bem **Cluster `0` (`Alto Risco Viário`, `697` zonas, `84%` da gravidade)** e **Cluster `3` (`Crítica: Alta Vulnerabilidade + Déficit`, `341` zonas, `1.091` hab/hex, `31,9%` FCU)** | Perfis críticos fiéis à geografia real de Porto Alegre, mas revelou **4 gargalos** claros para a v2. |
 
-### Gargalos Identificados na v1 → Ações da Iteração v2 (Em andamento)
+### Gargalos Identificados na v1 → Ações da Iteração v2
 
 | # | Gargalo encontrado na v1 | Evidência concreta | Responsável | Status e Correção na v2 |
 | :-: | :--- | :--- | :---: | :--- |
 | 1 | **`368` `NaN` em `declividade_media_pct` dentro de `viavel_ml`** *(não eram zeros perdidos)* | `344` hexágonos só possuem vias sem `name` no OSM (`path`/`service`/`track`) e `24` têm vias ausentes no CSV (ex.: `Avenida Dique`, becos `< 80 m`). `876` outros `NaN` são áreas sem vias (`viavel_ml == False`, ex.: várzea do Sarandi e pista do Aeroporto). | **Dupla 1** | ✅ **Resolvido no Gold v2 (PR #24):** `impute_slope_idw()` em `aggregate_pillars.py` criou `declividade_media_pct_imputada` (**0 nulos** em `viavel_ml`: `1.881 original`, `328 idw` com `k=6, 1.000 m`, `40 mediana_bairro`) + `declividade_origem`, validado na `01_eda_gold.ipynb` e por testes unitários. |
-| 2 | **Colinearidade / dupla contagem de pilares na clusterização** | Nos reports de `clustering.py`, apenas remover duplicatas de acidentes (`sem_acid_dup`) elevou o `Silhouette` de `0,176` para `0,211` (`k=3`) e `0,179` (`k=4`). `renda` + `pct_area_fcu` + `indice_vulnerabilidade_social` estavam triplicando o peso de vulnerabilidade. | **Dupla 1 + Dupla 2** | 🔄 **Lista fechada na EDA v2 (`27 → 18` `SELECTED_FEATURES`, max `\|ρ\| = 0,82` via Spearman);** falta aplicar a nova lista no `clustering.py` e no `eval_assertividade.py`. |
-| 3 | **Rótulos invertidos entre Cluster `1` e Cluster `2`** | O **Cluster `1`** (Extremo Sul/rural: Boa Vista do Sul, Lageado, Lami — apenas `40` hab/hex e `0%` hotspots) recebeu `"Moderada"` porque a distância à ciclovia (`6,14 km`) inflou `deficit`, enquanto o **Cluster `2`** (transição urbana com `196` hab/hex) ficou como `"Baixa / Atendida"`. | **Dupla 2** (`clustering.py`) | 🔜 **Pendente:** ajustar `nomear_perfis()` para ponderar déficit pela demanda real, garantindo que zonas rurais de baixa densidade não fiquem acima de bairros urbanos residenciais. |
+| 2 | **Colinearidade / dupla contagem de pilares na clusterização** | Nos reports de `clustering.py`, apenas remover duplicatas de acidentes (`sem_acid_dup`) elevou o `Silhouette` de `0,176` para `0,211` (`k=3`) e `0,179` (`k=4`). `renda` + `pct_area_fcu` + `indice_vulnerabilidade_social` estavam triplicando o peso de vulnerabilidade. | **Dupla 1 + Dupla 2** | ✅ **Resolvido na Clusterização v2:** `src/ml/clustering.py` passou a usar exatamente as `18` `SELECTED_FEATURES` da EDA Gold v2 (idênticas ao `train_mlflow.py`), `declividade_media_pct_imputada` diretamente e `score_fluxo_motorizado` NaN → `0.0`. |
+| 3 | **Rótulos invertidos entre Cluster `1` e Cluster `2`** | O **Cluster `1`** (Extremo Sul/rural: Boa Vista do Sul, Lageado, Lami — apenas `40` hab/hex e `0%` hotspots) recebeu `"Moderada"` porque a distância à ciclovia (`6,14 km`) inflou `deficit`, enquanto o **Cluster `2`** (transição urbana com `196` hab/hex) ficou como `"Baixa / Atendida"`. | **Dupla 2** (`clustering.py`) | ✅ **Resolvido na Clusterização v2:** `nomear_perfis()` agora pondera a falta de ciclovia (distância saturada em `3 km`) pelo percentil da demanda real e exige perfil urbano (`demanda > -0,3`) para rótulos prioritários e `pct_rural < 15%` / `pop_media >= 150` para `"Moderada"`. Auditoria do `train_mlflow.py --audit-only`: **0 alertas**. |
 | 4 | **Recorte territorial do `Arquipélago` (`376/377` hexágonos com `extensao_viaria_metros = 0`)** | Extração do grafo ciclável OSM (`limpo_06`/`limpo_07`) excluiu a ponte da BR-290/Freeway e desconectou as ilhas (`6.414` moradores). | **Documentação** | ✅ **Fechado:** mantido como recorte metodológico oficial (inexistência de travessia cicloviária pela ponte da Freeway), registrado para transparência na banca. |
 
+### Comparativo da Clusterização: v1 vs. v2 (Experimento 1 — `01_clusterizacao_pilares`)
+
+Na rodada v2 (`v2_18features`, `18` features oficiais + `log1p` + `StandardScaler`), comparamos `K-Means` (`k=3..6`), `GMM` (`k=3..6`) e `HDBSCAN` no MLflow:
+
+- **Algoritmo vencedor — `K-Means`:** superou `GMM` em todas as 3 métricas em todos os `k` (`Silhouette 0,150–0,188` vs. `0,080–0,130`; `Davies-Bouldin 1,710–1,889` vs. `2,234–2,840`). O `HDBSCAN` foi descartado por classificar **`67,2%` das zonas como ruído (`-1`)**, inviabilizando o uso pelo Random Forest na Etapa 2.
+- **Escolha de `k=5` sobre `k=4`:** embora `k=4` tenha métricas internas ligeiramente superiores (`Silhouette = 0,172`, `Davies-Bouldin = 1,710` vs. `0,150` e `1,889` em `k=5`), no recorte urbano o `k=4` agrupou **`67,1%` das zonas viáveis (`1.508` zonas)** nos clusters prioritários — reduzindo a separação a quase "Urbano vs. Extremo Sul rural". Já o **`K-Means k=5`** isolou com nitidez a periferia urbana densa e vulnerável (`419` zonas, `1.116` hab/hex) da periferia urbana de transição (`621` zonas, `195` hab/hex), mantendo **`45,4%`** das zonas como prioritárias (`1.022` zonas) e entregando os 4 níveis urbanos coerentes para o Random Forest:
+
+| `cluster_id` (v2) | `perfil_zona` (v2) | Zonas | % Rural | Pop. média | Gravidade média | Vuln. média | Dist. ciclovia | Decliv. IDW | Principais bairros |
+| :-: | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :--- |
+| **`1`** | **Crítica: Alta Vulnerabilidade + Déficit** | `419` | `0%` | `1.116` | `0,76` | `0,39` | `1,30 km` | `3,30%` | Lomba do Pinheiro, Restinga, Mário Quintana |
+| **`2`** | **Alto Risco Viário** | `603` | `0%` | `1.127` | `2,06` | `0,11` | `0,52 km` | `2,90%` | Partenon, Sarandi, Petrópolis |
+| `0` | Moderada | `621` | `0%` | `195` | `0,04` | `0,36` | `1,60 km` | `3,42%` | Lomba do Pinheiro, Restinga, Agronomia |
+| `3` | Baixa / Baixa Demanda | `234` | `25,2%` | `62` | `0,17` | `0,39` | `5,25 km` | `1,44%` | Lami, Extrema, Lageado |
+| `4` | Baixa / Atendida | `372` | `34,4%` | `37` | `0,03` | `0,42` | `6,27 km` | `1,56%` | Lageado, Boa Vista do Sul, Lami |
+
 ### Próximo Marco (Fechamento v2)
-- Com o **Gold v2** e a **EDA v2** já na `main`:
+- Com o **Gold v2**, a **EDA v2** e a **Clusterização v2 (`K-Means k=5`)** concluídos:
   1. Reexecutar `src/ml/eval_assertividade.py` sobre o Gold v2 (`declividade_media_pct_imputada` + features sem redundância) para comparar **v1 vs. v2** no MLflow.
-  2. Corrigir `nomear_perfis()` e reexecutar `src/ml/clustering.py --mlflow --oficial` com `SELECTED_FEATURES` para gerar `data/4_gold/zonas_clusterizadas.csv` **v2**.
-  3. Rodar `src/ml/train_mlflow.py` (`03_rf_explicativo_clusters`) e `src/ml/predict.py` para exportar o **`mapa_prioridade_poa.geojson`** definitivo para `web/public/data/`.
+  2. ✅ `nomear_perfis()` corrigido e `data/4_gold/zonas_clusterizadas.csv` **v2** gerado com `18` `SELECTED_FEATURES` e `0` alertas de auditoria.
+  3. Reexecutar `src/ml/train_mlflow.py` (`03_rf_explicativo_clusters`) e `src/ml/predict.py` sobre a Clusterização v2 para exportar o **`mapa_prioridade_poa.geojson`** definitivo para `web/public/data/`.

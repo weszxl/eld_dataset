@@ -1,0 +1,5 @@
+cluster_id,n_zonas,pct_rural,pop_media,risco,vulnerabilidade,deficit,demanda,acidentes_medios,declividade_media,km_ciclovia_medio,criticidade,perfil_zona
+0,497,24.3,48.1,-0.55,0.09,-0.22,-0.87,0.01,1.81,0.0,-1.55,Baixa / Atendida
+1,746,0.0,1176.49,0.63,-0.47,-0.19,0.9,1.86,2.9,0.07,0.8700000000000001,Alto Risco Viário
+2,762,0.0,500.11,-0.36,0.38,0.2,-0.14,0.16,3.62,0.02,0.08000000000000002,Crítica: Alta Vulnerabilidade + Déficit
+3,244,27.0,55.47,0.33,0.08,0.4,-0.55,0.12,1.43,0.0,0.26,Baixa / Baixa Demanda
