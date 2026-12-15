@@ -40,10 +40,11 @@ eld_dataset/
 │       ├── dataset_zonas_poa.gpkg
 │       ├── dataset_zonas_poa.csv
 │       ├── tabela_mestra_zonas_poa.geojson
-│       └── zonas_clusterizadas.csv
+│       ├── zonas_clusterizadas.csv
+│       └── mapa_prioridade_poa.geojson
 ├── notebooks/
 │   ├── eda/                       # Notebooks exploratórios e limpeza por pilar
-│   └── ml_experiments/            # EDA do Gold (01_eda_gold.ipynb) e protótipos de ML
+│   └── ml_experiments/            # EDA do Gold (01_eda_gold.ipynb), RF/SHAP (02_*) e CSVs auxiliares (ml_dataset.csv, pca_df.csv)
 ├── reports/
 │   └── clusterizacao/             # Tabelas comparativas e perfis das tentativas de clusterização
 ├── src/
@@ -51,24 +52,26 @@ eld_dataset/
 │   │   ├── build_grid.py
 │   │   ├── aggregate_pillars.py
 │   │   └── preview_map.py
-│   ├── ml/                        # DUPLA 2: clusterização, assertividade MLflow e exportação
+│   ├── ml/                        # DUPLA 2: clusterização, assertividade MLflow, RF+SHAP e exportação
 │   │   ├── clustering.py
-│   │   └── eval_assertividade.py
+│   │   ├── eval_assertividade.py
+│   │   ├── train_mlflow.py
+│   │   └── predict.py
 │   └── coleta_legada/             # Scripts e geojsons auxiliares da fase inicial de coleta
 ├── web/                           # DUPLA 3: aplicação web interativa (HTML/CSS/JS + Leaflet)
-│   ├── index.html                 # Mapa principal (ruas coloridas / hexágonos + filtros)
-│   ├── regioes.html               # Mapa de clusters / perfis de zonas
-│   ├── graficos.html              # Painel de gráficos interativos
+│   ├── index.html                 # Mapa principal (prioridade ML, ruas/hexágonos e filtros)
+│   ├── regioes.html               # Mapa de clusters / perfis v2 (k=5, 2.249 zonas)
+│   ├── graficos.html              # Painel de gráficos interativos com dados reais
 │   ├── modelos.html               # Painel de experimentos MLflow (ocultável via site-config.js)
 │   ├── data-config.js             # Caminhos centralizados dos dados consumidos pelo site
-│   ├── dados-mockados/            # CSV provisório de clusters para a aba de regiões
-│   ├── public/data/               # GeoJSONs (zonas e ruas), modelos.json e fixtures demo/
+│   ├── public/data/               # GeoJSONs (prioridade ML, Gold v2 e ruas), clusters v2 e modelos.json
 │   ├── public/videos/             # Vídeo da splash screen inicial
 │   └── README.md                  # Documentação detalhada da aplicação Web
-├── tests/                         # Testes automatizados (malha, dataset Gold, unitários e Web)
+├── tests/                         # Testes automatizados (malha, dataset Gold, unitários, ML e Web)
 │   ├── test_grid.py
 │   ├── test_dataset.py
 │   ├── test_pipeline_unit.py
+│   ├── test_ml.py
 │   └── test_web_contract.py
 ├── pyproject.toml                 # Configuração oficial do linter (ruff)
 ├── requirements.txt
@@ -138,9 +141,11 @@ python -m src.pipeline.aggregate_pillars
 # Instalar MLflow 2.x (compatível com SQLAlchemy 2.0)
 pip install "mlflow>=2.18,<3" "SQLAlchemy>=2.0,<2.1"
 
-# Executar clusterização (Exp. 1) e validação externa de assertividade (Exp. 2) no MLflow
-python -m src.ml.clustering --mlflow
+# Executar clusterização (Exp. 1), validação externa (Exp. 2), RF explicativo (Exp. 3) e exportação SHAP
+python -m src.ml.clustering --mlflow --oficial
 python -m src.ml.eval_assertividade
+python -m src.ml.train_mlflow
+python -m src.ml.predict
 
 # Abrir interface visual do MLflow em http://127.0.0.1:5000
 mlflow ui --backend-store-uri sqlite:///mlflow.db
