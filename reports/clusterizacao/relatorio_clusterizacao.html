@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Relatório Visual — Testes de Clusterização (Porto Alegre)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --bg-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f4c81;
+      --accent-soft: #e0eef9;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #b91c1c;
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --ok-text: #047857;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b1120;
+        --card: #111827;
+        --bg-soft: #1e293b;
+        --border: #273449;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --accent: #60a5fa;
+        --accent-soft: #172554;
+        --danger-bg: #3b1318;
+        --danger-border: #7f1d1d;
+        --danger-text: #fca5a5;
+        --ok-bg: #0b2e23;
+        --ok-border: #065f46;
+        --ok-text: #6ee7b7;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #111827;
+      --bg-soft: #1e293b;
+      --border: #273449;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-soft: #172554;
+      --danger-bg: #3b1318;
+      --danger-border: #7f1d1d;
+      --danger-text: #fca5a5;
+      --ok-bg: #0b2e23;
+      --ok-border: #065f46;
+      --ok-text: #6ee7b7;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 18px 48px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 4px;
+    }
+    h1 {
+      font-size: 24px;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      color: var(--muted);
+      margin: 6px 0 0;
+      max-width: 720px;
+      font-size: 13.5px;
+    }
+    .theme-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 16px;
+    }
+    .card-lead {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .step-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .step-num {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .step-box h3 { margin: 0 0 4px; font-size: 13.5px; }
+    .step-box p { margin: 0; font-size: 12.5px; color: var(--muted); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: var(--bg-soft);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .run-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .run-tab {
+      text-align: left;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .run-tab:hover { border-color: var(--muted); }
+    .run-tab.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .run-tab-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+    .run-tab-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+    .banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .banner-text { flex: 1 1 420px; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .badge-neutral { background: var(--card); border: 1px solid var(--border); color: var(--muted); }
+    .badge-danger { background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger-text); }
+    .badge-ok { background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok-text); }
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(100px, 1fr));
+      gap: 8px;
+    }
+    .metric-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .metric-label { font-size: 11px; color: var(--muted); }
+    .metric-val { font-size: 17px; font-weight: 700; margin: 2px 0; }
+    .metric-hint { font-size: 11px; color: var(--muted); }
+    .stacked-bar {
+      display: flex;
+      height: 22px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .stacked-seg {
+      height: 100%;
+      cursor: pointer;
+      transition: opacity 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      overflow: hidden;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .map-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .map-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .map-head h3 { margin: 0; font-size: 13.5px; }
+    .map-stage {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      overflow: hidden;
+    }
+    #poaCanvas { display: block; max-width: 100%; cursor: crosshair; }
+    .map-tooltip {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      max-width: 240px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      box-shadow: var(--shadow);
+      pointer-events: none;
+      display: none;
+    }
+    .map-tooltip.visible { display: block; }
+    .map-compass {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .map-foot {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .reset-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .reset-btn:hover { border-color: var(--accent); }
+    .reset-btn.hidden { display: none; }
+    .right-stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .cluster-list { display: flex; flex-direction: column; gap: 8px; }
+    .cluster-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .cluster-btn.active {
+      background: var(--card);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .cluster-meta { min-width: 0; flex: 1; }
+    .cluster-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .cluster-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .xray-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .xray-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .xray-top h3 { margin: 0; font-size: 14px; }
+    .rural-pill {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      white-space: nowrap;
+    }
+    .bar-row { margin-bottom: 10px; }
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .bairros-line {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .bairros-line strong { color: var(--text); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: var(--bg-soft);
+    }
+    tr.highlight td { background: var(--accent-soft); font-weight: 600; }
+    .table-wrap { overflow-x: auto; }
+    .mini-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mini-bar-bg {
+      width: 90px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .mini-bar-fg { height: 100%; border-radius: 999px; background: var(--accent); }
+    .glossary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .gloss-item {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .gloss-item strong { display: block; color: var(--text); margin-bottom: 3px; }
+    @media (max-width: 900px) {
+      .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .steps-grid, .run-tabs, .glossary { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <p class="eyebrow">Priorização de Ciclovias POA · Experimento 1 (MLflow)</p>
+        <h1>Guia Visual dos Testes de Clusterização</h1>
+        <p class="subtitle">
+          Painel explicativo baseado nos relatórios oficiais em <code>reports/clusterizacao/</code> e
+          <code>docs/estrategia_ml_mlflow.md</code> (2.249 zonas viáveis, 6 pilares urbanos).
+          Abre offline em qualquer navegador.
+        </p>
+      </div>
+      <button id="themeToggle" class="theme-btn" type="button">Alternar tema</button>
+    </header>
+
+    <!-- Seção 1: O que o código faz -->
+    <section class="card">
+      <h2>1. O que o script <code>src/ml/clustering.py</code> executa</h2>
+      <p class="card-lead">
+        O algoritmo não recebe coordenadas geográficas (latitude/longitude) nem uma nota pronta. Os grupos urbanos surgem exclusivamente do perfil dos 6 pilares.
+      </p>
+      <div class="steps-grid">
+        <div class="step-box">
+          <span class="step-num">ETAPA 1</span>
+          <h3>Filtra zonas viáveis</h3>
+          <p>Seleciona as <strong>2.249</strong> células com <code>viavel_ml = True</code> (remove 876 sem ruas e 41 morros &gt; 8%) e usa as <strong>18</strong> features ortogonais da EDA Gold v2.</p>
+        </div>
+        <div class="step-box">
+          <span class="step-num">ETAPA 2</span>
+          <h3>Nivela escalas</h3>
+          <p>Aplica <code>log1p</code> em 13 variáveis de cauda longa (como acidentes e população), preenche nulos físicos de fluxo com <code>0.0</code>, padroniza (<code>StandardScaler</code>) e limita extremos em [-3, 3].</p>
+        </div>
+        <div class="step-box">
+          <span class="step-num">ETAPA 3</span>
+          <h3>Compara algoritmos</h3>
+          <p>Testa <code>K-Means</code> (k = 3..6), <code>GMM</code> (k = 3..6) e <code>HDBSCAN</code>, registrando <em>Silhouette</em>, <em>Davies-Bouldin</em>, <em>Calinski-Harabasz</em> e <em>% ruído</em> no MLflow.</p>
+        </div>
+        <div class="step-box">
+          <span class="step-num">ETAPA 4</span>
+          <h3>Nomeia perfis urbanos</h3>
+          <p>A função <code>nomear_perfis()</code> calcula notas de risco, vulnerabilidade, déficit ponderado pela demanda e ocupação rural para gerar os rótulos legíveis (<code>perfil_zona</code>).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seção 2: Evolução das 3 rodadas -->
+    <section class="card">
+      <h2>2. Comparativo das Rodadas (v1 → Bug Rural → v2 Oficial)</h2>
+      <p class="card-lead">
+        Selecione uma rodada para ver como a distribuição da cidade mudou e clique em qualquer grupo para inspecionar sua radiografia nos 6 pilares.
+      </p>
+
+      <div id="runTabs" class="run-tabs"></div>
+
+      <div class="banner">
+        <div class="banner-text">
+          <span id="runBadge" class="badge"></span>
+          <div id="runHeadline" style="font-weight: 700; font-size: 14.5px; margin-bottom: 4px;"></div>
+          <div id="runSummary" style="font-size: 13px; color: var(--muted);"></div>
+        </div>
+        <div class="metrics-row">
+          <div class="metric-tile">
+            <div class="metric-label">Silhouette</div>
+            <div id="mSil" class="metric-val mono">—</div>
+            <div class="metric-hint">maior = melhor</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label">Davies-Bouldin</div>
+            <div id="mDb" class="metric-val mono">—</div>
+            <div class="metric-hint">menor = melhor</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label">Calinski-H.</div>
+            <div id="mCh" class="metric-val mono">—</div>
+            <div class="metric-hint">maior = melhor</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra proporcional dos clusters -->
+      <div style="font-size: 12px; color: var(--muted); margin-bottom: 6px;">
+        Proporção das <strong>2.249</strong> zonas viáveis por cluster (clique em um bloco para inspecionar):
+      </div>
+      <div id="stackedBar" class="stacked-bar"></div>
+
+      <div class="two-col">
+        <div class="map-box">
+          <div class="map-head">
+            <div>
+              <h3>Mapa Real dos 2.249 Hexágonos Viáveis</h3>
+              <div style="font-size: 11.5px; color: var(--muted);">Passe o mouse para ver o bairro; clique em um cluster ao lado para isolar.</div>
+            </div>
+            <button id="btnResetCluster" class="reset-btn hidden" type="button">Mostrar todos</button>
+          </div>
+          <div class="map-stage">
+            <canvas id="poaCanvas"></canvas>
+            <div id="hoverTooltip" class="map-tooltip">
+              <div id="ttBairro" style="font-weight: 700;"></div>
+              <div id="ttCluster" style="color: var(--muted); margin-top: 2px;"></div>
+            </div>
+            <div class="map-compass mono">Norte acima · Guaíba à esquerda</div>
+          </div>
+          <div class="map-foot">
+            <span id="mapStatus">Exibindo todos os clusters</span>
+            <span class="mono">EPSG:31982 · R = 250 m</span>
+          </div>
+        </div>
+        <div class="right-stack">
+          <div id="clusterList" class="cluster-list"></div>
+          <div class="xray-box">
+            <div class="xray-top">
+              <div>
+                <h3 id="xrayTitle">—</h3>
+                <div id="xrayMeta" style="font-size: 12px; color: var(--muted); margin-top: 2px;"></div>
+              </div>
+              <span id="xrayRural" class="rural-pill mono"></span>
+            </div>
+            <div id="xrayBars"></div>
+            <div class="bairros-line">
+              <strong>Principais bairros:</strong> <span id="xrayBairros"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seção 3: Comparação dos algoritmos na v2 -->
+    <section class="card">
+      <h2>3. Por que o <code>K-Means (k=5)</code> foi escolhido na v2?</h2>
+      <p class="card-lead">
+        Resultados reais de <code>reports/clusterizacao/v2_18features_comparacao.csv</code> (18 features ortogonais, <code>StandardScaler</code>).
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Algoritmo</th>
+              <th>k</th>
+              <th>Clusters</th>
+              <th>% Ruído</th>
+              <th>Silhouette</th>
+              <th>Davies-Bouldin</th>
+              <th>Calinski-Harabasz</th>
+              <th>Avaliação prática</th>
+            </tr>
+          </thead>
+          <tbody id="algoTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="glossary">
+        <div class="gloss-item">
+          <strong>Silhouette (-1 a +1 · maior = melhor)</strong>
+          Mede o quão próximo cada hexágono está do próprio grupo em relação ao grupo vizinho. Valores de 0,15–0,20 são esperados em dados urbanos contínuos com 18 dimensões.
+        </div>
+        <div class="gloss-item">
+          <strong>Davies-Bouldin (menor = melhor)</strong>
+          Avalia a sobreposição entre clusters. Quanto menor, mais nítida é a fronteira estatística entre os perfis descobertos.
+        </div>
+        <div class="gloss-item">
+          <strong>Validação geográfica obrigatória</strong>
+          Métricas internas isoladas não garantem utilidade urbana: em k=4 o Silhouette foi maior (0,172), mas gastou 2 clusters dividindo área rural; k=5 preservou a periferia densa crítica.
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const RAW_GEO = {"b":["Aberta dos Morros","Agronomia","Anchieta","Arquipélago","Auxiliadora","Azenha","Bela Vista","Belém Novo","Belém Velho","Boa Vista","Boa Vista do Sul","Bom Fim","Bom Jesus","Camaquã","Campo Novo","Cascata","Cavalhada","Centro Histórico","Chapéu do Sol","Chácara das Pedras","Cidade Baixa","Coronel Aparício Borges","Costa e Silva","Cristal","Cristo Redentor","Espírito Santo","Extrema","Farrapos","Farroupilha","Floresta","Glória","Guarujá","Higienópolis","Humaitá","Hípica","Independência","Ipanema","Jardim Botânico","Jardim Carvalho","Jardim Europa","Jardim Floresta","Jardim Isabel","Jardim Itu","Jardim Leopoldina","Jardim Lindóia","Jardim Sabará","Jardim São Pedro","Jardim do Salso","Lageado","Lami","Lomba do Pinheiro","Medianeira","Menino-Deus","Moinhos de Vento","Mont’Serrat","Morro Santana","Mário Quintana","Navegantes","Nonoai","Parque Santa Fé","Partenon","Passo da Areia","Passo das Pedras","Pedra Redonda","Petrópolis","Pitinga","Ponta Grossa","Praia de Belas","Restinga","Rio Branco","Rubem Berta","Santa Cecília","Santa Maria Goretti","Santa Rosa de Lima","Santa Tereza","Santana","Santo Antônio","Sarandi","Serraria","São Caetano","São Geraldo","São João","São Sebastião","Sétimo Céu","Teresópolis","Tristeza","Três Figueiras","Vila Assunção","Vila Conceição","Vila Ipiranga","Vila Jardim","Vila João Pessoa","Vila Nova","Vila São José"],"p":"h60011425hl0511425h60b13325hy0c11425hm0i11425h60o133259o0x2330xbf0v21002cb0u21002gq0u21025hm0u114258b112200r97112330xa3113200xaz1122002bv1121002cr1121025ga1121025h611133257v172200r8r173200x9n173200xaj1722002bf1721002cb1721002gq17220257h1e2200r8b1d2210r971d2330xa31d32002az1d22002bv1d21002cr1e21025h61e233256x1j214037v1k3010r8r1k3010x9n1k0010xaj1k20202bf1k23302cb1k21002ey1k22025fu1k32025gq1k32025hm1k21425721v2200r7f1q3210r8b1q0010r971q0020xa31q00202az1q23302bv1q21002cq1q22025ei1q32025fe1q32125ga1q32125h61r32125i21r21025iy1r21425ju1r114257v1x3010r8r1x0020x9n1x0010xaj1x23302bf1x21002cb1x21002e21x21025ey1x30125fu1x00125gq1x32025hm1x21425ii1x21021je1x214217g233210r8b230020r97230020xa32323302az2323302bv2321002cq2322025dm2321025ei2332025fe2300225ga2330125h62330125i22322025iy2322021jt2321021772b2330r7v293010r8r2a0020x9n2a2200xaj2a22002bf2a22002cb2a22002e22a22025ey2a30125fu2a00225gq2a30125hm2a22125ii2a22021je2a220217f2g3210r8b2g0020x972g2000xa32g21002az2g22002bv2g23302cq2g32025dm2g23025ei2g32025fe2g00225ga2g30125h62g00125i22g22121iy2g22021jt2g22021732o2201l7v2m3210r8r2m0010x9n2m22002aj2m22002bf2m23302ca2n22002d62n23325e22n22025ey2n30225fu2n00225gq2n30125hm2n32121ii2n22121je2n22121k42n220217f2t3011l8b2t3010x972t2010xa32t22002az2t22002bv2t22002cq2t22002dm2t22025ei2t32125fe2t00225ga2t32125h62t30125i22t00121iy2t00121jt2t32121702z2211l7v2z3011l8r2z3210x9n2z22002e22z22025ey2z00225fu2z00225gq3032125hm3030121ii3000121je3030121k430220217f360011l8b363010x973623302dm3622002ei3632125fe3600225ga3630125h63600125i23630121iy3630121jt36221216z3c0021l7v3c0020x8r3c0020xca3c20202d63c22002e23c22025ey3c00225fu3c00225gq3c22125hm3c32121ii3c30121jd3c00121k53d001216p3j2211l7f3i0021l8b3j0021l973j22002az3j2201abu3j20214cq3j00218dm3j0022aei3j00225fe3j00225ga3j00225h63j22025i23j00121iy3j30121jt3j001216z3p0021l7v3p0021l8r3p00229bf3p2201aca3p00214d63p00218e23p0022aey3p00225fu3p00225gq3p00125hm3p22121ii3p00121jd3p0011yk63q220216n3w0011l7f3v0021l8b3v0021l973v00202a33v03302az3v0021abu3w00214cq3w00218dm3w0022aei3w00225fe3w00225ga3w00225h63w3010mi23w00121iy3w30121jt3w0011y6z420021l7v420021l8r42002299n4200220aj4200220bf420021aca4200214d64200218e2420022aey4200225fu4200225gq4202125hm423210mii422211njd420011yk6422201y6k48002287f48002288b480021l974800229a34800220az4800220bu480020ocq4800218dm480022aei4800225fe4800225ga490020mh6493210mi2490021niy490021njt490011yk34c2201y694h220286z4f002287v4f002288r4f002299n4f00220aj4f00220be4f0021aca4f0020od64f00218e24f0022aey4f00225fu4f0010mgq4f0020mhm4f0010mii4f0021njd4f0021yjq4k3011y6j4l001287f4l002288b4l00228974l00229a34l0021paz4l0021pbu4l0020ocq4l0020odm4l0022aei4l00225fe4l00225ga4l3210mh64l3010mi24l0021nix4l0021n664s0020t6z4r002287v4s002288r4s002299n4s0020waj4s0021pbe4s0021pca4s0020od64s0020oe24s00216ey4s00216fu4s0020mgq4s0010mhm4s2021nii4s2211njd4s0021y6j4y0020t7f4y002288b4y00229974y0020wa34y0021paz4y0021pbu4y0021pcq4y0020odm4y0022hei4y00216fe4y00216ga4y0011qh64y3210mi24y0021nix4y0011njn4x2201y63540010t6z540020t7v54002288r540020w9n540020waj540021pbe550021pca550020od6550020oe25500216ey5500216fu550011qgq550021qhm5500217ii550011njd553211y5q5c2200t6j5b0020t7f5b0020t8b5b00229975b0020wa35b0021pay5b0021pbu5b0021pcq5b0020odm5b0022hei5b00216fe5b0011qga5b0011qh65b00217i25b00217ix5b3011yjs5d3211y635h0010t6z5h0021h7v5h002048r5h002049n5h0020waj5h00209be5h0021pca5h0022hd65h0022he25h00216ey5h00216fu5i0011qgq5i00217hm5i00117ii5i0011yjd5i3211yk55j3201y5n5o0020t6j5o0020t7f5o0021h8b5o00204975o00204a35o00209ay5o0021pbu5o00213cq5o0022hdm5o0022hei5o00216fe5o2211qga5o3011qh65o00217i25o00217ix5o3011yjt5o3211k585v0020h635u0020t6z5u0021h7v5u0021h8r5u002049n5u00209ai5u00209be5u00209ca5u00213d65u0022he25u00216ey5u00216fu5u3211qgq5u00217hm5u00217ih5u0011yjd5u3011kk95v3201k4s610020h5n600020t6j600021h7f600021h8b610021i97610021ia36100209ay6122009bu6100213cq6100213dm610022hei6100216fe610021qga613211qh66100117i2613011yix613011kjt613211k4c670020h57670020h63670020z6z670021h7v670021h8r670021i9n6700209ai6700209be6700209ca6700213d6670022he26700216ey6702116fu673211qgq673011khm673211kih673211kjd673211kk7673201k3w6e0020h4r6d0020h5n6d0020z6j6d0020z7f6d0021x8b6d0021i976d00206a36d0022eay6d0022ebu6e0020jcq6e0022idm6e00219ei6e00219fe6e3011qga6e2331qh66e3211ki26e3011kix6e2211kjt6e3211k3g6k0020h4b6k0020h576k0020h636k0020b6z6k0021x7v6k0021x8r6k002069n6k0021sai6k0222ebe6k0020jca6k0022id66k0012ie26k00219ey6k00219fu6k0011jgq6k3211khm6k3011kih6k3211kjd6k2201k316q0020h3v6q0020h4r6q0020h5n6q0020b6j6q0020b7f6q0021x8b6q00206976q00206a26q0022eay6q0022ebu6q0020jcq6q0022idm6q00219ei6q00219fe6r0021jga6r2011jh66r3211ki26r3211kix6r3211k2r6x2201v3f6w0020h4b6w0020h576x0020s636x0020s6z6x0021x7v6x0021x8r6x002069n6x0021sai6x0022ebe6x0020jca6x0022id66x0022ie26x00219ey6x0021jfu6x2211jgq6x3011khm6x3211kih6x3211kjd6x2201k2z730021v3v730020h4r730020k5n730020s6j730020b7f730021x8b730020697730021sa2730021say730022ebu730020jcq733022idm7300219ei7322019fe730021jga730011jh6730011ki1733211kix733201kjt732201k3f790021v4b790020h57790020k63790020s6z790021z7v7a0021x8r7a0021s9m7a0021sai7a0021sbe7a0020jca7a0022id67a3022ie27a00219ey7a0021jfu7a0011jgq7a0211jhm7a2211jih7a3211kjd7a2201k307f0021v3v7g0021v4r7g0020k5n7g0020s6j7g002237f7g0021z8b7g0021s977g0021sa27g0021say7g0020cbu7g0020ccq7g0022idm7g00219ei7g00219fe7g3011jga7g0021jh67g2201ji17g3211kix7g2201kjt7g2201k3g7l0021v4b7m0021v577m0020k637m002236z7m0021z7v7m0021z8r7m0021s9m7m0021sai7m0021sbe7n0020cca7n0020cd67n0020ce27n00219ey7n0021jfu7n3011jgq7n2201jhm7n2201jih7n3211kjd7n2201kk87n2201k3j7x2201v3v7t0021v4r7t0021g5n7t002056j7t002237f7t002238b7t0021s967t0021sa27t0021say7t0020cbu7t3010ccq7t3010cdm7t00212ei7t00212fe7t3211jga7t0011jh67t2201ji17t3211jix7t2331kjt7t2201kk97y2331kkk7x2331k4b7z0021v577z0021g637z002056z7z002237v7z0021s8r7z0021s9m7z0021sai7z0021sbe7z0020cca7z3210cd67z3210ce27z00112ey800011jfu803211jgq802201jhl802201jjd802211kjq832331kkm821331k3w860021v4r860021g5n86002056j86002237f86002238b860021s96860021sa28600211ay860021bbu863210ccq863210cdm8600212ei862211jfe863211jga862201jh6862201jig872201kjf892101k4b8c0021v578c0021g638c002056z8c002237v8c0021o8q8c002119m8c00211ai8c00211be8c0021bca8c3210cd68c30112e28c00112ey8c2201jfu8c3201jgq8c2201j3w8i0021v4r8i0021g5n8i002056j8i002247f8j0021o8b8j00211968j00211a28j00211ay8j0021bbu8j0211bcq8j32112dm8j00212ei8j32012fe8j3201jga8j2201jgo8n2201j4b8p0021g578p0021g638p002056z8p002247v8p0021o8q8p002119m8p00211ai8p00211be8p0021bca8p00212d68p00212e28p32112ey8p22001fu8p220013v8v0021v4r8v0021g5n8v002056j8v002247f8v002248a8v0021o968v00211a28v00211ay8w0021obu8w0021ocq8w00212dm8w00212ei8w32012fe8w22001g98w220013l942321v4b920021g57920021g6392002056z92002247v92002248q923021o9m9200211ai920021obe920021oca920021od69200212e29232112ey9222001fu9222001gn93220013v980021v4r980021g5n980021f6j980021f7f98002248a980021o96980021oa2983021oay980021obu980021ocq980021odm9830112fe9922001ga99220013f9f2201v4b9f0021g579f00222639f0021f6z9f002247v9f3221o8q9f0021o9m9f3201oai9f0022jbe9f0022lca9f0021od69f00212ey9f22001go9e21001339m2201v3v9l002224r9l0021g5n9l0021f6j9l0021f7f9l002248a9l3011o969l0021oa29l0022jay9l0022lbu9l0022lcq9l0021odm9l32112ei9l32012fe9l22001ga9l210013f9r0021v4b9r00222579r32122639r0021f6z9s0021f7u9s3211o8q9s0021o9m9s0021oai9s0022jbe9s3012lca9s3211od69s00201e29s32112ey9s22001fu9s22001gl9t23001329y2201v3v9y002224r9y301225n9y302226j9y0021f8a9y0021o969y0020la29y0022jay9y0022lbu9y3012lcq9y0021odm9y32101ei9y22001fe9y22001ga9y210013fa4301224ba40022257a43212263a40021f6za40020u7ua40021o8qa40021o9ma43010laia53212jbea53212lcaa53211od6a53211oe2a532101eya522001fua521001goa52200130ab002223vab301224rab301225nab302226jab0022c7eab0020u8aab0021o96ab3010la2ab3012jayab3012lbuab3212lcqab3011odmab22001eiab22001feab21001gaab22001h4af220012oaj0020n3fah220224bah3012257ah3012263ah0022c6yah0020u7uah0020u8qah0020u9mah3210laiah3212jbeah3212lcaah3211od6ah2201oe2ah22001eyai00301fuai22001gpai22001hgak210013vao321224rao301225nao002226jao0022c7eao0020u8aao0010u96ao3210ua2ao3200layao3012lbuao3212lcqao3201odmao22001eiao22001feao00201gaao00201h5ao220012kau0020n3fau3210n4bau3012257au0022263au0022c6yau0020u7uau0020u8qau3210ubeau3212ld6au22001e2au22001fuau0011egpau23301hkau2200125b10020n2zb00020n3vb0321224rb0302225nb03011m6ib00022c7eb13010u96b13200ubub13202lcqb132001dmb122001eib122001feb12201eg9b12201eh4b12211e2jb70020n3fb70010n4bb73012257b70021m63b70022c6yb73012c7ub73010u8qb73200u9mb73200faib73200ld6b722001e2b722001eyb72201efub72201egpb72201e25bd0020n2zbd0020n3vbd0020n4rbd301225nbd0211m6ibd0022c7ebd3212c8abd3210u96bd3210ua2be3200fbube3202lcqbe32001dmbe22001eibe22001febe0211eg9be0211eh5be3211e2jbk0200n3fbk0020n4bbk3012257bk3011m62bk0021m6ybk0022c8qbk3210u9mbk3210fbebk3200lcabk3202ld6bk22001e2bk23001eybk2201eftbk3211egpbk2201ehibl2201e24bq0020n2zbq0020n3vbq3210n4rbq3011m5nbq0021m6ibq0021m8abq3200u96bq2200ua2bq2200fbubq3202lcqbq3202ldmbq22001eibr2201efebr3211eg9br3211eh5br2201e2jbw0220n3fbw0020n4bbx3010n57bx0021m62bx3011m6ybx2201m7ubx2202c8qbx2200u9mbx3210faibx3200fcabx3202ld6bx21001e2bx2201eeybx2201eftbx3211egpbx2211e23c30020n2zc30020n3vc30020n4rc30021m5mc33201m6ic32201m7ec32202c8ac32210u96c32200fa2c33210fayc33200fcqc32200fdmc32201eeic32201efec32211eg9c33211e1scb0020n2jc93010n3fc90020n4bc90021m57c90021m62c93201m6yca2201m7uca2202c8qca2200f9mca2200faica3210fcaca2100fd6ca2201ee2ca2201eeyca2211eftca2211egpca2201e18ck2202f23cg0020n2zcg3010n3vcg0020g4rcg0021m5mcg2201m6icg2201m7ecg2222c8acg2212c96cg2200fa2cg3210faycg3200fcqcg2200fdmcg2201eeicg2211efdcg3011eg9cg2201e0rco0022f1ncn0022f2jcm0020n3fcm0020g4bcm0020g56cm2201m62cm2201m7ucm2202c8qcm3210f9mcm2200faicn3200fbecn3200fcacn2100fe2cn2201eeycn3011eftcn3211e0cct0022f17ct0022f23ct0022d2zct0010d3vct0020g4qct2211m6ict2202c7ect2202c8act2202c96ct2200fa2ct22008ayct3200fbuct2200fcqct2200fdmct2201eeict3211efdct3211eg9ct2201e01d00022f0rcz0022f1ncz0022f2jcz0020d3fcz0020d4bcz0020g56cz2201m62cz2201m6ycz2202c7ucz2202c9mcz2202kaicz22008becz3200fe2d03211eeyd03201eftd03211e00d92202f0bd50022f17d50022f23d50022d2zd50020d3vd60020g4qd60020g5md62211m6id62202k7ed62202k96d62202ka2d622008ayd622008cqd622008dmd62201eeid63211efdd62331eg9d62211eh5d62211e0rdc0022f1ndc0022d2jdc3010d3fdc0020d4adc0020g56dc0012k62dc2202k6ydc2202k8qdc2202kaidc22008d6dc32008e2dc3201eexdc3211eftdc2201egpdc2211ehkdd3211e17di0022d23di0022d2zdi0020d3vdi0020g4qdi0020g5mdi2212k6idj2202k8adj2202k96dj2202ka2dj22008aydj22008cqdj22008dmdj2201eeidj3211efddj3201eg9dj2201eh5dj3211ei1dk3211e0udp0022d1ndp0022d2jdp0020d3fdp0010d4adp0020g56dp0012k62dp2202k6ydp2202k7udp2202k8qdp2202k9mdp22008aidp23308cadp21008d6dp32008e2dp3211eexdp2201eftdp3201egpdp2201ehldp3211eigdq3211e17dv0022d23dv0022d2zdv0020d3udv0010d4qdv2212k5mdv0022k6idv2202k7edv2202k8adv2332k96dv2202ka2dw22008budw22008cqdw32108dmdw2201eehdw3201efddw2201eg9dw2201eh5dw2201ei1dw2201eirdx3211e0ue20022d1ne20022d2je20022d3ee22010d4ae20010g56e20022k62e20022k6ye22202k7ue22202k8qe22202k9me222008aie222008bee232108cae222008d6e232008e2e23201eexe22201efte22101egpe22201ehle23211eihe22211e17e80022d23e80022d2ze82200d3ue82200g4qe80012k5me82212k6ie80022k7ee82202k8ae82202k96e82202ka2e800108aye832108bue832108cqe832008dme92201eehe91101eh5e92201ei1e93211eiwea3211e0tef0202d1nee0022b2jee2202d3eef2202b4aef3010g56ef0022k62ef0022k6yef3212k7uef2202k8qef2202k9mef22108aief22108beef22008caef22008d6ef22008e1ef2101eftef2101egpef2201ehlef3211eihef3211ejaeg3211e0ien2202d17el0012g23el2202b2yel2202b3uel2200g4qel0020g5mel0212k6iel0022k7eel3012k8ael3202k96el22008a2el00108buel22008cqel22008dmel2301wehel1101eh5el2201eixem3211e0rer0202g1ner0212b2ier2202b3eer2202b4aer2200g56er0022k62er0022k6yes3202k7ues2202k8qes220089mes22008aies22008caes22008d6es2201we1es2331wexes1101eftes2101ehles2201eihes3211ejaer2201e0sez2202g17ew2202g1nf00021r23ey0221r2yey2202b3uey2202b4qey0020g5mey3212k6iey0022k7eey3212k8aey2212k96ey22008buey22008ehey1101efdey1101eh5ey2201ei1ey3211eixey3211e2if40021r3ef4220154af40200g56f43020g62f40022k6yf42202k7uf42202k8qf42202k9mf522008aif523308bef522008caf52101we1f51331wexf52101ehlf53201eihf53011ej8f43211e2yfb002153ufb002154qfb002105mfb3202k6ifb0022k7efb3212k96fb23008a2fb23308ayfb2201wbufb2201wehfb2301eg9fb2301eh5fb2201ei1fb3211eixfb3211e2kfh2201r3efh022154afh0001056fh0020g62fh3212k6yfh3212k7ufh2212k8qfh2202k9mfh2202kaifh2201wbefh2201we1fi2101wexfi2101eftfi2301egpfi2301ehlfi3201eihfi2201ej5fh2331e2yfn0021r3ufo002104qfo002105mfo0010g7efo3210e8afo2202ka2fo23308ayfo2101wbufo2101wehfo1331eg9fo2101eh5fo2201ei1fo2201e3fft002104afu0021056fu2201062fu2010e6yfu2200e7ufu3010e8qfu2212kaifu2331wbefu2101we1fu2201wftfu2201ehlfu2201eihfv2201ej9fx2331e3vg0002104qg0002105mg0002106ig12200e7eg12210e8ag12200e96g12202ka2g12202kayg12101wehg12201wh5g12201ei1g12101eixg12201e40g9220104ag70021056g70021062g7001106yg72200e7ug72200e8qg72200e9mg72202kaig72331wbeg72101we1g72201wexg72201wftg72201thlg72101eihg72201tjdg72331e4egi002104qgd002105mgd002106igd002107egd2200e8agd2200e96ge2300ya2ge2200yayge2300ydlge2201wehge2201wfdge2201wg9ge2201th5ge2201ei1ge2201eixge2201tjqgh2201e56gk0021062gk001106ygk2200e7ugk2200e8qgk2200e9mgk2100yaigk2200ybegk2331we1gk2201wexgk2201wftgk2201wgpgk2201thlgk2201tihgk3201tjdgk2101ek7gn1141e4qgq002105mgq002106igq220107egq2200e8agq2200e96gq2200ya2gq2100yaygq2200ybugq2331wdlgr2201wehgr3211wfdgr3211wg9gr2331th5gr2201ti1gr2101tjtgr1101ekhgs1331e56gx2200p62gx002106ygx2200e7ugx2200e8qgx2200y9mgx2200yaigx2200ybegx2200yd5gx2201we1gx3211wexgx2211wftgx3011wgpgx3201thlgx2201tihgx3201tjdgx1101t4sh30020p5mh30020p6ih3002107eh32210e8ah32200096h32200ya2h32330yayh32200ybth32200ycph33201wdlh33211wehh33211wfdh33211wg9h33201wh5h32201ti1h42301tjth41101e56h90010p62ha0020p6yha001007uha220008qha2200yaiha2330ybeha2200yc9ha3201wd5ha3011we1ha3011wexha2211wftha3211wgpha3201thlha2201tihha1101tjdha1101ek5h91331e4shg0010p5mhg0010p6ihg2200p7ehg301008ahg2200096hg2200ya2hg0010yayhg2200ybthg2210ycphg3201wdlhg3011wehhg3011wfdhg3211wg9hg2201wh5hg2201ti1hg1101tixhg1141tjthg1101e56hm0010p62hm2200p6yhm320007uhm220008qhm2200y9mhn2010yaihn2200ybdhn2210yc9hn2201wd5hn3011we1hn0011wexhn3011wfthn3201wgphn2201thlhn2201tihhn1141tjdhn1101tk7ho1141e4sht0010v5mht2200v6iht220007eht3010096ht2200ya2ht0210yayht2210ybtht2210ycpht2201wdlht3011wehht0011wfdht3211wg9ht3201wi1ht1101tixht1101tklhw1331e56hz0020v62hz2200v6yhz320007uhz001008qhz2200y9mhz0010yaihz0010ybdhz2210yc9hz2201wd5i03211we1i00021wexi03011wgpi02201whli01101tihi01141tjdi01141tk9i01141e4qi60010v5mi62200v6ii62200v7ei6220008ai60330096i60010ya2i62210yaxi62010ybti62210ycpi62201wdli60011wehi63011wfdi63211wi1i61141tixi61141tkpi61141e4fid2202656ic3010v62ic2200v6yic220007uic001008qic0010y9mic0010yaiic0010ybdic2200yc9ic2201wd5ic2201we1ic3011wexic3011wftic2201wgpic2201whlid1141tihid1141tjdid1141tl4id1331e3win320264qii001265mij2210v6iij2200v7eij220008aij2210096ij0010ya2ij2210yaxij2210ybtij2200ycpij2201wdlij3011wehij3211wfdij2201wg9ij2201wh5ij2101wi1ij1141tixij1141tjtij1141tkpij1141e3yit320264aip3212656ip0032662ip220266yip220007uip220008qip2200y9mip0010yahip2010ybdip2300yc9ip2330id5ip0011we1ip3011wexip2201wftip2201whlip1141cihip1141tjdip1141tk9ip1141el4ip1141e4ciz320264qiv320265miv220267eiv220008aiv2200y96iw2200ya1iw2200ybtiw2140icpiw0021wdliw3211wehiw3011wfdiw2201wg9iw2201wh5iw1141ci1iw1141cixiw1141tjtiw1141tkpiw1141elfiy1141e56j22142662j2133267uj2220008qj22200y9mj22200ybdj22140ic9j22300id5j22201we1j23011wexj22201wftj22201wgpj21141chlj21141cihj21141cjdj21141tk9j21141el5j21131e4rj8220265mj8220268aj82200y96j82200ya1j82140ibtj82100icpj92330idlj92201wehj92201cfdj92201cg9j92101wh5j91141ci1j91141cixj91141cjtj91141tkpj91101elhj91141e62jf133267ujf2141u8qjf2100y9ljf2331uahjf2200ibdjf2140ic9jf2330id5jf2210ie1jf2201whljf1141ck9jf1141el5jf1131e5mjl1331u95jl2201ua1jl2211uaxjl2200ibtjl2330idljl2201wehjl2331ch5jm1141ckpjm1141e62js1331u6yjs1141u8qjs2101u9ljs2201uahjs3210ic9js2140ie1js2201whljs1141ck9js1141cl5js1131e4qjy1141u6ijy1141u7ejy1141u95jy2201ua1jy2231uaxjy2200ibtjy2330idljy2200iehjy2141cfdjy1141cg9jy1141ch5jy1141ci1jy1141cixjy1141ckpjy1131emgk21332756k41141u62k41331u6yk41141u7uk41141u8pk52141u9lk52211uahk53210ibdk52330ic9k52140ie1k52330iexk51141cftk51141chlk51141cihk51141cjdk51141ck9k51141cl4k511427m1k513327muk71140q5mkb1141u6ikb2331u89kb1331u95kb2201ua1kb2201uaxkb2200ibtkb2330idlkb2100iehkb2101cfdkb1141cg9kb1141ch5kb1141cixkb1141cjtkb1141ckpkb13327llkb13327mhkb133273ekk1141u56kh1141u62kh1141u6ykh1331u7ukh1331u8pkh2231u9lkh2201uahkh2230ibdkh2200ic9ki2140ie1ki2330iexki2101cftki1141cgpki1141chlki1141cihki1141cjdki1141ck9ki13327l5ki13327m1ki11427mxki114273uko1141u4qko1141u5mko2141u6iko2241u7eko1331u89ko2231u95ko2101ua1ko21407axko22007btko2200icpko1330idlko1331cehko1331cfdko1141cg9ko1141ch5ko1141cixko1141cjtko13327llko11427mhko11427nbkp114272ykz1141u3eku1141u3tkx1141u49kt1141u56kt1141u5nky1141u6yku1141u7tku1131u8pku2101u9lku21407ahku23307bdku22007c9ku2330id5ku1331cexku1331cftku1141cgpkv1141chlkv1141cjdkv1141ck9kv11427l5kv13327mxkv114276il01141u7dl11141u89l11331u95l111407axl122007btl122007cpl11141cehl11141cfdl11331cg9l11141cjtl113327kpl113327ncl1114277tl71141u8pl713307ahl723307bdl722007c9l71331cd5l71141ce1l71141cexl71331cftl71141cgpl71141chll71141cjdl71331ck9l713327l5l711427nsl81142789le1140795le13307a1le13307axle22007btle23307cple1141cdlle1141cfdle1331cg9le1141ch5le1141cixle1331cjtle11427kple11427llle11427ahlk22007bdlk23307c9lk1141ce1lk1141cexlk1141cftlk1141cgplk1141cihlk1141cjdlk13327k9lk13327l5lk1140q95lq13307a1lq23307axlq23307btlq13307dllr1101cehlr1141cfdlr1131cg9lr1141ch5lr1141ci1lr1141cixlr13327jtlr13327q0lr1140q9llx13307ahlx22007bdlx11407c9lx1331cd5lx1141cexlx1141cftlx1331cgplx1141cihlx13327k9lx1330qa1m323307axm313307btm313307dlm31141cehm31141cfdm31141cg9m31330ah5m41141ci1m411427jtm413327kpm41140qq0m41140qahma23307c9ma1141ce1ma1331cexma1141cftma1140agpma1330ahlma13327ihma11427jdma11427k9ma1140qpkma1140qrcma1140q8bmg1140795mg11407a1mg23307axmg22007btmg21007dlmg1131cehmg1141cfdmg1140ag9mg1140ah5mg1330ai1mg11427ixmg11427jtmg13327kpmg1140qllmg1140qp4mh1140qrsmg1140q7ymr214078pmn214079lmn23307ahmn22107bdmn11407c9mn1331cd5mn1331ce1mn1140aexmn1140aftmn1140ahlmn13327ihmn11427jdmn11427k9mn1330ql5mn1140qmwmn1140qpkmn1140qrcmn1330q89mt2140795mt00407a1mt00107axmt22007btmt32007cpmt1331cdlmt1141cehmt1140afdmt1140ag9mt1140ai1mt11427ixmt11427jtmt13327kpmt1140qllmt1140qncmt1140qp4mt1140qqwmt1330q7umz1140789n4114078pmz2200797n2214079lmz00107ahmz22107bdmz13307c9n01331cd5n01331ce1n01330aexn01330aftn01140ahln01330aihn01141djdn01141dk9n01331dl5n01330qm0n01330qmwn01330qnsn01330qoon01140qpkn01140qqgn01330q9pn922407a1n632107axn622307btn613307cpn61331cdln61330aehn61330afdn61330ag9n61140ai1n61331djtn61331dkpn61140qlln61330qmgn61330qncn61330qo8n61330qp4n61130qq0n61330qqwn61330qahnc22007c9nc13307d5nc1140aexnc1140aftnc1330aihnd1331djdnd1331dk9nd1141dl5nd1140qmwnd1140qnsnd1330qoond1140qpknd1330qqgnd1330qa3ni21407btnj11407cpnj1140aehnj1140afdnj1330ag9nj1330ai1nj1330aixnj1331dkpnj1140qlknj1140qmgnj1330qpjno1330qq0nj1330qahnp21407bdnp11407c9np11407d5np1140aexnp1140aftnp1140agpnp1140ahlnp1330aihnp1330ajdnp1331dk9np1141dl5np1140qm0np1140qmwnq1140qoonq1140qaxnw11407btnw11407ehnw1140afdnw1330ah5nw1330ai1nw1331dixnw1331djtnw1331dkpnw1330qlknw1140qmgnw1140qo8nw1140qp4nw1330qbdo211407c9o21140ad5o21140afto21140agpo21140ahlo21141djdo21331dk9o21331dl5o21330qm0o21330qmwo21140qooo21140qaxo811407bto911407cpo91140aeho91140afdo91330ah5o91140ai1o91141dixo91331djto91141dlko91331dmgo91140qo8o91140qbdof11407c9of1140ad5of1140ae1of1140aexof1330agpof1140ahlof1141dihof1141djdof1141dk9of1141dm0of1331dnsof1140qomoe1330qaxol11407btol1140afdol1140ah5om1140ai1om1141dixom1331djtom1141dlkom1331dmgom1331dncom1140qo8ol1330qahos11407bdos11407exos1330ahlos1141dihos1141djdos1331dk9os1141dl4os1331dm0os1141dmwos1331dnsos1331daxoy11407btoy1140afdoy1140ah5oy1141di1oy1141dixoy1141djtoy1141dlkoy1141dncoz1331da3p911407ahp511407bdp51140aexp51130aftp51140agpp51140ahlp51141djdp51141dl4p51331dmwp51331dnsp51141daxpb11407btpb1140aehpb1140afdpb1140ah5pb1141di1pb1141djtpb1331dkopb1141dmgpb1331dncpb1141dexpi1140aftpi1140agppi1140ajdpi1341djspn1341dk8pi1331dl4pi1331dm0pi1331dmwpi1141dnsph1141dehpo1330afdpo1140ag9po1140ah5po1141di1po1141dkapq1331dkppo1331dl5pt1331dlkpo1331dmgpo1141dncpo1141de1pu1140aexpu1140agppv1140ahlpv1141dm0pv1331dehq11140afdq11140ag9q11140agoq51140ancq11141de1q71140aexq71140ahlq71141dmwq81141ddlqe1140aehqe1140afdqe1140ancqe1141dd5qk1140ae1qk1140aexqk1140anrql1141dctqr1140aehqr1140ad5qx1140ae1qx1140aevqx1140ansqx1141dcsr41140adlr31140aehr31140ao2r61141dd5ra1140ae1ra1140ansra1141dcprg1140adlrg1140ad5rn1140adlrs1140a"};
+
+    const POINTS = [];
+    for (let i = 0; i < RAW_GEO.p.length; i += 9) {
+      const s = RAW_GEO.p.slice(i, i + 9);
+      POINTS.push({
+        x: parseInt(s.slice(0, 2), 36),
+        y: parseInt(s.slice(2, 4), 36),
+        c: [Number(s[4]), Number(s[5]), Number(s[6])],
+        bairro: RAW_GEO.b[parseInt(s.slice(7, 9), 36)],
+      });
+    }
+
+    const COLORS = {
+      critica: "#D55E00",
+      risco: "#E69F00",
+      moderada: "#0072B2",
+      baixaDemanda: "#CC79A7",
+      baixaAtendida: "#009E73",
+    };
+
+    const RUNS = [
+      {
+        key: "v1_baseline",
+        idx: 0,
+        title: "1. Baseline v1 (k=4)",
+        sub: "22 features · antes do IDW",
+        badge: "Diagnóstico inicial (v1)",
+        badgeClass: "badge-neutral",
+        headline: "Separou Centro e Periferia Crítica, mas inverteu Rural e Transição Urbana",
+        summary: "Com 22 colunas (incluindo duplicatas de acidentes e vulnerabilidade) e sem ponderar demanda no déficit, o Extremo Sul rural (40 hab/hex, 6,43 km de ciclovia) recebeu o rótulo Moderada acima de bairros urbanos residenciais (196 hab/hex).",
+        sil: "0,176",
+        db: "1,78",
+        ch: "562",
+        clusters: [
+          { id: 3, role: "critica", perfil: "Crítica: Alta Vulnerabilidade + Déficit", n: 341, rural: 0.0, pop: 1091, acid: 0.50, esc: 13.1, tp: 3.21, vuln: 0.53, dist: 1.39, bairros: "Lomba do Pinheiro, Restinga, Mário Quintana, Sarandi" },
+          { id: 0, role: "risco", perfil: "Alto Risco Viário", n: 697, rural: 0.0, pop: 1104, acid: 1.89, esc: 17.7, tp: 5.34, vuln: 0.12, dist: 0.66, bairros: "Sarandi, Partenon, Cristal, Petrópolis" },
+          { id: 1, role: "moderada", perfil: "Moderada (distorção rural)", n: 527, rural: 35.5, pop: 40, acid: 0.03, esc: 0.9, tp: 0.61, vuln: 0.43, dist: 6.43, bairros: "Boa Vista do Sul, Lageado, Lami, Extrema" },
+          { id: 2, role: "baixaAtendida", perfil: "Baixa / Atendida (urbano rebaixado)", n: 684, rural: 0.0, pop: 196, acid: 0.06, esc: 5.9, tp: 0.94, vuln: 0.31, dist: 1.61, bairros: "Lomba do Pinheiro, Restinga, Hípica, Agronomia" },
+        ],
+      },
+      {
+        key: "v2_bug_k4",
+        idx: 1,
+        title: "2. Teste v2 (k=4 · bug rural)",
+        sub: "Sem redundância · antes de corrigir rótulo",
+        badge: "Armadilha identificada na auditoria",
+        badgeClass: "badge-danger",
+        headline: "Silhouette subiu para 0,181, mas o Extremo Sul rural roubou o rótulo Crítica",
+        summary: "Ao remover colunas redundantes mantendo k=4 e a fórmula antiga de déficit, o K-Means gastou 2 dos 4 grupos no Extremo Sul rural. O Cluster 1 (42 hab/hex, 0,19 parada, 4 acidentes no total) virou Crítica, enquanto Restinga e Lomba do Pinheiro (453 hab/hex, 8,2 escolas em 2 km) caíram para Baixa / Atendida.",
+        sil: "0,181",
+        db: "1,68",
+        ch: "578",
+        clusters: [
+          { id: 1, role: "critica", perfil: "Crítica (ERRO: Extremo Sul rural)", n: 457, rural: 28.4, pop: 42, acid: 0.01, esc: 1.1, tp: 0.19, vuln: 0.42, dist: 5.45, bairros: "Lageado, Boa Vista do Sul, Lami, Extrema" },
+          { id: 0, role: "risco", perfil: "Alto Risco Viário", n: 798, rural: 0.0, pop: 1154, acid: 1.76, esc: 17.6, tp: 5.38, vuln: 0.16, dist: 0.69, bairros: "Sarandi, Partenon, Cristal, Petrópolis" },
+          { id: 3, role: "moderada", perfil: "Moderada (2º grupo rural)", n: 235, rural: 24.3, pop: 53, acid: 0.12, esc: 2.2, tp: 1.60, vuln: 0.39, dist: 5.05, bairros: "Lami, Extrema, São Caetano, Boa Vista do Sul" },
+          { id: 2, role: "baixaAtendida", perfil: "Baixa / Atendida (periferia urbana misturada)", n: 759, rural: 0.0, pop: 453, acid: 0.14, esc: 8.2, tp: 1.34, vuln: 0.38, dist: 1.57, bairros: "Lomba do Pinheiro, Restinga, Vila Nova, Agronomia" },
+        ],
+      },
+      {
+        key: "v2_oficial_k5",
+        idx: 2,
+        title: "3. v2 Oficial (k=5)",
+        sub: "18 features · IDW · nomear_perfis corrigido",
+        badge: "Versão oficial (PR #34)",
+        badgeClass: "badge-ok",
+        headline: "Separação urbana coerente: 0 alertas rurais e 5 perfis claros para o Random Forest",
+        summary: "Usando as 18 features ortogonais do Gold v2, k=5 e déficit ponderado pela demanda real, a clusterização isolou a Periferia Densa Crítica (419 zonas, 1.116 hab/hex), os Eixos de Alto Risco (603 zonas, 1,99 acid/hex), a Transição Urbana Moderada (621 zonas) e rebaixou os dois grupos rurais para Baixa.",
+        sil: "0,150",
+        db: "1,89",
+        ch: "490",
+        clusters: [
+          { id: 1, role: "critica", perfil: "Crítica: Alta Vulnerabilidade + Déficit", n: 419, rural: 0.0, pop: 1116, acid: 0.68, esc: 13.1, tp: 4.21, vuln: 0.39, dist: 1.30, bairros: "Lomba do Pinheiro, Restinga, Mário Quintana, Santa Rosa de Lima" },
+          { id: 2, role: "risco", perfil: "Alto Risco Viário", n: 603, rural: 0.0, pop: 1127, acid: 1.99, esc: 18.6, tp: 5.35, vuln: 0.11, dist: 0.52, bairros: "Partenon, Sarandi, Petrópolis, Cristal" },
+          { id: 0, role: "moderada", perfil: "Moderada", n: 621, rural: 0.0, pop: 195, acid: 0.03, esc: 6.1, tp: 0.49, vuln: 0.36, dist: 1.60, bairros: "Lomba do Pinheiro, Restinga, Agronomia, Vila Nova" },
+          { id: 3, role: "baixaDemanda", perfil: "Baixa / Baixa Demanda", n: 234, rural: 25.2, pop: 62, acid: 0.14, esc: 2.1, tp: 1.73, vuln: 0.39, dist: 5.25, bairros: "Lami, Extrema, Boa Vista do Sul, Belém Novo" },
+          { id: 4, role: "baixaAtendida", perfil: "Baixa / Atendida", n: 372, rural: 34.4, pop: 37, acid: 0.01, esc: 0.9, tp: 0.22, vuln: 0.42, dist: 6.27, bairros: "Lageado, Boa Vista do Sul, Lami, Extrema" },
+        ],
+      },
+    ];
+
+    const ALGO_ROWS = [
+      { algo: "HDBSCAN", k: "auto", n: 3, ruido: "67,2%", sil: 0.192, db: "1,21", ch: "146", note: "Descartado: classifica 2/3 da cidade como ruído (-1)", best: false },
+      { algo: "K-Means", k: "3", n: 3, ruido: "0,0%", sil: 0.188, db: "1,74", ch: "713", note: "Granularidade grossa demais (mistura perfis urbanos)", best: false },
+      { algo: "K-Means", k: "4", n: 4, ruido: "0,0%", sil: 0.172, db: "1,71", ch: "563", note: "Gasta 2 clusters no Extremo Sul rural; 67% vira prioritário", best: false },
+      { algo: "K-Means", k: "5", n: 5, ruido: "0,0%", sil: 0.150, db: "1,89", ch: "490", note: "ESCOLHIDO: separa periferia densa, alto risco, transição e rural", best: true },
+      { algo: "K-Means", k: "6", n: 6, ruido: "0,0%", sil: 0.155, db: "1,88", ch: "437", note: "Fragmenta bairros sem ganho claro de interpretação", best: false },
+      { algo: "GMM", k: "3", n: 3, ruido: "0,0%", sil: 0.130, db: "2,84", ch: "429", note: "Inferior ao K-Means em todas as métricas", best: false },
+      { algo: "GMM", k: "4", n: 4, ruido: "0,0%", sil: 0.106, db: "2,23", ch: "394", note: "Inferior ao K-Means em todas as métricas", best: false },
+      { algo: "GMM", k: "5", n: 5, ruido: "0,0%", sil: 0.099, db: "2,84", ch: "260", note: "Inferior ao K-Means em todas as métricas", best: false },
+      { algo: "GMM", k: "6", n: 6, ruido: "0,0%", sil: 0.080, db: "2,53", ch: "221", note: "Pior separação da bateria", best: false },
+    ];
+
+    let activeRun = 2;
+    let selectedClusterId = null;
+    let hoveredPoint = null;
+
+    const canvas = document.getElementById("poaCanvas");
+    const ctx = canvas.getContext("2d");
+    const ASPECT = 0.6951;
+    let mapMetrics = { w: 360, h: 520, pad: 14, scaleX: 1, scaleY: 1, hexR: 4 };
+
+    function getClusterById(run, cid) {
+      return run.clusters.find((c) => c.id === cid) || run.clusters[0];
+    }
+
+    function drawHex(cx, cy, r) {
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const ang = (Math.PI / 3) * i;
+        const px = cx + r * Math.cos(ang);
+        const py = cy + r * Math.sin(ang);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+    }
+
+    function sizeCanvas() {
+      const parent = canvas.parentElement;
+      const availW = Math.min(430, Math.max(250, parent.clientWidth - 16));
+      const h = Math.round(availW / ASPECT);
+      const dpr = window.devicePixelRatio || 1;
+      canvas.style.width = `${availW}px`;
+      canvas.style.height = `${h}px`;
+      canvas.width = Math.round(availW * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const pad = 14;
+      const innerW = availW - pad * 2;
+      const innerH = h - pad * 2;
+      mapMetrics = {
+        w: availW,
+        h,
+        pad,
+        scaleX: innerW / 1000,
+        scaleY: innerH / 1000,
+        hexR: Math.max(2.6, innerW / 96),
+      };
+    }
+
+    function drawMap() {
+      sizeCanvas();
+      const run = RUNS[activeRun];
+      const cmap = new Map(run.clusters.map((c) => [c.id, c]));
+      const styles = getComputedStyle(document.documentElement);
+      const fg = styles.getPropertyValue("--text").trim() || "#0f172a";
+
+      ctx.clearRect(0, 0, mapMetrics.w, mapMetrics.h);
+
+      const passes = selectedClusterId === null ? [true] : [false, true];
+      passes.forEach((focusPass) => {
+        for (let i = 0; i < POINTS.length; i++) {
+          const pt = POINTS[i];
+          const cid = pt.c[run.idx];
+          const match = selectedClusterId === null || cid === selectedClusterId;
+          if (match !== focusPass) continue;
+
+          const cx = mapMetrics.pad + pt.x * mapMetrics.scaleX;
+          const cy = mapMetrics.pad + pt.y * mapMetrics.scaleY;
+          const meta = cmap.get(cid);
+          drawHex(cx, cy, mapMetrics.hexR);
+          ctx.globalAlpha = match ? 0.92 : 0.14;
+          ctx.fillStyle = meta ? COLORS[meta.role] : "#94a3b8";
+          ctx.fill();
+        }
+      });
+
+      if (hoveredPoint) {
+        const cx = mapMetrics.pad + hoveredPoint.x * mapMetrics.scaleX;
+        const cy = mapMetrics.pad + hoveredPoint.y * mapMetrics.scaleY;
+        ctx.globalAlpha = 1;
+        drawHex(cx, cy, mapMetrics.hexR + 1.8);
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function render() {
+      const run = RUNS[activeRun];
+
+      // Tabs
+      const tabsEl = document.getElementById("runTabs");
+      tabsEl.innerHTML = "";
+      RUNS.forEach((r, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "run-tab" + (idx === activeRun ? " active" : "");
+        b.innerHTML = `
+          <div class="run-tab-top">
+            <span>${r.title}</span>
+            <span class="mono" style="font-size:12px;color:var(--muted)">Sil ${r.sil}</span>
+          </div>
+          <div class="run-tab-sub">${r.sub}</div>
+        `;
+        b.addEventListener("click", () => {
+          activeRun = idx;
+          selectedClusterId = null;
+          render();
+        });
+        tabsEl.appendChild(b);
+      });
+
+      // Banner
+      const badge = document.getElementById("runBadge");
+      badge.textContent = run.badge;
+      badge.className = "badge " + run.badgeClass;
+      document.getElementById("runHeadline").textContent = run.headline;
+      document.getElementById("runSummary").textContent = run.summary;
+      document.getElementById("mSil").textContent = run.sil;
+      document.getElementById("mDb").textContent = run.db;
+      document.getElementById("mCh").textContent = run.ch;
+
+      // Stacked bar
+      const bar = document.getElementById("stackedBar");
+      bar.innerHTML = "";
+      run.clusters.forEach((c) => {
+        const pct = (c.n / 2249) * 100;
+        const isFocus = selectedClusterId === null || selectedClusterId === c.id;
+        const seg = document.createElement("div");
+        seg.className = "stacked-seg";
+        seg.style.width = pct.toFixed(2) + "%";
+        seg.style.background = COLORS[c.role];
+        seg.style.opacity = isFocus ? "1" : "0.35";
+        seg.title = `Cluster ${c.id} (${c.perfil}): ${c.n} zonas (${Math.round(pct)}%)`;
+        seg.textContent = pct >= 9 ? `C${c.id} (${Math.round(pct)}%)` : `C${c.id}`;
+        seg.addEventListener("click", () => {
+          selectedClusterId = selectedClusterId === c.id ? null : c.id;
+          render();
+        });
+        bar.appendChild(seg);
+      });
+
+      // Cluster list
+      const list = document.getElementById("clusterList");
+      list.innerHTML = "";
+      run.clusters.forEach((c) => {
+        const pct = Math.round((c.n / 2249) * 100);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cluster-btn" + (selectedClusterId === c.id ? " active" : "");
+        btn.innerHTML = `
+          <span class="swatch mono" style="background:${COLORS[c.role]}">C${c.id}</span>
+          <span class="cluster-meta">
+            <span class="cluster-head">
+              <span>${c.perfil}</span>
+              <span class="mono" style="color:var(--muted)">${c.n} (${pct}%)</span>
+            </span>
+            <span class="cluster-sub">${c.pop} hab/hex · ${c.acid.toFixed(2)} acid/hex · ${c.esc} esc/2km · ${c.dist.toFixed(2)} km ciclovia</span>
+          </span>
+        `;
+        btn.addEventListener("click", () => {
+          selectedClusterId = selectedClusterId === c.id ? null : c.id;
+          render();
+        });
+        list.appendChild(btn);
+      });
+
+      document.getElementById("btnResetCluster").classList.toggle("hidden", selectedClusterId === null);
+
+      // X-ray panel
+      const c = selectedClusterId === null ? run.clusters[0] : getClusterById(run, selectedClusterId);
+      const color = COLORS[c.role];
+      document.getElementById("xrayTitle").textContent = `Cluster ${c.id} — ${c.perfil}`;
+      document.getElementById("xrayMeta").textContent =
+        selectedClusterId === null
+          ? `${c.n} hexágonos viáveis (clique em outro cluster acima para isolar no mapa)`
+          : `${c.n} hexágonos selecionados e destacados no mapa (${Math.round((c.n / 2249) * 100)}%)`;
+      document.getElementById("xrayRural").textContent = c.rural > 0 ? `${c.rural}% área rural` : "0% rural (urbano)";
+      document.getElementById("xrayBairros").textContent = c.bairros;
+      document.getElementById("mapStatus").textContent =
+        selectedClusterId === null
+          ? `Exibindo todos os ${run.clusters.length} clusters (2.249 zonas)`
+          : `Destacando Cluster ${c.id} (${c.n} zonas)`;
+
+      const bars = [
+        { label: "População média por hexágono", val: c.pop, max: 1200, txt: `${c.pop} hab` },
+        { label: "Acidentes médios por hexágono", val: c.acid, max: 2.1, txt: `${c.acid.toFixed(2)} sinistros` },
+        { label: "Escolas públicas num raio de 2 km", val: c.esc, max: 20, txt: `${c.esc.toFixed(1)} escolas` },
+        { label: "Paradas de ônibus por hexágono", val: c.tp, max: 6.0, txt: `${c.tp.toFixed(2)} paradas` },
+        { label: "Vulnerabilidade social (0 a 1)", val: c.vuln, max: 0.6, txt: c.vuln.toFixed(2) },
+        { label: "Distância até ciclovia existente", val: c.dist, max: 6.6, txt: `${c.dist.toFixed(2)} km` },
+      ];
+      document.getElementById("xrayBars").innerHTML = bars
+        .map((m) => {
+          const w = Math.min(100, Math.max(2, Math.round((m.val / m.max) * 100)));
+          return `
+            <div class="bar-row">
+              <div class="bar-head">
+                <span style="color:var(--muted)">${m.label}</span>
+                <span class="mono" style="font-weight:600">${m.txt}</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${w}%;background:${color}"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      drawMap();
+    }
+
+    canvas.addEventListener("mousemove", (ev) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = ev.clientX - rect.left;
+      const my = ev.clientY - rect.top;
+      let best = null;
+      let bestDist = 144;
+      for (let i = 0; i < POINTS.length; i++) {
+        const pt = POINTS[i];
+        const cx = mapMetrics.pad + pt.x * mapMetrics.scaleX;
+        const cy = mapMetrics.pad + pt.y * mapMetrics.scaleY;
+        const d2 = (mx - cx) ** 2 + (my - cy) ** 2;
+        if (d2 < bestDist) {
+          bestDist = d2;
+          best = pt;
+        }
+      }
+      hoveredPoint = best;
+      const tt = document.getElementById("hoverTooltip");
+      if (best) {
+        const run = RUNS[activeRun];
+        const cid = best.c[run.idx];
+        const meta = getClusterById(run, cid);
+        document.getElementById("ttBairro").textContent = best.bairro;
+        document.getElementById("ttCluster").textContent = `C${cid} · ${meta ? meta.perfil : ""}`;
+        tt.classList.add("visible");
+      } else {
+        tt.classList.remove("visible");
+      }
+      drawMap();
+    });
+
+    canvas.addEventListener("mouseleave", () => {
+      hoveredPoint = null;
+      document.getElementById("hoverTooltip").classList.remove("visible");
+      drawMap();
+    });
+
+    document.getElementById("btnResetCluster").addEventListener("click", () => {
+      selectedClusterId = null;
+      render();
+    });
+
+    window.addEventListener("resize", drawMap);
+
+    // Tabela comparativa de algoritmos
+    const tbody = document.getElementById("algoTableBody");
+    tbody.innerHTML = ALGO_ROWS.map((row) => {
+      const silPct = Math.round((row.sil / 0.22) * 100);
+      return `
+        <tr class="${row.best ? "highlight" : ""}">
+          <td>${row.algo}</td>
+          <td class="mono">${row.k}</td>
+          <td class="mono">${row.n}</td>
+          <td class="mono">${row.ruido}</td>
+          <td>
+            <div class="mini-bar-wrap">
+              <span class="mono">${row.sil.toFixed(3).replace(".", ",")}</span>
+              <span class="mini-bar-bg"><span class="mini-bar-fg" style="width:${silPct}%"></span></span>
+            </div>
+          </td>
+          <td class="mono">${row.db}</td>
+          <td class="mono">${row.ch}</td>
+          <td>${row.note}</td>
+        </tr>
+      `;
+    }).join("");
+
+    // Alternador de tema claro/escuro
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const root = document.documentElement;
+      const isDark = root.dataset.theme === "dark" ||
+        (!root.dataset.theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      root.dataset.theme = isDark ? "light" : "dark";
+      drawMap();
+    });
+
+    render();
+  </script>
+</body>
+</html>
