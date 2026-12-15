@@ -448,7 +448,7 @@ def train_and_log_mlflow(
     mlflow_dataset = mlflow.data.from_pandas(
         ds_df,
         source=str(GOLD_CSV),
-        name="dataset_zonas_poa_clusters_v1",
+        name="dataset_zonas_poa_clusters_v2",
         targets="cluster_id",
     )
 
@@ -465,7 +465,7 @@ def train_and_log_mlflow(
             mlflow.set_tags(
                 {
                     "gold_version": "v2_idw",
-                    "clusters_version": "v1",
+                    "clusters_version": "v2",
                     "priority_cluster_ids": json.dumps(audit.priority_cluster_ids),
                     "cluster_to_profile": json.dumps(
                         {str(k): v for k, v in audit.cluster_to_profile.items()},
