@@ -33,6 +33,7 @@ eld_dataset/
 │   ├── arquitetura_e_fluxo.md     # Este guia (arquitetura, tarefas, regras, contrato Web)
 │   ├── schema_dataset.md          # Contrato oficial das 44 + 7 colunas e fontes
 │   ├── estrategia_ml_mlflow.md    # Estratégia de ML, experimentos MLflow e assertividade
+│   ├── guia_ml_testes.md          # Guia operacional de testes automatizados, ML e MLflow UI
 │   └── archive_eda/               # Notas metodológicas históricas da limpeza dos pilares
 ├── data/                          # (/data/* no .gitignore, exceto !/data/4_gold/)
 │   ├── 1_raw/                     # (Ignorado) Bases brutas originais
