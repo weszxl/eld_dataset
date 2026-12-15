@@ -4,6 +4,6 @@ window.POA_DATA_CONFIG = Object.freeze({
     "./public/data/tabela_mestra_zonas_poa.geojson",
   ]),
   roads: "./public/data/ruas_por_hexagono_poa.geojson",
-  regionClusters: "./dados-mockados/clusters_zonas_poa.csv",
+  regionClusters: "./public/data/zonas_clusterizadas.csv",
   regionCatalog: "./public/data/region_clusters.json",
 });
