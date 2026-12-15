@@ -35,8 +35,8 @@ nest-asyncio2==1.7.4
 networkx==3.7
 numpy==2.5.5
 osmnx==2.2.0
-packaging==26.3
-pandas==3.1.1
+packaging==24.2
+pandas==2.3.3
 parso==0.8.7
 pexpect==4.9.0
 pillow==13.0.0

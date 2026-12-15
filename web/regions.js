@@ -329,6 +329,10 @@ function groupFeaturesByCluster(features, catalog) {
 }
 
 function selectCluster(clusterId, zoomToBounds = false) {
+   if (selectedClusterId === clusterId) {
+    clearClusterSelection();
+    return;
+  }
   selectedClusterId = clusterId;
   clusterLayers.forEach((layer, id) => {
     const selected = id === clusterId;
@@ -413,6 +417,74 @@ function selectCluster(clusterId, zoomToBounds = false) {
     ? COPY.selectedHint.replace("{id}", clusterId).replace("{name}", selectedName)
     : COPY.clustersHint;
 }
+function clearClusterSelection() {
+  selectedClusterId = null;
+
+  // Restaura o estilo de todos os clusters
+  clusterLayers.forEach((layer) => {
+    layer.eachLayer((featureLayer) => {
+      featureLayer.setStyle({
+        color: "#ffffff",
+        weight: 0.7,
+        opacity: 0.75,
+        fillOpacity: 0.2,
+      });
+
+      featureLayer.getElement()?.classList.remove("cluster-selected");
+    });
+  });
+
+  // Restaura as regiões não atribuídas
+  if (unassignedLayer) {
+    unassignedLayer.setStyle({
+      color: "#ffffff",
+      weight: 0.5,
+      opacity: 0.6,
+      fillOpacity: 0.18,
+    });
+  }
+
+  // Restaura as vias coloridas por cluster
+  if (clusteredRoadsLayer) {
+    clusteredRoadsLayer.eachLayer((layer) => {
+      const featureClusterId = clusterAssignments.get(
+        layer.feature.properties.id_zona
+      );
+
+      layer.setStyle({
+        color: regionsColorById.get(featureClusterId) || "#64748b",
+        weight: 2.4,
+        opacity: 0.75,
+      });
+    });
+  }
+
+  // Remove seleção da lista
+  elements.regionList.querySelectorAll(".region-item").forEach((button) => {
+    button.classList.remove("is-selected");
+    button.setAttribute("aria-pressed", "false");
+  });
+
+  // Remove seleção da legenda
+  elements.legend
+    .querySelectorAll(".region-legend-item[data-cluster-id]")
+    .forEach((item) => {
+      item.classList.remove("is-selected");
+      item.removeAttribute("aria-current");
+    });
+
+  // Limpa painel de informações
+  elements.insightBadge.textContent = "—";
+  elements.insightTitle.textContent = COPY.selectCluster;
+  elements.insightDescription.textContent = COPY.selectClusterHint;
+  elements.insightPriority.textContent = "—";
+  elements.insightAccidents.textContent = "—";
+  elements.insightHighPriority.textContent = "—";
+
+  // Restaura mensagem do mapa
+  elements.mapHint.textContent = COPY.clustersHint;
+}
+
 
 function initializeMap(features, regions, unassignedFeatures, assignments, roadFeatures) {
   allZoneFeatures = features;
