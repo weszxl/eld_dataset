@@ -355,9 +355,9 @@ function selectCluster(clusterId, zoomToBounds = false) {
     clusteredRoadsLayer.eachLayer((layer) => {
       const featureClusterId = clusterAssignments.get(layer.feature.properties.id_zona);
       layer.setStyle({
-        color: regionsColorById.get(featureClusterId) || "#58656f",
-        weight: featureClusterId === selectedClusterId ? 3.8 : 2,
-        opacity: featureClusterId === selectedClusterId ? 1 : 0.2,
+        color: regionsColorById.get(featureClusterId) || "#64748b",
+        weight: featureClusterId === selectedClusterId ? 4.2 : 2.4,
+        opacity: featureClusterId === selectedClusterId ? 1 : 0.22,
       });
     });
   }
@@ -471,11 +471,11 @@ function initializeMap(features, regions, unassignedFeatures, assignments, roadF
       { type: "FeatureCollection", features: region.features },
       {
         style: {
-          color: region.color,
-          weight: 0,
-          opacity: 0,
+          color: "#1e293b",
+          weight: 0.45,
+          opacity: 0.55,
           fillColor: region.color,
-          fillOpacity: 0.66,
+          fillOpacity: 0.76,
         },
         onEachFeature: (feature, featureLayer) => {
           featureLayer.bindTooltip(
@@ -525,9 +525,9 @@ function initializeMap(features, regions, unassignedFeatures, assignments, roadF
           const color = regionsColorById.get(clusterId);
           const selected = clusterId === selectedClusterId;
           return {
-            color: color || "#58656f",
-            weight: selected ? 3.8 : 2,
-            opacity: selected ? 1 : selectedClusterId ? 0.2 : 0.9,
+            color: color || "#64748b",
+            weight: selected ? 4.2 : 2.6,
+            opacity: selected ? 1 : selectedClusterId ? 0.22 : 0.96,
           };
         },
         onEachFeature: (feature, layer) => {

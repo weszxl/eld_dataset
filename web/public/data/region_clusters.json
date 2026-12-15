@@ -6,29 +6,29 @@
       "id": "0",
       "name": "Alto Risco Viário",
       "description": "",
-      "color": "#D55E00",
+      "color": "#DC2626",
       "color_name": "Vermelho"
     },
     {
       "id": "1",
       "name": "Moderada",
       "description": "",
-      "color": "#E69F00",
+      "color": "#EAB308",
       "color_name": "Amarelo"
     },
     {
       "id": "2",
       "name": "Baixa / Atendida",
       "description": "",
-      "color": "#009E73",
+      "color": "#16A34A",
       "color_name": "Verde"
     },
     {
       "id": "3",
       "name": "Crítica: Alta Vulnerabilidade + Déficit",
       "description": "",
-      "color": "#7B61A8",
-      "color_name": "Roxo"
+      "color": "#F97316",
+      "color_name": "Laranja"
     }
   ]
 }

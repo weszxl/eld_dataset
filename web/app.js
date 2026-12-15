@@ -16,15 +16,14 @@ const METRIC_CATALOG = window.POA_UI_TEXT.metrics;
 const COPY = window.POA_UI_TEXT.map;
 const SHARED_COPY = window.POA_UI_TEXT.shared;
 
-const COLOR_STEPS = [
-  "#fff5b8",
-  "#fee79c",
-  "#fdd17b",
-  "#f9b564",
-  "#f29653",
-  "#e87546",
-  "#dc5740",
-  "#cb3b36",
+const COLOR_SCALE_STOPS = [
+  { maxRatio: 0.3, color: "#16a34a" }, // 0–29: Verde
+  { maxRatio: 0.5, color: "#22c55e" }, // 30–49: Verde claro
+  { maxRatio: 0.6, color: "#84cc16" }, // 50–59: Verde-limão
+  { maxRatio: 0.7, color: "#facc15" }, // 60–69: Amarelo
+  { maxRatio: 0.8, color: "#f97316" }, // 70–79: Laranja
+  { maxRatio: 0.9, color: "#ef4444" }, // 80–89: Vermelho
+  { maxRatio: 1.01, color: "#991b1b" }, // 90–100: Vermelho mais intenso
 ];
 
 const formatNumber = new Intl.NumberFormat("pt-BR", {
@@ -334,29 +333,29 @@ function getZoneStyle(properties) {
   const isNoRoad = !properties.viavel_ml && !isHill;
   if (isHill || isNoRoad) {
     return {
-      color: isHill ? "#46584f" : "#899990",
+      color: isHill ? "#475569" : "#94a3b8",
       weight: mapMode === "roads" ? 1.8 : 0.5,
-      opacity: 0.85,
-      fillColor: isHill ? "#596b62" : "#b8c5bd",
-      fillOpacity: mapMode === "roads" ? 0 : 0.75,
+      opacity: 0.8,
+      fillColor: isHill ? "#64748b" : "#cbd5e1",
+      fillOpacity: mapMode === "roads" ? 0 : 0.65,
     };
   }
 
   const color = getColor(properties[activeMetric.key], currentMinimum, currentMaximum);
   return {
-    color: mapMode === "roads" ? color : "#53685d",
-    weight: mapMode === "roads" ? 2.2 : 0.4,
-    opacity: 0.95,
+    color: mapMode === "roads" ? color : "#1e293b",
+    weight: mapMode === "roads" ? 2.6 : 0.55,
+    opacity: mapMode === "roads" ? 0.98 : 0.65,
     fillColor: color,
-    fillOpacity: mapMode === "roads" ? 0 : 0.78,
+    fillOpacity: mapMode === "roads" ? 0 : 0.8,
   };
 }
 
 function getSelectedZoneStyle(properties) {
   if (mapMode === "roads") {
-    return { ...getZoneStyle(properties), weight: 3.5 };
+    return { ...getZoneStyle(properties), weight: 4 };
   }
-  return { ...getZoneStyle(properties), color: "#173d30", weight: 1.5 };
+  return { ...getZoneStyle(properties), color: "#0f172a", weight: 2, opacity: 1 };
 }
 
 function getVisibleFeatures() {
@@ -376,15 +375,16 @@ function getVisibleFeatures() {
 
 function getColor(value, minimum, maximum) {
   if (!isNumber(value)) return "#d9e1dc";
-  if (maximum <= minimum) return COLOR_STEPS[0];
+  if (maximum <= minimum) return COLOR_SCALE_STOPS[0].color;
   const ratio = Math.max(0, Math.min(1, (value - minimum) / (maximum - minimum)));
-  const index = Math.min(COLOR_STEPS.length - 1, Math.floor(ratio * COLOR_STEPS.length));
-  return COLOR_STEPS[index];
+  const stop = COLOR_SCALE_STOPS.find(({ maxRatio }) => ratio < maxRatio);
+  return (stop || COLOR_SCALE_STOPS[COLOR_SCALE_STOPS.length - 1]).color;
 }
 
 function updateLegend(minimum, maximum) {
   elements.legendDescription.textContent = displayNumber(minimum);
-  elements.legendMaximum.textContent = `${displayNumber(maximum)}+`;
+  const suffix = activeMetric?.key === "score_prioridade" ? "" : "+";
+  elements.legendMaximum.textContent = `${displayNumber(maximum)}${suffix}`;
 }
 
 function updateKpis(features) {
@@ -463,8 +463,11 @@ function updateMap(fitToBounds = false) {
     .filter(({ properties }) => properties.viavel_ml && isNumber(properties[activeMetric.key]))
     .map(({ properties }) => properties[activeMetric.key])
     .sort((a, b) => a - b);
-  const minimum = viableValues[0] ?? 0;
-  const maximum = viableValues[Math.min(viableValues.length - 1, Math.floor(viableValues.length * 0.98))] ?? 1;
+  const isFixedPriorityScore = activeMetric.key === "score_prioridade";
+  const minimum = isFixedPriorityScore ? 0 : (viableValues[0] ?? 0);
+  const maximum = isFixedPriorityScore
+    ? 100
+    : (viableValues[Math.min(viableValues.length - 1, Math.floor(viableValues.length * 0.98))] ?? 1);
   currentMinimum = minimum;
   currentMaximum = maximum;
 
