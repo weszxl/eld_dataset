@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 GOLD = ROOT / "data" / "4_gold"
 WEB_GEOJSON = GOLD / "tabela_mestra_zonas_poa.geojson"
 FINAL_ML_GEOJSON = GOLD / "mapa_prioridade_poa.geojson"
+WEB_CYCLEWAYS_GEOJSON = ROOT / "web" / "public" / "data" / "ciclovias_existentes_osm.geojson"
 
 REQUIRED_WEB_PROPERTIES = {
     "id_zona",
@@ -126,6 +127,18 @@ class TestWebGeoJSONContract(unittest.TestCase):
             self.assertTrue(0.0 <= float(p["score_prioridade"]) <= 100.0)
             if p["inviavel_relevo"]:
                 self.assertEqual(p["nivel_prioridade"], "Inviável - Relevo")
+
+    def test_ciclovias_existentes_publicadas_para_o_mapa(self) -> None:
+        payload = json.loads(
+            WEB_CYCLEWAYS_GEOJSON.read_text(encoding="utf-8"),
+            parse_constant=_reject_non_standard_json,
+        )
+        self.assertEqual(payload.get("type"), "FeatureCollection")
+        features = payload.get("features", [])
+        self.assertTrue(features)
+        self.assertTrue(
+            all(feature["geometry"]["type"] == "LineString" for feature in features)
+        )
 
 
 if __name__ == "__main__":

@@ -35,37 +35,45 @@ biblioteca Leaflet também precisam de conexão com a internet.
   cidade em tamanho legível.
 - Coloração por métricas disponíveis no GeoJSON; o seletor só mostra as
   métricas que existem no arquivo carregado.
-- Filtros por bairro, zonas sem ciclovia, zonas rurais e áreas inviáveis.
+- Filtros por bairro, prioridade, cluster, zonas sem ciclovia, zonas rurais e
+  áreas inviáveis. A camada de ciclovias existentes pode ser ligada ou desligada
+  independentemente dos trechos de rua.
 - Filtro por nível de prioridade e score ML quando o GeoJSON final estiver
   disponível.
 - Indicadores resumidos e lista das 20 zonas viáveis com maiores valores da
   métrica selecionada.
 - Painel de gráficos em `graficos.html`, alimentado pelos GeoJSONs do projeto,
   com indicadores de ciclovias, população, acidentes, viabilidade, declividade
-  e comparações por bairro. Um filtro por bairro atualiza todos os indicadores.
+  e comparações por bairro. Um histograma por vez pode ser escolhido entre as
+  variáveis numéricas disponíveis. Os filtros de bairro, nível de prioridade
+  e cluster atualizam os indicadores e gráficos; as opções de cluster são
+  identificadas dinamicamente no GeoJSON.
+  O gráfico de score recomendado compara a média do score das zonas viáveis
+  entre bairros.
   A seção de gráfico personalizado permite escolher os eixos X/Y e o tipo
   (dispersão, linhas ou barras por faixa). Os dados disponíveis são agregados
   por zona e não formam uma série temporal.
-- Painel de regiões em `regioes.html`, que pinta as zonas com os rótulos oficiais de
-  `public/data/zonas_clusterizadas.csv` (clusterização v2, `k=5`, `2.249` zonas viáveis). As contagens são calculadas a partir
-  do CSV e das geometrias Gold. Cores azul, amarelo, verde, vermelho e roxo
-  distinguem visualmente os grupos; a legenda associa cada cor ao ID. A seleção
-  de um cluster destaca suas zonas e reduz o contraste das demais. A legenda
-  fica na lateral; os controles
-  oferecem o mesmo mapa-base e os mesmos modos de ruas/hexágonos do mapa
-  principal. Os modos são exclusivos: ruas não aparecem junto dos polígonos. O filtro
-  “Ocultar zonas sem cluster” funciona nos dois modos.
+- Painel de regiões em `regioes.html`, que usa o `cluster_id`, `perfil_zona`,
+  score e prioridade do `mapa_prioridade_poa.geojson`. As contagens e médias
+  são agregadas diretamente do modelo; os perfis têm cores consistentes no
+  mapa, legenda e cartões. A seleção destaca o perfil no mapa e mostra seus
+  principais indicadores. Zonas com `cluster_id = -1` ficam ocultas nos dois
+  modos. A legenda fica na lateral; os controles oferecem o mesmo mapa-base e
+  os mesmos modos de ruas/hexágonos do mapa principal. Os modos são exclusivos:
+  ruas não aparecem junto dos polígonos.
 - Painel de modelos em `modelos.html`, que lê primeiro o resumo exportado em
   `public/data/modelos.json` e usa `public/data/demo/modelos.json` como fallback.
   O link está oculto temporariamente e pode ser reativado em `site-config.js`.
 
 Os textos da interface e os nomes das métricas ficam centralizados em
-`web/ui-copy.js`. Os IDs de cluster exibidos no mapa vêm dos rótulos do CSV.
+`web/ui-copy.js`. A página de regiões usa o GeoJSON final do modelo; o catálogo
+de `web/public/data/region_clusters.json` associa cada ID a uma cor.
 
 Para adicionar um gráfico à página web, inclua uma definição em
 `CHART_CATALOG`, no começo de `web/charts.js`, e cadastre seus textos em
 `web/ui-copy.js`. Os tipos reutilizáveis são `ranked-bar` (soma de uma métrica
-por bairro), `stacked-bar` (séries somadas por bairro), `binned-bar` (contagens
+por bairro), `ranked-average-bar` (média de uma métrica por bairro),
+`stacked-bar` (séries somadas por bairro), `binned-bar` (contagens
 por faixas numéricas) e `summary-table` (tabela ordenada por métrica). A página
 cria o cartão e renderiza a definição automaticamente; por exemplo, um novo
 `ranked-bar` precisa apenas de `id`, `title`, `description`, `metric`, `unit`,
@@ -82,6 +90,10 @@ O mapa principal e o painel de gráficos usam os dados das zonas nesta ordem:
 
 Além disso, precisa de `public/data/ruas_por_hexagono_poa.geojson`, com os
 trechos recortados pelos hexágonos e associados à respectiva zona.
+O mapa principal também carrega `public/data/ciclovias_existentes_osm.geojson`,
+com os trechos existentes do OpenStreetMap; a atribuição ODbL é exibida no mapa.
+O mapa principal também carrega `public/data/ciclovias_existentes_osm.geojson`,
+com os trechos existentes do OpenStreetMap; a atribuição ODbL é exibida no mapa.
 
 Os caminhos consumidos pelas páginas de mapa ficam centralizados em
 `web/data-config.js`. `dataset_zonas_poa.csv` é a tabela sem geometria; os mapas
@@ -110,10 +122,10 @@ cp data/4_gold/tabela_mestra_zonas_poa.geojson web/public/data/tabela_mestra_zon
 python -m src.pipeline.export_web_roads
 ```
 
-Se a clusterização oficial mudar, sincronize o CSV copiando `data/4_gold/zonas_clusterizadas.csv`
-para `web/public/data/zonas_clusterizadas.csv` (com colunas `id_zona` e `cluster_id`).
 Os candidatos de GeoJSON e demais arquivos de entrada do mapa são configurados
-em um só lugar, `web/data-config.js`.
+em um só lugar, `web/data-config.js`. A página de regiões requer o arquivo
+`public/data/mapa_prioridade_poa.geojson` com os campos do modelo, incluindo
+`cluster_id`, `perfil_zona`, `score_prioridade` e `nivel_prioridade`.
 
 Quando a etapa de ML gerar o GeoJSON final, copie-o para
 `web/public/data/mapa_prioridade_poa.geojson`. O mapa principal passará a
@@ -121,10 +133,10 @@ preferir automaticamente esse arquivo.
 
 ### Regiões, modelos e dados demonstrativos
 
-- `web/public/data/zonas_clusterizadas.csv` contém os rótulos oficiais por `id_zona`
-  usados no mapa de regiões (espelho de `data/4_gold/zonas_clusterizadas.csv`). Zonas ausentes no CSV aparecem sem cluster.
-- `web/public/data/region_clusters.json` guarda os nomes oficiais de perfil e cores associadas aos IDs de
-  cluster (`k=5`).
+- `web/public/data/mapa_prioridade_poa.geojson` contém os perfis, prioridades
+  e indicadores usados no mapa de regiões.
+- `web/public/data/region_clusters.json` guarda as cores associadas aos IDs de
+  cluster.
 - `web/ui-copy.js` centraliza textos de interface e rótulos das métricas.
 - `web/public/data/demo/modelos.json` preserva os runs e perfis fictícios como
   fallback; não substitui um resumo real exportado.

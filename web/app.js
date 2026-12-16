@@ -1,5 +1,6 @@
 const DATA_SOURCES = window.POA_DATA_CONFIG.zones;
 const ROADS_SOURCE = window.POA_DATA_CONFIG.roads;
+const CYCLEWAYS_SOURCE = window.POA_DATA_CONFIG.cycleways;
 const BASE_MAPS = {
   satellite: {
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
@@ -16,15 +17,20 @@ const METRIC_CATALOG = window.POA_UI_TEXT.metrics;
 const COPY = window.POA_UI_TEXT.map;
 const SHARED_COPY = window.POA_UI_TEXT.shared;
 
-const COLOR_STEPS = [
-  "#fff5b8",
-  "#fee79c",
-  "#fdd17b",
-  "#f9b564",
-  "#f29653",
-  "#e87546",
-  "#dc5740",
-  "#cb3b36",
+const COLOR_SCALE_STOPS = [
+  { maxRatio: 0.1, color: "#fef9c3" }, // Amarelo muito claro
+  { maxRatio: 0.2, color: "#fef08a" }, // Amarelo claro
+  { maxRatio: 0.3, color: "#fde047" }, // Amarelo
+  { maxRatio: 0.4, color: "#facc15" }, // Amarelo dourado
+  { maxRatio: 0.5, color: "#fbbf24" }, // Dourado
+  { maxRatio: 0.6, color: "#f59e0b" }, // Âmbar
+  { maxRatio: 0.7, color: "#fb923c" }, // Laranja claro
+  { maxRatio: 0.75, color: "#f97316" }, // Laranja
+  { maxRatio: 0.8, color: "#ea580c" }, // Laranja escuro
+  { maxRatio: 0.85, color: "#ef4444" }, // Vermelho claro
+  { maxRatio: 0.9, color: "#dc2626" }, // Vermelho
+  { maxRatio: 0.95, color: "#b91c1c" }, // Vermelho escuro
+  { maxRatio: 1.01, color: "#7f1d1d" }, // Vermelho intenso
 ];
 
 const formatNumber = new Intl.NumberFormat("pt-BR", {
@@ -40,6 +46,9 @@ const elements = {
   bairroSelect: document.getElementById("bairroSelect"),
   priorityFilter: document.getElementById("priorityFilter"),
   prioritySelect: document.getElementById("prioritySelect"),
+  clusterFilter: document.getElementById("clusterFilter"),
+  clusterSelect: document.getElementById("clusterSelect"),
+  showExistingCycleways: document.getElementById("showExistingCycleways"),
   zeroCycleFilter: document.getElementById("zeroCycleFilter"),
   hideRuralFilter: document.getElementById("hideRuralFilter"),
   hillFilter: document.getElementById("hillFilter"),
@@ -65,7 +74,9 @@ const elements = {
 let map;
 let allFeatures = [];
 let allRoadFeatures = [];
+let allCyclewayFeatures = [];
 let currentLayer;
+let cyclewaysLayer;
 let hoverTargetLayer;
 let roadLiftLayer;
 let selectedFeatureId;
@@ -334,38 +345,46 @@ function getZoneStyle(properties) {
   const isNoRoad = !properties.viavel_ml && !isHill;
   if (isHill || isNoRoad) {
     return {
-      color: isHill ? "#46584f" : "#899990",
+      color: isHill ? "#475569" : "#94a3b8",
       weight: mapMode === "roads" ? 1.8 : 0.5,
-      opacity: 0.85,
-      fillColor: isHill ? "#596b62" : "#b8c5bd",
-      fillOpacity: mapMode === "roads" ? 0 : 0.75,
+      opacity: 0.8,
+      fillColor: isHill ? "#64748b" : "#cbd5e1",
+      fillOpacity: mapMode === "roads" ? 0 : 0.65,
     };
   }
 
   const color = getColor(properties[activeMetric.key], currentMinimum, currentMaximum);
   return {
-    color: mapMode === "roads" ? color : "#53685d",
-    weight: mapMode === "roads" ? 2.2 : 0.4,
-    opacity: 0.95,
+    color: mapMode === "roads" ? color : "#1e293b",
+    weight: mapMode === "roads" ? 2.6 : 0.55,
+    opacity: mapMode === "roads" ? 0.98 : 0.65,
     fillColor: color,
-    fillOpacity: mapMode === "roads" ? 0 : 0.78,
+    fillOpacity: mapMode === "roads" ? 0 : 0.8,
   };
 }
 
 function getSelectedZoneStyle(properties) {
   if (mapMode === "roads") {
-    return { ...getZoneStyle(properties), weight: 3.5 };
+    return { ...getZoneStyle(properties), weight: 4 };
   }
-  return { ...getZoneStyle(properties), color: "#173d30", weight: 1.5 };
+  return { ...getZoneStyle(properties), color: "#0f172a", weight: 2, opacity: 1 };
 }
 
 function getVisibleFeatures() {
   const selectedBairro = elements.bairroSelect.value;
   const selectedPriority = elements.prioritySelect.value;
+  const selectedCluster = elements.clusterSelect.value;
 
   return allFeatures.filter(({ properties }) => {
+    if (
+      properties.cluster_id === null
+      || properties.cluster_id === undefined
+      || properties.cluster_id === ""
+      || String(properties.cluster_id) === "-1"
+    ) return false;
     if (selectedBairro !== "__ALL__" && properties.bairro_referencia !== selectedBairro) return false;
     if (selectedPriority !== "__ALL__" && properties.nivel_prioridade !== selectedPriority) return false;
+    if (selectedCluster !== "__ALL__" && String(properties.cluster_id) !== selectedCluster) return false;
     if (elements.zeroCycleFilter.checked && numberOrZero(properties.km_ciclovias_existentes) > 0) return false;
     if (elements.hideRuralFilter.checked && properties.is_rural) return false;
     if (!elements.hillFilter.checked && properties.inviavel_relevo) return false;
@@ -376,15 +395,16 @@ function getVisibleFeatures() {
 
 function getColor(value, minimum, maximum) {
   if (!isNumber(value)) return "#d9e1dc";
-  if (maximum <= minimum) return COLOR_STEPS[0];
+  if (maximum <= minimum) return COLOR_SCALE_STOPS[0].color;
   const ratio = Math.max(0, Math.min(1, (value - minimum) / (maximum - minimum)));
-  const index = Math.min(COLOR_STEPS.length - 1, Math.floor(ratio * COLOR_STEPS.length));
-  return COLOR_STEPS[index];
+  const stop = COLOR_SCALE_STOPS.find(({ maxRatio }) => ratio < maxRatio);
+  return (stop || COLOR_SCALE_STOPS[COLOR_SCALE_STOPS.length - 1]).color;
 }
 
 function updateLegend(minimum, maximum) {
   elements.legendDescription.textContent = displayNumber(minimum);
-  elements.legendMaximum.textContent = `${displayNumber(maximum)}+`;
+  const suffix = activeMetric?.key === "score_prioridade" ? "" : "+";
+  elements.legendMaximum.textContent = `${displayNumber(maximum)}${suffix}`;
 }
 
 function updateKpis(features) {
@@ -444,7 +464,12 @@ function updateRanking(features) {
     value.textContent = displayNumber(properties[metric.key]);
 
     button.append(position, zone, value);
-    button.addEventListener("click", () => setSelectedFeature(feature));
+    button.addEventListener("click", () => {
+      setSelectedFeature(feature);
+      if (window.innerWidth <= 768) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
     item.append(button);
     elements.rankingList.append(item);
   });
@@ -463,8 +488,11 @@ function updateMap(fitToBounds = false) {
     .filter(({ properties }) => properties.viavel_ml && isNumber(properties[activeMetric.key]))
     .map(({ properties }) => properties[activeMetric.key])
     .sort((a, b) => a - b);
-  const minimum = viableValues[0] ?? 0;
-  const maximum = viableValues[Math.min(viableValues.length - 1, Math.floor(viableValues.length * 0.98))] ?? 1;
+  const isFixedPriorityScore = activeMetric.key === "score_prioridade";
+  const minimum = isFixedPriorityScore ? 0 : (viableValues[0] ?? 0);
+  const maximum = isFixedPriorityScore
+    ? 100
+    : (viableValues[Math.min(viableValues.length - 1, Math.floor(viableValues.length * 0.98))] ?? 1);
   currentMinimum = minimum;
   currentMaximum = maximum;
 
@@ -476,6 +504,7 @@ function updateMap(fitToBounds = false) {
   clearRaisedFeatures();
   if (currentLayer) map.removeLayer(currentLayer);
   if (hoverTargetLayer) map.removeLayer(hoverTargetLayer);
+  if (cyclewaysLayer) map.removeLayer(cyclewaysLayer);
   zoneLayersById = new Map();
   visibleFeaturesById = new Map(
     features.map((feature) => [feature.properties.id_zona, feature]),
@@ -518,6 +547,19 @@ function updateMap(fitToBounds = false) {
       },
     },
   ).addTo(map);
+
+  if (elements.showExistingCycleways.checked) {
+    cyclewaysLayer = L.geoJSON(
+      { type: "FeatureCollection", features: allCyclewayFeatures },
+      {
+        pane: "existingCycleways",
+        interactive: false,
+        style: { color: "#087f5b", weight: 3, opacity: 1, lineCap: "round" },
+      },
+    ).addTo(map);
+  } else {
+    cyclewaysLayer = undefined;
+  }
 
   if (mapMode === "roads") {
     hoverTargetLayer = L.geoJSON(
@@ -571,6 +613,9 @@ function updateMap(fitToBounds = false) {
   elements.mapAttribution.textContent = mapMode === "roads"
     ? COPY.roadsAttribution
     : COPY.hexagonsAttribution;
+  if (elements.showExistingCycleways.checked) {
+    elements.mapAttribution.textContent += ` · ${COPY.existingCyclewaysAttribution}`;
+  }
 }
 
 function populateFilters(features) {
@@ -596,6 +641,32 @@ function populateFilters(features) {
     });
     elements.priorityFilter.classList.remove("hidden");
   }
+
+  const clusters = new Map();
+  features.forEach(({ properties }) => {
+    if (
+      properties.cluster_id === null
+      || properties.cluster_id === undefined
+      || properties.cluster_id === ""
+      || String(properties.cluster_id) === "-1"
+    ) return;
+    const id = String(properties.cluster_id);
+    if (!clusters.has(id)) clusters.set(id, properties.perfil_zona || "");
+  });
+  elements.clusterFilter.classList.toggle("hidden", clusters.size === 0);
+  [...clusters.entries()]
+    .sort(([left], [right]) => {
+      const leftId = Number(left);
+      const rightId = Number(right);
+      if (Number.isFinite(leftId) && Number.isFinite(rightId)) return leftId - rightId;
+      return left.localeCompare(right, "pt-BR");
+    })
+    .forEach(([id, profile]) => {
+      const option = document.createElement("option");
+      option.value = id;
+      option.textContent = COPY.clusterOption.replace("{id}", id).replace("{profile}", profile ? ` · ${profile}` : "");
+      elements.clusterSelect.append(option);
+    });
 
   const availableMetrics = METRIC_CATALOG.filter(([key]) =>
     features.some(({ properties }) => isNumber(properties[key])),
@@ -661,6 +732,28 @@ async function loadRoadsGeoJSON() {
   return payload.features;
 }
 
+async function loadCyclewaysGeoJSON() {
+  const response = await fetch(CYCLEWAYS_SOURCE);
+  if (!response.ok) {
+    throw new Error(
+      response.status === 404
+        ? `Arquivo de ciclovias existentes não encontrado: ${CYCLEWAYS_SOURCE}.`
+        : `O servidor respondeu ${response.status} ao abrir ${CYCLEWAYS_SOURCE}.`,
+    );
+  }
+
+  const payload = await response.json();
+  if (
+    payload.type !== "FeatureCollection"
+    || !Array.isArray(payload.features)
+    || !payload.features.length
+    || payload.features.some(({ geometry }) => geometry?.type !== "LineString")
+  ) {
+    throw new Error(`O arquivo ${CYCLEWAYS_SOURCE} não contém uma FeatureCollection válida de trechos LineString.`);
+  }
+  return payload.features;
+}
+
 function showLoadError(error) {
   elements.dataStatus.textContent = COPY.loadFailed;
   elements.loadErrorMessage.textContent = error.message;
@@ -671,6 +764,8 @@ function resetFilters() {
   elements.metricSelect.value = activeMetric.key;
   elements.bairroSelect.value = "__ALL__";
   elements.prioritySelect.value = "__ALL__";
+  elements.clusterSelect.value = "__ALL__";
+  elements.showExistingCycleways.checked = true;
   elements.zeroCycleFilter.checked = false;
   elements.hideRuralFilter.checked = false;
   elements.hillFilter.checked = true;
@@ -680,12 +775,14 @@ function resetFilters() {
 
 async function startApp() {
   try {
-    const [{ payload, source }, roads] = await Promise.all([
+    const [{ payload, source }, roads, cycleways] = await Promise.all([
       loadGeoJSON(),
       loadRoadsGeoJSON(),
+      loadCyclewaysGeoJSON(),
     ]);
     allFeatures = payload.features;
     allRoadFeatures = roads;
+    allCyclewayFeatures = cycleways;
     populateFilters(allFeatures);
 
     const cityBounds = L.geoJSON({
@@ -700,6 +797,8 @@ async function startApp() {
       maxBounds: navigationBounds,
       maxBoundsViscosity: 1,
     });
+    map.createPane("existingCycleways");
+    map.getPane("existingCycleways").style.zIndex = "450";
     const baseMapLayers = Object.fromEntries(
       Object.entries(BASE_MAPS).map(([name, source]) => [
         name,
@@ -735,13 +834,22 @@ async function startApp() {
     elements.baseMapToggle.addEventListener("click", () => {
       setBaseMap(activeBaseMap === "satellite" ? "streets" : "satellite");
     });
-    map.fitBounds(cityBounds, { padding: [28, 28] });
-    map.setMinZoom(map.getBoundsZoom(cityBounds, false, L.point(28, 28)));
-    map.on("resize", () => {
-      const minimumZoom = map.getBoundsZoom(cityBounds, false, L.point(28, 28));
+    const getBoundsPadding = () => (window.innerWidth <= 768 ? [14, 14] : [28, 28]);
+    const syncMapBounds = (refit = false) => {
+      const [px, py] = getBoundsPadding();
+      map.invalidateSize(false);
+      const minimumZoom = map.getBoundsZoom(cityBounds, false, L.point(px * 2, py * 2));
       map.setMinZoom(minimumZoom);
-      if (map.getZoom() < minimumZoom) map.setZoom(minimumZoom);
-    });
+      if (refit) {
+        map.fitBounds(cityBounds, { padding: [px, py], animate: false });
+      } else if (map.getZoom() < minimumZoom) {
+        map.setZoom(minimumZoom, { animate: false });
+      }
+    };
+    syncMapBounds(true);
+    map.on("resize", () => syncMapBounds(false));
+    window.addEventListener("orientationchange", () => window.setTimeout(() => syncMapBounds(true), 200));
+    window.addEventListener("ciclovias:splash-ended", () => syncMapBounds(true));
 
     const isFinalModel = source.includes("mapa_prioridade_poa.geojson");
     elements.dataStatus.textContent = isFinalModel
@@ -757,6 +865,8 @@ async function startApp() {
     });
     elements.bairroSelect.addEventListener("change", () => updateMap(true));
     elements.prioritySelect.addEventListener("change", () => updateMap(true));
+    elements.clusterSelect.addEventListener("change", () => updateMap(true));
+    elements.showExistingCycleways.addEventListener("change", () => updateMap(false));
     elements.zeroCycleFilter.addEventListener("change", () => updateMap(false));
     elements.hideRuralFilter.addEventListener("change", () => updateMap(false));
     elements.hillFilter.addEventListener("change", () => updateMap(false));
