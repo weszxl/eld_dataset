@@ -19,7 +19,7 @@
     <link rel="stylesheet" href="./regions.css?v=mobile-v6" />
     <link rel="stylesheet" href="./splash.css?v=brand-pro-v5" />
     <script src="./splash.js?v=brand-pro-v5"></script>
-    <script src="./ui-copy.js?v=ui-copy-v1" defer></script>
+    <script src="./ui-copy.js?v=ui-copy-v2" defer></script>
     <script src="./site-config.js?v=hide-models-v2" defer></script>
     <script src="./data-config.js?v=data-sources-v2" defer></script>
     <script
@@ -28,7 +28,7 @@
       crossorigin=""
       defer
     ></script>
-    <script src="./regions.js?v=mobile-v6" defer></script>
+    <script src="./regions.js?v=hide-unclustered-v8" defer></script>
   </head>
   <body class="regions-page">
     <header class="site-topbar">
@@ -66,11 +66,6 @@
             <strong data-ui-copy="regions.legend"></strong>
             <div id="regionLegend" class="region-legend"></div>
           </section>
-          <label class="region-toggle" for="hideUnclusteredZones">
-            <input id="hideUnclusteredZones" type="checkbox" />
-            <span class="toggle-ui" aria-hidden="true"></span>
-            <span data-ui-copy="regions.hideUnassigned"></span>
-          </label>
           <ol id="regionList" class="region-list"></ol>
           <section class="region-insight-card" aria-live="polite">
             <div class="region-insight-heading">

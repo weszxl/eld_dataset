@@ -38,6 +38,19 @@ const CHART_CATALOG = [
     limit: 10,
   },
   {
+    id: "priority-score-by-neighborhood",
+    type: "ranked-average-bar",
+    title: "priorityScoreByNeighborhoodTitle",
+    description: "priorityScoreByNeighborhoodDescription",
+    metric: "score_prioridade",
+    unit: "points",
+    digits: 1,
+    color: "#4b809c",
+    limit: 10,
+    aggregation: "average",
+    eligibleOnly: true,
+  },
+  {
     id: "victims-by-neighborhood",
     type: "stacked-bar",
     title: "victimsByNeighborhoodTitle",
@@ -234,6 +247,23 @@ function aggregateByNeighborhood(features, metrics) {
   return [...grouped.entries()].map(([name, values]) => ({ name, ...values }));
 }
 
+function averageMetricByNeighborhood(features, metric) {
+  const grouped = new Map();
+  features.forEach(({ properties }) => {
+    const name = properties.bairro_referencia;
+    const value = properties[metric];
+    if (!name || !isNumber(value)) return;
+    const group = grouped.get(name) || { total: 0, count: 0 };
+    group.total += value;
+    group.count += 1;
+    grouped.set(name, group);
+  });
+  return [...grouped.entries()].map(([name, { total, count }]) => ({
+    name,
+    value: total / count,
+  }));
+}
+
 function selectNeighborhood(name) {
   if (![...elements.neighborhood.options].some((option) => option.value === name)) return;
   elements.neighborhood.value = name;
@@ -241,9 +271,14 @@ function selectNeighborhood(name) {
 }
 
 function renderRankedBars(container, features, definition) {
-  const rows = aggregateByNeighborhood(features, [definition.metric])
-    .map((row) => ({ ...row, value: row[definition.metric] }))
-    .filter((row) => row.value > 0)
+  const sourceFeatures = definition.eligibleOnly
+    ? features.filter(({ properties }) => properties.viavel_ml === true)
+    : features;
+  const rows = (definition.aggregation === "average"
+    ? averageMetricByNeighborhood(sourceFeatures, definition.metric)
+    : aggregateByNeighborhood(sourceFeatures, [definition.metric])
+      .map((row) => ({ ...row, value: row[definition.metric] }))
+      .filter((row) => row.value > 0))
     .sort((left, right) => right.value - left.value)
     .slice(0, definition.limit);
   if (!rows.length) {
@@ -257,7 +292,7 @@ function renderRankedBars(container, features, definition) {
   const rowHeight = 29;
   const top = 8;
   const height = top + rows.length * rowHeight + 10;
-  const maximum = Math.max(...rows.map((row) => row.value));
+  const maximum = Math.max(...rows.map((row) => row.value), 1);
   const svg = createSvg(container, width, height, COPY[definition.title]);
   rows.forEach((row, index) => {
     const y = top + index * rowHeight;
@@ -490,7 +525,7 @@ function renderSummaryTable(container, features, definition) {
 function renderInsightCharts(features) {
   CHART_CATALOG.forEach((definition) => {
     const container = document.getElementById(`insight-${definition.id}`);
-    if (definition.type === "ranked-bar") {
+    if (definition.type === "ranked-bar" || definition.type === "ranked-average-bar") {
       renderRankedBars(container, features, definition);
     } else if (definition.type === "stacked-bar") {
       renderStackedBars(container, features, definition);
@@ -814,7 +849,12 @@ function populateControls(features) {
 
   const clusters = new Map();
   features.forEach(({ properties }) => {
-    if (properties.cluster_id === null || properties.cluster_id === undefined || properties.cluster_id === "") return;
+    if (
+      properties.cluster_id === null
+      || properties.cluster_id === undefined
+      || properties.cluster_id === ""
+      || String(properties.cluster_id) === "-1"
+    ) return;
     const id = String(properties.cluster_id);
     if (!clusters.has(id)) clusters.set(id, properties.perfil_zona || "");
   });
@@ -823,17 +863,13 @@ function populateControls(features) {
     .sort(([left], [right]) => {
       const leftId = Number(left);
       const rightId = Number(right);
-      if (leftId === -1) return 1;
-      if (rightId === -1) return -1;
       if (Number.isFinite(leftId) && Number.isFinite(rightId)) return leftId - rightId;
       return left.localeCompare(right, "pt-BR");
     })
     .forEach(([id, profile]) => {
       const option = document.createElement("option");
       option.value = id;
-      option.textContent = id === "-1"
-        ? COPY.noCluster
-        : COPY.clusterOption.replace("{id}", id).replace("{profile}", profile ? ` · ${profile}` : "");
+      option.textContent = COPY.clusterOption.replace("{id}", id).replace("{profile}", profile ? ` · ${profile}` : "");
       elements.cluster.append(option);
     });
 }

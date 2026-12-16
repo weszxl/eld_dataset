@@ -32,17 +32,13 @@ const elements = {
   errorMessage: document.getElementById("regionLoadErrorMessage"),
   mapHint: document.getElementById("regionMapHint"),
   mapAttribution: document.getElementById("regionMapAttribution"),
-  hideUnclusteredZones: document.getElementById("hideUnclusteredZones"),
 };
 const COPY = window.POA_UI_TEXT.regions;
 const SHARED_COPY = window.POA_UI_TEXT.shared;
 
 let map;
 let clusterLayers = new Map();
-let unassignedLayer;
 let clusteredRoadsLayer;
-let unclusteredRoadsLayer;
-let hideUnclusteredZones = false;
 let allZoneFeatures = [];
 let zoneLayersById = new Map();
 let clusterAssignments = new Map();
@@ -80,7 +76,6 @@ function getNeighborFeatures(feature) {
       if (
         id === feature.properties.id_zona
         || !zoneLayersById.has(id)
-        || (hideUnclusteredZones && !clusterAssignments.has(id))
         || !Number.isFinite(candidateLatitude)
         || !Number.isFinite(candidateLongitude)
       ) {
@@ -214,12 +209,6 @@ function renderClusterRanking(regions, unassignedCount) {
     marker.append(dot, document.createTextNode(`C${region.id} · ${region.color_name}`));
     elements.legend.append(marker);
   });
-  const unassigned = document.createElement("span");
-  unassigned.className = "region-legend-item";
-  const unassignedDot = document.createElement("i");
-  unassignedDot.style.backgroundColor = "#cbd4ce";
-  unassigned.append(unassignedDot, document.createTextNode(COPY.noCluster));
-  elements.legend.append(unassigned);
 }
 
 async function loadPriorityGeoJSON() {
@@ -347,14 +336,6 @@ function selectCluster(clusterId, zoomToBounds = false) {
     });
     if (selected) layer.bringToFront();
   });
-  if (unassignedLayer) {
-    unassignedLayer.setStyle({
-      color: "#ffffff",
-      weight: 0.5,
-      opacity: 0.6,
-      fillOpacity: 0.18,
-    });
-  }
   if (clusteredRoadsLayer) {
     clusteredRoadsLayer.eachLayer((layer) => {
       const featureClusterId = clusterAssignments.get(layer.feature.properties.id_zona);
@@ -434,16 +415,6 @@ function clearClusterSelection() {
     });
   });
 
-  // Restaura as regiões não atribuídas
-  if (unassignedLayer) {
-    unassignedLayer.setStyle({
-      color: "#ffffff",
-      weight: 0.5,
-      opacity: 0.6,
-      fillOpacity: 0.18,
-    });
-  }
-
   // Restaura as vias coloridas por cluster
   if (clusteredRoadsLayer) {
     clusteredRoadsLayer.eachLayer((layer) => {
@@ -490,7 +461,6 @@ function initializeMap(features, regions, unassignedFeatures, assignments, roadF
   allZoneFeatures = features;
   clusterAssignments = assignments;
   zoneLayersById = new Map();
-  hideUnclusteredZones = elements.hideUnclusteredZones.checked;
   const cityBounds = L.geoJSON({
     type: "FeatureCollection",
     features,
@@ -596,27 +566,8 @@ function initializeMap(features, regions, unassignedFeatures, assignments, roadF
     clusterLayers.set(region.id, layer);
   });
 
-  unassignedLayer = undefined;
-  if (unassignedFeatures.length) {
-    unassignedLayer = L.geoJSON(
-      { type: "FeatureCollection", features: unassignedFeatures },
-      {
-        style: { color: "#cbd4ce", weight: 0.5, opacity: 0.6, fillColor: "#cbd4ce", fillOpacity: 0.45 },
-        onEachFeature: (feature, featureLayer) => {
-          featureLayer.bindTooltip(COPY.unassignedTooltip.replace("{zone}", feature.properties.id_zona), {
-            className: "region-tooltip",
-          });
-          registerHexLayer(feature, featureLayer);
-        },
-      },
-    );
-  }
-
   const clusteredRoadFeatures = roadFeatures.filter((feature) =>
     assignments.has(feature.properties.id_zona),
-  );
-  const unclusteredRoadFeatures = roadFeatures.filter((feature) =>
-    !assignments.has(feature.properties.id_zona),
   );
   const createRoadLayer = (features) => features.length
     ? L.geoJSON(
@@ -649,7 +600,6 @@ function initializeMap(features, regions, unassignedFeatures, assignments, roadF
     )
     : undefined;
   clusteredRoadsLayer = createRoadLayer(clusteredRoadFeatures);
-  unclusteredRoadsLayer = createRoadLayer(unclusteredRoadFeatures);
 
   mapMode = roadFeatures.length ? "roads" : "hexagons";
   const setLayerVisibility = (layer, visible) => {
@@ -672,9 +622,7 @@ function initializeMap(features, regions, unassignedFeatures, assignments, roadF
         });
       }
     });
-    setLayerVisibility(unassignedLayer, !showRoads && !hideUnclusteredZones);
     setLayerVisibility(clusteredRoadsLayer, showRoads);
-    setLayerVisibility(unclusteredRoadsLayer, showRoads && !hideUnclusteredZones);
     elements.mapModeToggle.textContent = showRoads ? COPY.mapModeHexagons : COPY.mapModeRoads;
     elements.mapModeToggle.setAttribute("aria-pressed", String(!showRoads));
     elements.mapModeToggle.setAttribute(
@@ -691,10 +639,6 @@ function initializeMap(features, regions, unassignedFeatures, assignments, roadF
   elements.mapModeToggle.disabled = !roadFeatures.length;
   elements.mapModeToggle.addEventListener("click", () => {
     setMapMode(mapMode === "roads" ? "hexagons" : "roads");
-  });
-  elements.hideUnclusteredZones.addEventListener("change", () => {
-    hideUnclusteredZones = elements.hideUnclusteredZones.checked;
-    setMapMode(mapMode);
   });
   setMapMode(mapMode);
   syncMapBounds(true);
