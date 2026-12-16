@@ -1,4 +1,25 @@
-"""
+"""Experimento 1 (MLflow) — Clusterização das zonas viáveis de Porto Alegre (v2).
+
+Descoberta de perfis urbanos sobre as 2.249 zonas `viavel_ml` usando as 18
+features ortogonais (`SELECTED_FEATURES`) fechadas na EDA Gold v2, alinhadas
+com `src/ml/train_mlflow.py`.
+
+Principais melhorias implementadas na v2 (vs. v1):
+  1. Seleção de features: redução de 22 para as 18 `SELECTED_FEATURES` oficiais
+     (|Spearman rho| <= 0,82), removendo duplicatas de acidentes e vulnerabilidade
+     e incluindo `dist_hosp_urg_m` e `declividade_media_pct_imputada`.
+  2. Declividade oficial Gold v2: usa `declividade_media_pct_imputada` (0 nulos
+     em `viavel_ml` via imputação espacial IDW) diretamente nas features e no
+     resumo de perfis, sem sobrescrever `declividade_media_pct`.
+  3. Tratamento físico de nulos em `score_fluxo_motorizado`: preenche os 66 NaN
+     com `0.0` (zonas sem via motorizada mapeada), em vez da mediana da cidade.
+  4. Escalonamento consistente: mantém `log1p` nas 13 colunas assimétricas
+     (|skew| > 1,0) + `StandardScaler` + clip em [-3, 3] (evitando o colapso do
+     `RobustScaler` em colunas com muitos zeros onde IQR = 0).
+  5. Correção de `nomear_perfis()`: pondera o déficit cicloviário pela demanda
+     real (densidade, transporte público e polos geradores) e exige demanda
+     urbana para rótulos prioritários/moderados, evitando que áreas rurais pouco
+     povoadas (Extremo Sul) recebam rótulo "Moderada" ou "Crítica".
 
 Entrada : data/4_gold/dataset_zonas_poa.csv
 Saídas  : reports/clusterizacao/<tentativa>_*.csv   (sempre; guarda cada tentativa)
@@ -31,45 +52,61 @@ SEED = 42
 EXPERIMENTO = "01_clusterizacao_pilares"
 
 # --------------------------------------------------------------------------
-# 1) Quais colunas entram na clusterização (os 6 pilares)
+# 1) Quais colunas entram na clusterização (18 SELECTED_FEATURES da EDA Gold v2)
 # --------------------------------------------------------------------------
-# Colunas com cauda longa (muitos zeros e uns poucos valores enormes) recebem
-# log1p ANTES de padronizar. Sem isso, meia dúzia de zonas gigantes "esmagam"
-# todas as outras e o K-Means só separa o "centro" do "resto".
+# Lista ortogonal idêntica à usada em `src/ml/train_mlflow.py` (max |rho| = 0,82):
+#   - Removidas da v1 por colinearidade/redundância:
+#       * qtd_acidentes_ciclistas (redundante com indice_gravidade_total)
+#       * renda_mediana_resp e pct_area_fcu (triplicavam indice_vulnerabilidade_social)
+#       * qtd_terminais_tp (subconjunto de qtd_paradas_terminais_tp)
+#       * dist_esc_pub_m (redundante com n_esc_pub_2km)
+#   - Adicionada/atualizada na v2:
+#       * dist_hosp_urg_m (distância a hospital/UPA)
+#       * declividade_media_pct_imputada (Gold v2 via IDW, 0 nulos em viavel_ml)
+#
+# As 13 colunas em FEATURES_LOG possuem assimetria |skew| > 1,0 e recebem log1p
+# ANTES de padronizar para evitar que poucos hexágonos extremos esmaguem o resto.
 FEATURES_LOG = [
-    "qtd_acidentes_ciclistas",
+    # Pilar 1 — segurança viária
     "indice_gravidade_total",
+    "velocidade_media_vias_kmh",
     "densidade_cruzamentos_km2",
+    # Pilar 2 — acesso e inclusão social
     "densidade_hab_km2",
-    "renda_mediana_resp",
+    "dist_ubs_m",
+    "dist_hosp_urg_m",
+    "dist_assist_m",
+    # Pilar 3 — transporte público
     "qtd_paradas_terminais_tp",
-    "qtd_terminais_tp",
+    # Pilar 4 — meio ambiente
+    "pct_area_verde",
+    # Pilar 5/6 — polos geradores, comércio e conectividade cicloviária
     "qtd_polos_geradores",
     "comercios_por_km2_bairro",
-    "pct_area_fcu",
-    "pct_area_verde",
     "km_ciclovias_existentes",
     "distancia_ciclovia_km",
-    "dist_ubs_m",
-    "dist_esc_pub_m",
-    "dist_assist_m",
-    "n_esc_pub_2km",
 ]
 FEATURES_SEM_LOG = [
-    # Pilar 1 — segurança viária
-    "velocidade_media_vias_kmh",
+    # Pilar 1 — segurança viária (escala ordinal; nulos = 0.0 sem via motorizada)
     "score_fluxo_motorizado",
     # Pilar 2 — acesso e inclusão social
     "indice_vulnerabilidade_social",
     "pct_idosos",
-    # Pilar 4 — relevo
-    "declividade_media_pct",
+    "n_esc_pub_2km",
+    # Pilar 4 — relevo (Gold v2 imputada via IDW espacial)
+    "declividade_media_pct_imputada",
 ]
-FEATURES = FEATURES_LOG + FEATURES_SEM_LOG
+SELECTED_FEATURES = FEATURES_LOG + FEATURES_SEM_LOG
+FEATURES = SELECTED_FEATURES
 
+# Colunas opcionais para experimentos exploratórios via CLI (--com / --sem)
 EXTRAS_LOG = [
+    "qtd_acidentes_ciclistas",
+    "renda_mediana_resp",
+    "pct_area_fcu",
+    "qtd_terminais_tp",
+    "dist_esc_pub_m",
     "populacao_total",
-    "dist_hosp_urg_m",
     "qtd_escolas",
     "qtd_saude_sus",
     "qtd_assistencia",
@@ -78,11 +115,14 @@ EXTRAS_LOG = [
     "extensao_viaria_metros",
     "qtd_feridos_ciclistas",
 ]
+EXTRAS_SEM_LOG = [
+    "declividade_media_pct",
+]
 
 
 def montar_features(sem: list[str], com: list[str]) -> list[str]:
-    """Parte da lista padrão, tira o que está em `sem` e põe o que está em `com`."""
-    validas = FEATURES + EXTRAS_LOG
+    """Parte das 18 SELECTED_FEATURES, tira o que está em `sem` e põe o que está em `com`."""
+    validas = FEATURES + EXTRAS_LOG + EXTRAS_SEM_LOG
     for nome in sem + com:
         if nome not in validas:
             raise SystemExit(
@@ -96,12 +136,14 @@ def montar_features(sem: list[str], com: list[str]) -> list[str]:
 
 
 def carregar(caminho: Path = ENTRADA) -> pd.DataFrame:
-    """Lê o Gold e devolve só as 2.249 zonas viáveis para ML."""
+    """Lê o Gold v2 e devolve só as 2.249 zonas viáveis para ML (`viavel_ml == True`)."""
     df = pd.read_csv(caminho)
-    df = df[df["viavel_ml"]].reset_index(drop=True)
-    # Gold v2: usa a declividade já preenchida 
-    if "declividade_media_pct_imputada" in df.columns:
-        df["declividade_media_pct"] = df["declividade_media_pct_imputada"]
+    df = df[df["viavel_ml"].astype(bool)].reset_index(drop=True)
+    if "declividade_media_pct_imputada" not in df.columns:
+        raise SystemExit(
+            "Coluna 'declividade_media_pct_imputada' ausente. "
+            "Verifique se data/4_gold/dataset_zonas_poa.csv está na versão Gold v2."
+        )
     return df
 
 
@@ -153,23 +195,33 @@ def gerar_hotspots(
 
 
 # --------------------------------------------------------------------------
-# 3) Preparação das features
+# 3) Preparação das features (v2)
 # --------------------------------------------------------------------------
 def preparar_features(
     df: pd.DataFrame, scaler: str = "standard", features: list[str] | None = None
 ) -> np.ndarray:
-    """log1p nas colunas assimétricas -> preenche NaN -> padroniza -> corta outliers.
+    """score_fluxo NaN -> 0.0 -> log1p -> mediana -> padroniza -> corta outliers.
 
-    Cuidado com o RobustScaler: ele divide pelo IQR (Q3-Q1). Em colunas que são
-    quase só zeros o IQR é 0, o scaler não escala nada e essa coluna passa a
-    dominar o K-Means. Por isso o padrão aqui é StandardScaler (após log1p).
+    Regras oficiais da v2 (alinhadas com `src/ml/train_mlflow.py`):
+    - `score_fluxo_motorizado`: os 66 nulos em `viavel_ml` ocorrem em zonas sem
+      via motorizada mapeada (apenas trilhas/caminhos), portanto são preenchidos
+      com `0.0` (e não com a mediana da cidade).
+    - `log1p`: aplicado nas 13 colunas assimétricas (|skew| > 1,0) para reduzir
+      o peso de poucos hexágonos extremos.
+    - `SimpleImputer(strategy="median")`: trata os poucos nulos restantes
+      (`indice_vulnerabilidade_social` e `pct_idosos`).
+    - `StandardScaler` (padrão): evita o colapso do `RobustScaler`, que divide
+      pelo IQR (Q3 - Q1). Em colunas com muitos zeros (> 75% de zeros, como
+      `km_ciclovias_existentes` e `indice_gravidade_total`), o IQR é 0 e o
+      `RobustScaler` não reduz a escala da coluna, fazendo-a dominar o K-Means.
     """
     features = features or FEATURES
     X = df[features].copy()
+    if "score_fluxo_motorizado" in X.columns:
+        X["score_fluxo_motorizado"] = X["score_fluxo_motorizado"].fillna(0.0)
     for col in features:
         if col in FEATURES_LOG or col in EXTRAS_LOG:
             X[col] = np.log1p(X[col].clip(lower=0))
-    # NaN: mediana (provisório — a Pessoa 2 pode definir uma regra melhor)
     X = SimpleImputer(strategy="median").fit_transform(X)
     esc = RobustScaler() if scaler == "robust" else StandardScaler()
     Z = esc.fit_transform(X)
@@ -306,13 +358,22 @@ def _z(serie: pd.Series) -> pd.Series:
 def nomear_perfis(
     df: pd.DataFrame, cluster_id: np.ndarray
 ) -> tuple[dict, pd.DataFrame]:
-    """Olha o 'centro' de cada cluster e dá um nome.
+    """Olha o 'centro' de cada cluster e atribui rótulos coerentes com POA (v2).
 
-    Resumo de cada cluster em 3 notas (z-score = quantos desvios acima da média
-    da cidade):
-      risco          = acidentes + gravidade + velocidade das vias
-      vulnerabilidade= vulnerabilidade social + FCU
-      deficit        = longe de ciclovia + pouca ciclovia, em lugar com demanda
+    Resumo de cada cluster em 4 notas (z-score = quantos desvios acima/abaixo
+    da média das 2.249 zonas viáveis):
+      risco           = acidentes + gravidade + velocidade das vias
+      vulnerabilidade = vulnerabilidade social + áreas FCU
+      demanda         = densidade populacional + transporte público + polos geradores
+      deficit (v2)    = falta de ciclovia (distância saturada em 3 km + ausência
+                        de ciclovia local) PONDERADA pelo percentil da demanda.
+
+    Correção v1 -> v2:
+      Na v1, `_deficit` olhava apenas distância/extensão de ciclovia sem ponderar
+      por `_demanda`. Isso fazia zonas rurais pouco povoadas (Extremo Sul, a 5-6 km
+      de ciclovias) receberem rótulo "Moderada" ou até "Crítica" acima de bairros
+      urbanos densos. Na v2, o déficit é ponderado pela demanda real e clusters de
+      baixa demanda (`demanda < -0.3`) recebem rótulo de baixa prioridade.
     """
     d = df.copy()
     d["cluster_id"] = cluster_id
@@ -333,25 +394,30 @@ def nomear_perfis(
         )
         + _z(d["pct_area_fcu"])
     ) / 2
-    d["_deficit"] = (
-        _z(d["distancia_ciclovia_km"]) - _z(d["km_ciclovias_existentes"])
-    ) / 2
     d["_demanda"] = (
         _z(np.log1p(d["densidade_hab_km2"]))
         + _z(np.log1p(d["qtd_paradas_terminais_tp"]))
         + _z(np.log1p(d["qtd_polos_geradores"]))
     ) / 3
+    # v2: falta de ciclovia (0 a 1, saturada em 3 km) x peso da demanda (0 a 1)
+    falta_ciclo = (
+        d["distancia_ciclovia_km"].clip(lower=0, upper=3.0) / 3.0
+    ) * np.where(d["km_ciclovias_existentes"] == 0, 1.0, 0.35)
+    peso_demanda = d["_demanda"].rank(pct=True)
+    d["_deficit"] = _z(falta_ciclo * peso_demanda)
 
     resumo = (
         d.groupby("cluster_id")
         .agg(
             n_zonas=("id_zona", "size"),
+            pct_rural=("is_rural", lambda s: round(100.0 * float(s.mean()), 1)),
+            pop_media=("populacao_total", "mean"),
             risco=("_risco", "mean"),
             vulnerabilidade=("_vulner", "mean"),
             deficit=("_deficit", "mean"),
             demanda=("_demanda", "mean"),
             acidentes_medios=("qtd_acidentes_ciclistas", "mean"),
-            declividade_media=("declividade_media_pct", "mean"),
+            declividade_media=("declividade_media_pct_imputada", "mean"),
             km_ciclovia_medio=("km_ciclovias_existentes", "mean"),
         )
         .round(2)
@@ -364,28 +430,57 @@ def nomear_perfis(
     )
 
     nomes: dict[int, str] = {}
-    restantes = list(resumo.index)
-    # 1) Crítica: maior vulnerabilidade + déficit (só se for realmente alta)
+    restantes = [c for c in resumo.index if c >= 0]
+
+    # 1) Crítica: maior vulnerabilidade + déficit entre clusters urbanos (demanda > -0.3)
     vd = resumo["vulnerabilidade"] + resumo["deficit"]
-    cand = vd[restantes].idxmax()
-    if vd[cand] > 0.3:
-        nomes[cand] = "Crítica: Alta Vulnerabilidade + Déficit"
-        restantes.remove(cand)
-    # 2) Alto Risco Viário: maior risco entre os restantes (só se for alto)
-    if restantes:
-        cand = resumo.loc[restantes, "risco"].idxmax()
+    elegiveis_urbanos = [c for c in restantes if resumo.loc[c, "demanda"] > -0.3]
+    if elegiveis_urbanos:
+        cand = vd.loc[elegiveis_urbanos].idxmax()
+        if vd.loc[cand] > 0.3:
+            nomes[cand] = "Crítica: Alta Vulnerabilidade + Déficit"
+            restantes.remove(cand)
+
+    # 2) Alto Risco Viário: maior risco viário entre clusters urbanos restantes
+    elegiveis_urbanos = [c for c in restantes if resumo.loc[c, "demanda"] > -0.3]
+    if elegiveis_urbanos:
+        cand = resumo.loc[elegiveis_urbanos, "risco"].idxmax()
         if resumo.loc[cand, "risco"] > 0.3:
             nomes[cand] = "Alto Risco Viário"
             restantes.remove(cand)
-    # 3) Baixa / Atendida: o menos crítico entre os restantes
-    if len(restantes) > 1:
+
+    # 3) Baixa / Atendida e Baixa / Baixa Demanda:
+    #    Separa clusters de perfil rural/baixa ocupação (demanda < -0.3 E
+    #    pct_rural >= 15% ou pop_media < 150, alinhado à auditoria de train_mlflow.py),
+    #    garantindo que áreas rurais do Extremo Sul não recebam "Moderada" enquanto
+    #    áreas 100% urbanas de transição (pop_media >= 150) fiquem como "Moderada".
+    baixa_demanda = [
+        c
+        for c in restantes
+        if resumo.loc[c, "demanda"] < -0.3
+        and (resumo.loc[c, "pct_rural"] >= 15.0 or resumo.loc[c, "pop_media"] < 150.0)
+    ]
+    baixa_demanda.sort(key=lambda c: resumo.loc[c, "criticidade"])
+    for i, c in enumerate(baixa_demanda, start=1):
+        if i == 1:
+            nomes[c] = "Baixa / Atendida"
+        elif i == 2:
+            nomes[c] = "Baixa / Baixa Demanda"
+        else:
+            nomes[c] = f"Baixa / Baixa Demanda ({i - 1})"
+        restantes.remove(c)
+
+    if not baixa_demanda and len(restantes) > 1:
         cand = resumo.loc[restantes, "criticidade"].idxmin()
         nomes[cand] = "Baixa / Atendida"
         restantes.remove(cand)
-    # 4) o que sobrar é Moderada
+
+    # 4) O que sobrar (clusters urbanos intermediários) é Moderada
+    restantes.sort(key=lambda c: resumo.loc[c, "criticidade"], reverse=True)
     for i, c in enumerate(restantes, start=1):
         nomes[c] = "Moderada" if i == 1 else f"Moderada ({i})"
-    resumo["perfil_zona"] = resumo.index.map(nomes)
+
+    resumo["perfil_zona"] = resumo.index.map(lambda c: nomes.get(c, "Ruído"))
     return nomes, resumo
 
 
@@ -460,13 +555,13 @@ def executar(args: argparse.Namespace) -> pd.DataFrame:
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description="Clusterização das zonas de POA")
     p.add_argument("--tentativa", default="baseline", help="nome desta tentativa")
-    p.add_argument("--versao-dados", default="bruto", help="etiqueta dos dados")
+    p.add_argument("--versao-dados", default="gold_v2_idw", help="etiqueta dos dados")
     p.add_argument("--sem", default="", help="colunas a remover (separadas por vírgula)")
     p.add_argument("--com", default="", help="colunas extras a adicionar")
     p.add_argument("--ks", default="3,4,5,6", help="valores de k a comparar")
     p.add_argument("--scalers", default="standard", help="standard,robust")
     p.add_argument("--hdbscan", action="store_true", help="inclui o HDBSCAN")
-    p.add_argument("--k", type=int, default=4, help="k do resultado final")
+    p.add_argument("--k", type=int, default=5, help="k do resultado final (v2 oficial: 5)")
     p.add_argument("--scaler", choices=["robust", "standard"], default="standard")
     p.add_argument("--algoritmo", choices=["kmeans", "gmm"], default="kmeans")
     p.add_argument("--mlflow", action="store_true", help="registra no MLflow")

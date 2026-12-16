@@ -1,5 +1,6 @@
 const DATA_SOURCES = window.POA_DATA_CONFIG.zones;
 const ROADS_SOURCE = window.POA_DATA_CONFIG.roads;
+const CLUSTERS_SOURCE = window.POA_DATA_CONFIG.regionClusters;
 const CATALOG_SOURCE = window.POA_DATA_CONFIG.regionCatalog;
 
 const BASE_MAPS = {
@@ -28,6 +29,7 @@ const elements = {
   method: document.getElementById("regionMethod"),
   baseMapToggle: document.getElementById("regionBaseToggle"),
   mapModeToggle: document.getElementById("regionMapModeToggle"),
+  hideUnclusteredZones: document.getElementById("hideUnclusteredZones"),
   error: document.getElementById("regionLoadError"),
   errorMessage: document.getElementById("regionLoadErrorMessage"),
   mapHint: document.getElementById("regionMapHint"),
@@ -38,7 +40,10 @@ const SHARED_COPY = window.POA_UI_TEXT.shared;
 
 let map;
 let clusterLayers = new Map();
+let unassignedLayer;
 let clusteredRoadsLayer;
+let unclusteredRoadsLayer;
+let hideUnclusteredZones = false;
 let allZoneFeatures = [];
 let zoneLayersById = new Map();
 let clusterAssignments = new Map();
@@ -76,6 +81,7 @@ function getNeighborFeatures(feature) {
       if (
         id === feature.properties.id_zona
         || !zoneLayersById.has(id)
+        || (hideUnclusteredZones && !clusterAssignments.has(id))
         || !Number.isFinite(candidateLatitude)
         || !Number.isFinite(candidateLongitude)
       ) {
@@ -277,39 +283,68 @@ async function loadRegionCatalog() {
   return payload.clusters;
 }
 
-function groupFeaturesByCluster(features, catalog) {
+async function loadClusterAssignments() {
+  const response = await fetch(CLUSTERS_SOURCE);
+  if (!response.ok) {
+    throw new Error(`O servidor respondeu ${response.status} ao abrir ${CLUSTERS_SOURCE}.`);
+  }
+  const lines = (await response.text()).trim().split(/\r?\n/);
+  const headers = (lines.shift() || "").split(",").map((column) => column.trim());
+  const zoneIdx = headers.indexOf("id_zona");
+  const clusterIdx = headers.includes("cluster_id")
+    ? headers.indexOf("cluster_id")
+    : headers.indexOf("Cluster");
+  if (zoneIdx === -1 || clusterIdx === -1) {
+    throw new Error("O CSV de clusters deve conter as colunas id_zona e cluster_id (ou Cluster).");
+  }
+
+  const assignments = new Map();
+  lines.forEach((line) => {
+    if (!line.trim()) return;
+    const parts = line.split(",");
+    const zoneId = parts[zoneIdx]?.trim();
+    const clusterId = parts[clusterIdx]?.trim();
+    if (!zoneId || !clusterId || assignments.has(zoneId)) {
+      throw new Error(`Linha inválida ou id_zona duplicado no CSV de clusters: ${line}`);
+    }
+    if (clusterId === "-1") return;
+    assignments.set(zoneId, clusterId);
+  });
+  return assignments;
+}
+
+function groupFeaturesByCluster(features, catalog, assignments) {
+  const catalogIds = new Set(catalog.map(({ id }) => String(id)));
+  const zoneIds = new Set(features.map(({ properties }) => properties.id_zona));
+  const unknownAssignments = [...assignments.keys()].filter((id) => !zoneIds.has(id));
+  const unknownClusters = [...assignments.values()].filter((id) => !catalogIds.has(String(id)));
+  if (unknownAssignments.length || unknownClusters.length) {
+    throw new Error("O CSV de clusters não corresponde às zonas ou ao catálogo do projeto.");
+  }
+
   const catalogById = new Map(catalog.map((region) => [String(region.id), region]));
   const featuresByCluster = new Map(catalog.map(({ id }) => [String(id), []]));
   const unassignedFeatures = [];
-  const assignments = new Map();
-  const profileByCluster = new Map();
   features.forEach((feature) => {
-    const { id_zona: zoneId, cluster_id: clusterValue, perfil_zona: profile } = feature.properties;
-    if (!zoneId || !Number.isInteger(clusterValue) || typeof profile !== "string") {
-      throw new Error(`Zona sem id_zona, cluster_id ou perfil_zona válido: ${zoneId || "ID ausente"}.`);
+    const zoneId = feature.properties.id_zona;
+    if (!zoneId) {
+      throw new Error("Zona sem id_zona válido.");
     }
-    if (clusterValue === -1) {
+    const clusterId = assignments.get(zoneId);
+    if (!clusterId) {
       unassignedFeatures.push(feature);
       return;
     }
-    const clusterId = String(clusterValue);
-    assignments.set(zoneId, clusterId);
-    const group = featuresByCluster.get(clusterId);
-    if (!group || !catalogById.has(clusterId)) {
+    const group = featuresByCluster.get(String(clusterId));
+    if (!group || !catalogById.has(String(clusterId))) {
       throw new Error(`O cluster ${clusterId} não possui cor cadastrada no catálogo.`);
     }
-    const previousProfile = profileByCluster.get(clusterId);
-    if (previousProfile && previousProfile !== profile) {
-      throw new Error(`O cluster ${clusterId} tem mais de um perfil no GeoJSON do modelo.`);
-    }
-    profileByCluster.set(clusterId, profile);
     group.push(feature);
   });
 
   return {
     regions: catalog.map((region) => ({
       ...region,
-      name: profileByCluster.get(String(region.id)) || region.name,
       features: featuresByCluster.get(String(region.id)),
     })).filter((region) => region.features.length),
     unassignedFeatures,
@@ -344,6 +379,14 @@ function selectCluster(clusterId, zoomToBounds = false) {
         weight: featureClusterId === selectedClusterId ? 4.2 : 2.4,
         opacity: featureClusterId === selectedClusterId ? 1 : 0.22,
       });
+    });
+  }
+  if (unassignedLayer) {
+    unassignedLayer.setStyle({
+      color: "#ffffff",
+      weight: 0.5,
+      opacity: 0.6,
+      fillOpacity: 0.18,
     });
   }
   elements.regionList.querySelectorAll(".region-item").forEach((button) => {
@@ -429,6 +472,14 @@ function clearClusterSelection() {
       });
     });
   }
+  if (unassignedLayer) {
+    unassignedLayer.setStyle({
+      color: "#cbd4ce",
+      weight: 0.5,
+      opacity: 0.6,
+      fillOpacity: 0.45,
+    });
+  }
 
   // Remove seleção da lista
   elements.regionList.querySelectorAll(".region-item").forEach((button) => {
@@ -461,6 +512,7 @@ function initializeMap(features, regions, unassignedFeatures, assignments, roadF
   allZoneFeatures = features;
   clusterAssignments = assignments;
   zoneLayersById = new Map();
+  hideUnclusteredZones = elements.hideUnclusteredZones.checked;
   const cityBounds = L.geoJSON({
     type: "FeatureCollection",
     features,
@@ -566,8 +618,33 @@ function initializeMap(features, regions, unassignedFeatures, assignments, roadF
     clusterLayers.set(region.id, layer);
   });
 
+  unassignedLayer = unassignedFeatures.length
+    ? L.geoJSON(
+      { type: "FeatureCollection", features: unassignedFeatures },
+      {
+        style: {
+          color: "#cbd4ce",
+          weight: 0.5,
+          opacity: 0.6,
+          fillColor: "#cbd4ce",
+          fillOpacity: 0.45,
+        },
+        onEachFeature: (feature, featureLayer) => {
+          featureLayer.bindTooltip(
+            COPY.unassignedTooltip.replace("{zone}", feature.properties.id_zona),
+            { className: "region-tooltip" },
+          );
+          registerHexLayer(feature, featureLayer);
+        },
+      },
+    )
+    : undefined;
+
   const clusteredRoadFeatures = roadFeatures.filter((feature) =>
     assignments.has(feature.properties.id_zona),
+  );
+  const unclusteredRoadFeatures = roadFeatures.filter((feature) =>
+    !assignments.has(feature.properties.id_zona),
   );
   const createRoadLayer = (features) => features.length
     ? L.geoJSON(
@@ -600,6 +677,7 @@ function initializeMap(features, regions, unassignedFeatures, assignments, roadF
     )
     : undefined;
   clusteredRoadsLayer = createRoadLayer(clusteredRoadFeatures);
+  unclusteredRoadsLayer = createRoadLayer(unclusteredRoadFeatures);
 
   mapMode = roadFeatures.length ? "roads" : "hexagons";
   const setLayerVisibility = (layer, visible) => {
@@ -622,7 +700,9 @@ function initializeMap(features, regions, unassignedFeatures, assignments, roadF
         });
       }
     });
+    setLayerVisibility(unassignedLayer, !showRoads && !hideUnclusteredZones);
     setLayerVisibility(clusteredRoadsLayer, showRoads);
+    setLayerVisibility(unclusteredRoadsLayer, showRoads && !hideUnclusteredZones);
     elements.mapModeToggle.textContent = showRoads ? COPY.mapModeHexagons : COPY.mapModeRoads;
     elements.mapModeToggle.setAttribute("aria-pressed", String(!showRoads));
     elements.mapModeToggle.setAttribute(
@@ -640,6 +720,10 @@ function initializeMap(features, regions, unassignedFeatures, assignments, roadF
   elements.mapModeToggle.addEventListener("click", () => {
     setMapMode(mapMode === "roads" ? "hexagons" : "roads");
   });
+  elements.hideUnclusteredZones.addEventListener("change", () => {
+    hideUnclusteredZones = elements.hideUnclusteredZones.checked;
+    setMapMode(mapMode);
+  });
   setMapMode(mapMode);
   syncMapBounds(true);
   map.on("resize", () => syncMapBounds(false));
@@ -654,12 +738,13 @@ function showLoadError(error) {
 
 async function startApp() {
   try {
-    const [{ features }, catalog, roadFeatures] = await Promise.all([
+    const [{ features }, catalog, assignments, roadFeatures] = await Promise.all([
       loadPriorityGeoJSON(),
       loadRegionCatalog(),
+      loadClusterAssignments(),
       loadRoadFeatures(),
     ]);
-    const { regions, unassignedFeatures, assignments } = groupFeaturesByCluster(features, catalog);
+    const { regions, unassignedFeatures } = groupFeaturesByCluster(features, catalog, assignments);
     renderClusterRanking(regions, unassignedFeatures.length);
     elements.method.textContent = COPY.method;
     elements.status.querySelector("span:last-child").textContent = COPY.loaded

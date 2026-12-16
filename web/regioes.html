@@ -21,14 +21,14 @@
     <script src="./splash.js?v=brand-pro-v5"></script>
     <script src="./ui-copy.js?v=ui-copy-v2" defer></script>
     <script src="./site-config.js?v=hide-models-v2" defer></script>
-    <script src="./data-config.js?v=data-sources-v2" defer></script>
+    <script src="./data-config.js?v=data-sources-v3" defer></script>
     <script
       src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
       integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
       crossorigin=""
       defer
     ></script>
-    <script src="./regions.js?v=hide-unclustered-v8" defer></script>
+    <script src="./regions.js?v=region-controls-v4" defer></script>
   </head>
   <body class="regions-page">
     <header class="site-topbar">
@@ -66,6 +66,11 @@
             <strong data-ui-copy="regions.legend"></strong>
             <div id="regionLegend" class="region-legend"></div>
           </section>
+          <label class="region-toggle" for="hideUnclusteredZones">
+            <input id="hideUnclusteredZones" type="checkbox" />
+            <span class="toggle-ui" aria-hidden="true"></span>
+            <span data-ui-copy="regions.hideUnassigned"></span>
+          </label>
           <ol id="regionList" class="region-list"></ol>
           <section class="region-insight-card" aria-live="polite">
             <div class="region-insight-heading">

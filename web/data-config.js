@@ -5,5 +5,6 @@ window.POA_DATA_CONFIG = Object.freeze({
   ]),
   roads: "./public/data/ruas_por_hexagono_poa.geojson",
   cycleways: "./public/data/ciclovias_existentes_osm.geojson",
+  regionClusters: "./public/data/zonas_clusterizadas.csv",
   regionCatalog: "./public/data/region_clusters.json",
 });
