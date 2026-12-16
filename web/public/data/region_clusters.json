@@ -3,32 +3,39 @@
   "source": "project",
   "clusters": [
     {
-      "id": "0",
-      "name": "Alto Risco Viário",
-      "description": "",
-      "color": "#DC2626",
+      "id": "1",
+      "name": "Crítica: Alta Vulnerabilidade + Déficit",
+      "description": "Periferia urbana adensada com alta vulnerabilidade social e baixa cobertura cicloviária.",
+      "color": "#D55E00",
       "color_name": "Vermelho"
     },
     {
-      "id": "1",
-      "name": "Moderada",
-      "description": "",
-      "color": "#EAB308",
+      "id": "2",
+      "name": "Alto Risco Viário",
+      "description": "Eixos urbanos densos com maior concentração de sinistros, cruzamentos e demanda modal.",
+      "color": "#E69F00",
       "color_name": "Amarelo"
     },
     {
-      "id": "2",
-      "name": "Baixa / Atendida",
-      "description": "",
-      "color": "#16A34A",
-      "color_name": "Verde"
+      "id": "0",
+      "name": "Moderada",
+      "description": "Áreas urbanas intermediárias de transição residencial com demanda moderada.",
+      "color": "#0072B2",
+      "color_name": "Azul"
     },
     {
       "id": "3",
-      "name": "Crítica: Alta Vulnerabilidade + Déficit",
-      "description": "",
-      "color": "#F97316",
-      "color_name": "Laranja"
+      "name": "Baixa / Baixa Demanda",
+      "description": "Zonas periurbanas e rurais de baixa ocupação populacional e poucos polos geradores.",
+      "color": "#CC79A7",
+      "color_name": "Roxo"
+    },
+    {
+      "id": "4",
+      "name": "Baixa / Atendida",
+      "description": "Zonas de menor criticidade relativa ou baixa densidade no Extremo Sul.",
+      "color": "#009E73",
+      "color_name": "Verde"
     }
   ]
 }

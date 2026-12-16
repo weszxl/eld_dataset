@@ -60,7 +60,9 @@ biblioteca Leaflet também precisam de conexão com a internet.
   principais indicadores. Zonas com `cluster_id = -1` ficam ocultas nos dois
   modos. A legenda fica na lateral; os controles oferecem o mesmo mapa-base e
   os mesmos modos de ruas/hexágonos do mapa principal. Os modos são exclusivos:
-  ruas não aparecem junto dos polígonos.
+  ruas não aparecem junto dos polígonos. O catálogo mantém todos os perfis,
+  inclusive os sem zonas no GeoJSON; esses perfis aparecem com contagem zero e
+  não são selecionáveis no mapa.
 - Painel de modelos em `modelos.html`, que lê primeiro o resumo exportado em
   `public/data/modelos.json` e usa `public/data/demo/modelos.json` como fallback.
   O link está oculto temporariamente e pode ser reativado em `site-config.js`.

@@ -132,6 +132,9 @@ function clearRoadHighlight(layer) {
 function renderClusterRanking(regions, unassignedCount) {
   elements.regionList.replaceChildren();
   regions.sort((left, right) => {
+    if (!left.features.length && !right.features.length) return 0;
+    if (!left.features.length) return 1;
+    if (!right.features.length) return -1;
     const leftScore = left.features.reduce((total, feature) =>
       total + feature.properties.score_prioridade, 0) / left.features.length;
     const rightScore = right.features.reduce((total, feature) =>
@@ -158,15 +161,21 @@ function renderClusterRanking(regions, unassignedCount) {
     const title = document.createElement("strong");
     title.textContent = region.name;
     const detail = document.createElement("small");
-    const meanScore = region.features.reduce(
-      (total, feature) => total + feature.properties.score_prioridade,
-      0,
-    ) / region.features.length;
-    const meanAccidents = region.features.reduce(
-      (total, feature) => total + feature.properties.qtd_acidentes_ciclistas,
-      0,
-    ) / region.features.length;
-    detail.textContent = `${COPY.regionCount.replace("{count}", formatNumber(region.features.length))} · ${COPY.averagePriority} ${formatMetric(meanScore)} · ${COPY.averageAccidents} ${formatMetric(meanAccidents)}`;
+    if (region.features.length) {
+      const meanScore = region.features.reduce(
+        (total, feature) => total + feature.properties.score_prioridade,
+        0,
+      ) / region.features.length;
+      const meanAccidents = region.features.reduce(
+        (total, feature) => total + feature.properties.qtd_acidentes_ciclistas,
+        0,
+      ) / region.features.length;
+      detail.textContent = `${COPY.regionCount.replace("{count}", formatNumber(region.features.length))} · ${COPY.averagePriority} ${formatMetric(meanScore)} · ${COPY.averageAccidents} ${formatMetric(meanAccidents)}`;
+    } else {
+      detail.textContent = COPY.regionCount.replace("{count}", "0");
+      card.disabled = true;
+      card.setAttribute("aria-label", `${region.name}, ${detail.textContent}. Sem zonas atribuídas.`);
+    }
     text.append(title, detail);
 
     const score = document.createElement("span");
@@ -186,7 +195,9 @@ function renderClusterRanking(regions, unassignedCount) {
         .replace("{count}", formatNumber(region.features.length)),
     );
     card.append(rank, text, score, arrow);
-    card.addEventListener("click", () => selectCluster(region.id, true));
+    if (region.features.length) {
+      card.addEventListener("click", () => selectCluster(region.id, true));
+    }
     item.append(card);
     elements.regionList.append(item);
   });
@@ -278,11 +289,13 @@ async function loadRegionCatalog() {
 }
 
 function groupFeaturesByCluster(features, catalog) {
-  const catalogById = new Map(catalog.map((region) => [String(region.id), region]));
+  const catalogByProfile = new Map(catalog.map((region) => [region.name, region]));
+  if (catalogByProfile.size !== catalog.length) {
+    throw new Error("O catálogo contém nomes de perfil duplicados.");
+  }
   const featuresByCluster = new Map(catalog.map(({ id }) => [String(id), []]));
   const unassignedFeatures = [];
   const assignments = new Map();
-  const profileByCluster = new Map();
   features.forEach((feature) => {
     const { id_zona: zoneId, cluster_id: clusterValue, perfil_zona: profile } = feature.properties;
     if (!zoneId || !Number.isInteger(clusterValue) || typeof profile !== "string") {
@@ -292,26 +305,22 @@ function groupFeaturesByCluster(features, catalog) {
       unassignedFeatures.push(feature);
       return;
     }
-    const clusterId = String(clusterValue);
+    const region = catalogByProfile.get(profile);
+    if (!region) {
+      throw new Error(`O perfil "${profile}" não possui uma entrada no catálogo de clusters.`);
+    }
+    const clusterId = String(region.id);
     assignments.set(zoneId, clusterId);
     const group = featuresByCluster.get(clusterId);
-    if (!group || !catalogById.has(clusterId)) {
-      throw new Error(`O cluster ${clusterId} não possui cor cadastrada no catálogo.`);
-    }
-    const previousProfile = profileByCluster.get(clusterId);
-    if (previousProfile && previousProfile !== profile) {
-      throw new Error(`O cluster ${clusterId} tem mais de um perfil no GeoJSON do modelo.`);
-    }
-    profileByCluster.set(clusterId, profile);
+    if (!group) throw new Error(`O cluster ${clusterId} não possui uma lista de zonas.`);
     group.push(feature);
   });
 
   return {
     regions: catalog.map((region) => ({
       ...region,
-      name: profileByCluster.get(String(region.id)) || region.name,
       features: featuresByCluster.get(String(region.id)),
-    })).filter((region) => region.features.length),
+    })),
     unassignedFeatures,
     assignments,
   };

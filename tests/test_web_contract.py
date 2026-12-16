@@ -11,6 +11,7 @@ GOLD = ROOT / "data" / "4_gold"
 WEB_GEOJSON = GOLD / "tabela_mestra_zonas_poa.geojson"
 FINAL_ML_GEOJSON = GOLD / "mapa_prioridade_poa.geojson"
 WEB_CYCLEWAYS_GEOJSON = ROOT / "web" / "public" / "data" / "ciclovias_existentes_osm.geojson"
+WEB_REGION_CATALOG = ROOT / "web" / "public" / "data" / "region_clusters.json"
 
 REQUIRED_WEB_PROPERTIES = {
     "id_zona",
@@ -139,6 +140,24 @@ class TestWebGeoJSONContract(unittest.TestCase):
         self.assertTrue(
             all(feature["geometry"]["type"] == "LineString" for feature in features)
         )
+
+    def test_catalogo_de_regioes_preserva_perfis_sem_zonas(self) -> None:
+        catalog = json.loads(WEB_REGION_CATALOG.read_text(encoding="utf-8"))
+        clusters = catalog["clusters"]
+        model = json.loads(
+            FINAL_ML_GEOJSON.read_text(encoding="utf-8"),
+            parse_constant=_reject_non_standard_json,
+        )
+        profiles = {
+            feature["properties"]["perfil_zona"]
+            for feature in model["features"]
+            if feature["properties"]["cluster_id"] >= 0
+        }
+        catalog_profiles = {cluster["name"] for cluster in clusters}
+
+        self.assertEqual(len(clusters), 5)
+        self.assertEqual(len({cluster["id"] for cluster in clusters}), len(clusters))
+        self.assertTrue(profiles.issubset(catalog_profiles))
 
 
 if __name__ == "__main__":

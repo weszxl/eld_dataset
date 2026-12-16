@@ -799,6 +799,7 @@ async function startApp() {
     });
     map.createPane("existingCycleways");
     map.getPane("existingCycleways").style.zIndex = "450";
+    map.getPane("existingCycleways").style.pointerEvents = "none";
     const baseMapLayers = Object.fromEntries(
       Object.entries(BASE_MAPS).map(([name, source]) => [
         name,
