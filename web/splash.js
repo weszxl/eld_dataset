@@ -34,8 +34,8 @@
   function shouldShowSplash() {
     const cameFromInternalNav = consumeInternalNavFlag();
     if (hasForcedQuery()) return true;
-    if (cameFromInternalNav) return false;
     if (isHomePage()) return true;
+    if (cameFromInternalNav) return false;
     try {
       return sessionStorage.getItem(SESSION_KEY) !== "1";
     } catch {

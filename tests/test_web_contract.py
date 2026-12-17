@@ -13,6 +13,7 @@ FINAL_ML_GEOJSON = GOLD / "mapa_prioridade_poa.geojson"
 WEB_FINAL_ML_GEOJSON = ROOT / "web" / "public" / "data" / "mapa_prioridade_poa.geojson"
 WEB_REGION_CLUSTERS = ROOT / "web" / "public" / "data" / "region_clusters.json"
 WEB_CYCLEWAYS_GEOJSON = ROOT / "web" / "public" / "data" / "ciclovias_existentes_osm.geojson"
+WEB_REGION_CATALOG = ROOT / "web" / "public" / "data" / "region_clusters.json"
 
 REQUIRED_WEB_PROPERTIES = {
     "id_zona",

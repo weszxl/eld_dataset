@@ -6,35 +6,35 @@
       "id": "1",
       "name": "Crítica: Alta Vulnerabilidade + Déficit",
       "description": "Periferia urbana adensada com alta vulnerabilidade social e baixa cobertura cicloviária.",
-      "color": "#DC2626",
+      "color": "#D55E00",
       "color_name": "Vermelho"
     },
     {
       "id": "2",
       "name": "Alto Risco Viário",
       "description": "Eixos urbanos densos com maior concentração de sinistros, cruzamentos e demanda modal.",
-      "color": "#F97316",
-      "color_name": "Laranja"
+      "color": "#E69F00",
+      "color_name": "Amarelo"
     },
     {
       "id": "0",
       "name": "Moderada",
       "description": "Áreas urbanas intermediárias de transição residencial com demanda moderada.",
-      "color": "#EAB308",
-      "color_name": "Amarelo"
+      "color": "#0072B2",
+      "color_name": "Azul"
     },
     {
       "id": "3",
       "name": "Baixa / Baixa Demanda",
       "description": "Zonas periurbanas e rurais de baixa ocupação populacional e poucos polos geradores.",
-      "color": "#2563EB",
-      "color_name": "Azul"
+      "color": "#CC79A7",
+      "color_name": "Roxo"
     },
     {
       "id": "4",
       "name": "Baixa / Atendida",
       "description": "Zonas de menor criticidade relativa ou baixa densidade no Extremo Sul.",
-      "color": "#16A34A",
+      "color": "#009E73",
       "color_name": "Verde"
     }
   ]
