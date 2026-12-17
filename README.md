@@ -9,9 +9,14 @@ Sistema de engenharia de dados geoespaciais, modelagem de Machine Learning expli
 
 ---
 
-## Problema e Abordagem Técnica
+## Problema, Sustentabilidade e Abordagem Técnica
 
-Planejar infraestrutura cicloviária por limites de bairros introduz viés de área e mascara desigualdades intraurbanas (bairros extensos concentram contagens absolutas maiores mesmo com baixa densidade). Para eliminar essa distorção e integrar dados heterogêneos (pontos, linhas e polígonos), o projeto adota:
+Planejar infraestrutura cicloviária por limites de bairros introduz viés de área e mascara desigualdades intraurbanas (bairros extensos concentram contagens absolutas maiores mesmo com baixa densidade). Fundamentado na **Lei Complementar nº 951/2022** (Plano de Mobilidade Urbana de Porto Alegre), o projeto endereça o **Tripé da Sustentabilidade**:
+- **Ambiental:** prioriza ciclovias alimentadoras ("última milha") integradas às `5.845` paradas e `219` terminais de ônibus para substituir viagens curtas de carro e reduzir emissões de CO₂, respeitando morros (`> 8%`) e áreas verdes (`1.674` polígonos).
+- **Social:** combina vulnerabilidade social (IBGE 2022 + FCUs), escolas (`808`), saúde SUS (`183`), assistência (`35`) e segurança viária para levar infraestrutura às periferias densas com transparência via SHAP.
+- **Econômico:** otimiza orçamento público finito — os Top 20% priorizados já capturam `66,5%` (~2/3) dos pontos críticos reais sem vazamento de dados, a guarda anti-rural evita obras em áreas vazias e o modelo integra densidade comercial (`94/94` bairros) e `1.858` polos geradores.
+
+Para eliminar a distorção de área e integrar dados heterogêneos (pontos, linhas e polígonos), a solução adota:
 
 1. **Unidade espacial uniforme:** grade hexagonal regular terrestre (`R = 250 m`, área cheia `0,16238 km²`, projeção métrica `EPSG:31982`), recortada estritamente sobre o território terrestre do município (`0,0 km²` sobre o Guaíba).
 2. **Integração de 6 pilares urbanos:** Segurança Viária (EPTC/OSM), Acesso e Inclusão Social (IBGE Censo 2022/CNES/INEP/CRAS), Integração Modal (paradas e terminais EPTC), Relevo e Meio Ambiente (declividade por rua + áreas verdes), Polos Geradores/Comércio e Conectividade Cicloviária.
@@ -23,6 +28,22 @@ Planejar infraestrutura cicloviária por limites de bairros introduz viés de á
 ---
 
 ## Arquitetura e Linhagem de Dados
+
+```mermaid
+flowchart TD
+    A["Fontes Públicas Oficiais (EPTC, IBGE 2022, OSM, CNES, INEP, CRAS, SMAMUS)"] --> B["src/pipeline/build_grid.py (EPSG:31982)"]
+    B --> C["Malha Base: 3.166 hexágonos terrestres (R = 250 m | 0 km² de água)"]
+    C --> D["src/pipeline/aggregate_pillars.py (6 pilares + IDW de declividade)"]
+    D --> E["Dataset Gold v2: dataset_zonas_poa.gpkg / .csv (44 cols | 2.249 viavel_ml)"]
+    E --> F["EDA Gold v2: 01_eda_gold.ipynb (Spearman 27 -> 18 features + PCA)"]
+    E --> G["Exp. 2 MLflow: eval_assertividade.py (Validação externa sem leakage por bairro)"]
+    F --> H["Exp. 1 MLflow: clustering.py (KDE/DBSCAN + K-Means k=5 nas 18 features)"]
+    H --> I["data/4_gold/zonas_clusterizadas.csv (2.249 zonas + 5 perfis urbanos)"]
+    I --> J["Exp. 3 MLflow: train_mlflow.py (Tuning RF 12 configs + SHAP global)"]
+    J --> K["src/ml/predict.py (Score 0-100 + SHAP local + reinserção das 917 inviáveis)"]
+    K --> L["mapa_prioridade_poa.geojson (EPSG:4326 | 3.166 zonas | 50 propriedades)"]
+    L --> M["Aplicação Web (web/): Mapa Interativo, Gráficos e Regiões (Leaflet)"]
+```
 
 ```text
 Fontes Brutas (data/1_raw, data/3_done)
@@ -57,9 +78,9 @@ Fontes Brutas (data/1_raw, data/3_done)
 | **Conservação na agregação** | `1.549 / 1.549` acidentes (`100%`), `1.640` pts de gravidade, `1.329.874` hab (`99,99%`), `28.424` cruzamentos únicos |
 | **Imputação espacial de declividade (IDW)** | `0` nulos em `viavel_ml` (`1.881` medidas originais, `328` IDW `k=6 / 1.000 m`, `40` mediana do bairro) |
 | **Seleção de features (EDA Gold v2)** | `18` variáveis ortogonais (`max |Spearman ρ| = 0,82`); `8` componentes PCA = `82,8%` da variância |
-| **Validação externa (MLflow Exp. 2)** | `RandomForestClassifier`: `ROC-AUC = 0,8948 ± 0,0152`, `PR-AUC = 0,5819`, `Recall@Top20% = 66,8%` em bairros inéditos |
-| **Modelo explicativo (MLflow Exp. 3)** | `RandomForestClassifier` (`k=5`): `F1-macro = 0,9238`, `Balanced Accuracy = 0,9203`, `ROC-AUC OvR = 0,9937`, `overfit_gap = 0,0681` |
-| **Garantia de qualidade (CI)** | `30/30` testes automatizados (`unittest`) + `ruff check` sem erros |
+| **Validação externa (MLflow Exp. 2)** | `RandomForestClassifier`: `ROC-AUC = 0,8948 ± 0,0151`, `PR-AUC = 0,5807`, `Recall@Top20% = 66,5%` em bairros inéditos |
+| **Modelo explicativo (MLflow Exp. 3)** | `RandomForestClassifier` (`k=5`): `F1-macro = 0,9238`, `Balanced Accuracy = 0,9203`, `ROC-AUC OvR = 0,9937`, `overfit_gap = 0,0682` |
+| **Garantia de qualidade (CI)** | `32` testes automatizados (`27` no CI após `git pull` + `5` testes geométricos da malha local) + `ruff check` sem erros |
 
 ---
 
@@ -104,6 +125,7 @@ eld_dataset/
 ├── .github/workflows/ci.yml       # Pipeline de CI (ruff + unittest)
 ├── pyproject.toml                 # Regras do linter (ruff)
 ├── requirements.txt               # Dependências Python compatíveis com MLflow 2.x
+├── MODEL_CARD.md                  # Model Card completo (finalidade, desempenho, limitações, ética/LGPD e uso)
 └── README.md
 ```
 
@@ -113,6 +135,7 @@ eld_dataset/
 
 ## Documentação Técnica
 
+- [`MODEL_CARD.md`](MODEL_CARD.md) — Model Card oficial do modelo v2 (finalidade sustentável, dados, treinamento, desempenho, limitações/vieses, ética/LGPD e condições de uso).
 - [`docs/arquitetura_e_fluxo.md`](docs/arquitetura_e_fluxo.md) — arquitetura do monorepo, linhagem de dados, regras metodológicas travadas e contrato JSON da Web.
 - [`docs/schema_dataset.md`](docs/schema_dataset.md) — especificação completa das `44` colunas do Dataset Gold v2 e `7` colunas do Grupo C, com fontes e regras de agregação.
 - [`docs/estrategia_ml_mlflow.md`](docs/estrategia_ml_mlflow.md) — pré-processamento, seleção das `18` features, desenho experimental sem *data leakage* e histórico de auditoria v1 -> v2.
