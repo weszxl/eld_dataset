@@ -19,7 +19,7 @@ O sistema cruza **6 pilares urbanos** (Segurança Viária, Acesso e Inclusão So
 - **EDA Gold v2 concluída (`notebooks/ml_experiments/01_eda_gold.ipynb`):** validação visual/espacial do IDW, perfil de assimetria (`log1p`), corte de colinearidade por Spearman (`27 → 18` `SELECTED_FEATURES`, max `|ρ| = 0,82`) e PCA completo (`8` componentes = `82,8%` da variância).
 - **Modelagem ML v2 completa na `main`:** clusterização oficial v2 (`src/ml/clustering.py` — `K-Means k=5` com `18` features ortogonais e `nomear_perfis()` corrigido → `data/4_gold/zonas_clusterizadas.csv`), validação externa sem vazamento no MLflow (`src/ml/eval_assertividade.py` — `RandomForestClassifier` com `ROC-AUC = 0,8948`), treino explicativo RF (`src/ml/train_mlflow.py` — `f1_macro = 0,9238`, `roc_auc_ovr = 0,9937`) e exportação com SHAP (`src/ml/predict.py` → `data/4_gold/mapa_prioridade_poa.geojson`).
 - **Aplicação Web integrada (`web/`):** site interativo em HTML/CSS/JS + Leaflet com as 3 abas principais (`index.html`, `graficos.html` e `regioes.html`) conectadas aos dados reais v2 (`mapa_prioridade_poa.geojson`, `zonas_clusterizadas.csv` e `region_clusters.json`).
-- **Testes automatizados verdes:** `30/30` testes passando em `tests/` (`test_grid`, `test_dataset`, `test_pipeline_unit`, `test_ml`, `test_web_contract`) + `ruff check` sem erros.
+- **Testes automatizados verdes:** `32` testes passando em `tests/` (`27` rodam direto no CI após `git pull` + `5` em `test_grid.py` com a malha intermediária local) + `ruff check` sem erros.
 
 ---
 
@@ -60,6 +60,7 @@ eld_dataset/
 ├── tests/                         # test_grid.py, test_dataset.py, test_pipeline_unit.py, test_ml.py, test_web_contract.py
 ├── pyproject.toml                 # Configuração oficial do linter (ruff)
 ├── requirements.txt
+├── MODEL_CARD.md                  # Model Card oficial (finalidade, desempenho, limitações, LGPD e uso)
 └── README.md
 ```
 
