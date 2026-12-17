@@ -51,7 +51,7 @@ Validações cobertas (`9` testes):
 ### Suíte completa e linter
 
 ```bash
-# Executa todos os 30 testes (malha, Gold, unitários, ML e contrato Web)
+# Executa a suíte completa de testes (32 no total; 27 rodam após git pull e 5 de malha exigem build_grid.py)
 python -m unittest discover -s tests -v
 
 # Executa o linter configurado em pyproject.toml

@@ -1,9 +1,9 @@
 # Aplicação Web — Ciclovias POA
 
 Mapa interativo das ruas de Porto Alegre, coloridas pela métrica do hexágono
-que cobre cada trecho. A interface reutiliza os GeoJSONs gerados pelo pipeline
-e permite explorar métricas e filtros enquanto o arquivo final do modelo de ML
-ainda não está disponível.
+que cobre cada trecho. A interface consome os GeoJSONs gerados pelo pipeline
+de dados e pelo modelo final de ML (`mapa_prioridade_poa.geojson`), permitindo
+explorar prioridades, clusters v2, gráficos reais e justificativas SHAP.
 
 ## Executar localmente
 
@@ -92,8 +92,6 @@ O mapa principal e o painel de gráficos usam os dados das zonas nesta ordem:
 
 Além disso, precisa de `public/data/ruas_por_hexagono_poa.geojson`, com os
 trechos recortados pelos hexágonos e associados à respectiva zona.
-O mapa principal também carrega `public/data/ciclovias_existentes_osm.geojson`,
-com os trechos existentes do OpenStreetMap; a atribuição ODbL é exibida no mapa.
 O mapa principal também carrega `public/data/ciclovias_existentes_osm.geojson`,
 com os trechos existentes do OpenStreetMap; a atribuição ODbL é exibida no mapa.
 

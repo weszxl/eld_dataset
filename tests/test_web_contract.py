@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 GOLD = ROOT / "data" / "4_gold"
 WEB_GEOJSON = GOLD / "tabela_mestra_zonas_poa.geojson"
 FINAL_ML_GEOJSON = GOLD / "mapa_prioridade_poa.geojson"
+WEB_FINAL_ML_GEOJSON = ROOT / "web" / "public" / "data" / "mapa_prioridade_poa.geojson"
+WEB_REGION_CLUSTERS = ROOT / "web" / "public" / "data" / "region_clusters.json"
 WEB_CYCLEWAYS_GEOJSON = ROOT / "web" / "public" / "data" / "ciclovias_existentes_osm.geojson"
 WEB_REGION_CATALOG = ROOT / "web" / "public" / "data" / "region_clusters.json"
 
@@ -141,23 +143,36 @@ class TestWebGeoJSONContract(unittest.TestCase):
             all(feature["geometry"]["type"] == "LineString" for feature in features)
         )
 
-    def test_catalogo_de_regioes_preserva_perfis_sem_zonas(self) -> None:
-        catalog = json.loads(WEB_REGION_CATALOG.read_text(encoding="utf-8"))
-        clusters = catalog["clusters"]
-        model = json.loads(
-            FINAL_ML_GEOJSON.read_text(encoding="utf-8"),
+    def test_catalogo_regioes_cobre_todos_clusters_do_mapa_ml(self) -> None:
+        if not WEB_FINAL_ML_GEOJSON.exists() or not WEB_REGION_CLUSTERS.exists():
+            self.skipTest("Arquivos de regiões Web ainda não publicados.")
+
+        ml_payload = json.loads(
+            WEB_FINAL_ML_GEOJSON.read_text(encoding="utf-8"),
             parse_constant=_reject_non_standard_json,
         )
-        profiles = {
-            feature["properties"]["perfil_zona"]
-            for feature in model["features"]
-            if feature["properties"]["cluster_id"] >= 0
-        }
-        catalog_profiles = {cluster["name"] for cluster in clusters}
+        catalog = json.loads(
+            WEB_REGION_CLUSTERS.read_text(encoding="utf-8"),
+            parse_constant=_reject_non_standard_json,
+        )
 
-        self.assertEqual(len(clusters), 5)
-        self.assertEqual(len({cluster["id"] for cluster in clusters}), len(clusters))
-        self.assertTrue(profiles.issubset(catalog_profiles))
+        self.assertEqual(catalog.get("schema_version"), 1)
+        self.assertEqual(catalog.get("source"), "project")
+        clusters = catalog.get("clusters", [])
+        catalog_by_id = {str(entry["id"]): entry for entry in clusters}
+
+        geo_profiles: dict[str, str] = {}
+        for feat in ml_payload.get("features", []):
+            p = feat["properties"]
+            cid = p["cluster_id"]
+            if cid == -1:
+                continue
+            geo_profiles[str(cid)] = p["perfil_zona"]
+
+        self.assertEqual(set(geo_profiles.keys()), set(catalog_by_id.keys()))
+        for cid, perfil in geo_profiles.items():
+            self.assertEqual(catalog_by_id[cid]["name"], perfil)
+            self.assertTrue(catalog_by_id[cid]["color"].startswith("#"))
 
 
 if __name__ == "__main__":
